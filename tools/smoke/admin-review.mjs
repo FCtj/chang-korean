@@ -43,7 +43,11 @@ await ctx.route('**/*.supabase.co/**', async (route) => {
     if (body.p_status === 'fix') feedback.push(body)
     return json(null)
   }
-  if (rpc === 'admin_feedback_counts') return json({ new: 0, todo: feedback.length, done: 0, skip: 0 })
+  if (rpc === 'admin_feedback_counts') return json({ new: 2, todo: feedback.length, done: 0, skip: 0 })
+  if (rpc === 'admin_overview') {
+    const series = Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10), signups: i % 4, active: 3 + (i % 5), seconds: 600 * (i % 7), anon_active: i % 3, anon_seconds: 300 * (i % 4) }))
+    return json({ today: series[29].day, users: 42, new_30d: 18, new_today: 1, new_7d: 6, active_today: 5, anon_today: 3, active_7d: 20, seconds_7d: 36000, anon_seconds_7d: 8000, points_7d: 900, series, countries: { LA: 30, TH: 8, VN: 4 }, courses: { job: 12, topik: 20 }, natives: { lo: 25, th: 8 } })
+  }
   if (rpc === 'admin_access_places') return json({ countries: {}, cities: [] })
   if (rpc === 'admin_users' || rpc === 'admin_reports' || rpc === 'admin_feedback') return json([])
   if (rpc) return json(null)
@@ -60,6 +64,15 @@ const before = await p.locator('.round-hero, body').first().innerText()
 await p.goBack?.().catch(() => {})
 await p.goto(`file://${ROOT}/dist-web/index.html#admin`)
 await p.waitForTimeout(2000)
+// 탭: 📮 요청이 먼저 → 다른 탭들 사진 → 📚 단어
+for (const [name, tag] of [['요청', 'req'], ['현황', 'ov'], ['사람', 'users'], ['앱·로그인', 'apps']]) {
+  await p.locator('.adm-tab', { hasText: name }).click()
+  await p.waitForTimeout(500)
+  await p.screenshot({ path: `${OUT}/adm-tab-${tag}.png` })
+}
+await p.locator('.adm-tab', { hasText: '단어 검토' }).click()
+await p.waitForTimeout(500)
+await p.screenshot({ path: `${OUT}/adm-tab-words.png` })
 await p.locator('#adm-review').scrollIntoViewIfNeeded()
 await p.waitForTimeout(400)
 await p.locator('#adm-review').screenshot({ path: `${OUT}/adm-rv-1.png` })

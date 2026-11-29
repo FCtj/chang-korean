@@ -43,6 +43,24 @@ import {
 } from '../backend'
 
 const MASK_KEY = 'chang-korean:admin-mask'
+// 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 현황 · 👥 사람 · 📱 앱·로그인
+type AdmTab = 'requests' | 'words' | 'overview' | 'users' | 'apps'
+const ADM_TABS: [AdmTab, string, string][] = [
+  ['requests', '📮', '요청'],
+  ['words', '📚', '단어 검토'],
+  ['overview', '📊', '현황'],
+  ['users', '👥', '사람'],
+  ['apps', '📱', '앱·로그인'],
+]
+const TAB_KEY = 'chang-korean:admin-tab'
+const readTab = (): AdmTab => {
+  try {
+    const t = localStorage.getItem(TAB_KEY) as AdmTab | null
+    return t && ADM_TABS.some(([id]) => id === t) ? t : 'requests'
+  } catch {
+    return 'requests'
+  }
+}
 const readMask = () => {
   try {
     return localStorage.getItem(MASK_KEY) !== 'off'
@@ -764,6 +782,17 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
   const [places, setPlaces] = useState<{ countries: Record<string, number>; cities: { country: string | null; city: string; n: number }[] } | null>(null)
   const [eds, setEds] = useState<Partial<Record<'ja' | 'en' | 'lo', EditionStats>> | null>(null)
   const [devs, setDevs] = useState<Partial<Record<'ko' | 'ja' | 'en' | 'lo', DeviceStats>> | null>(null)
+  const [tab, setTabState] = useState<AdmTab>(readTab)
+  const [fbNew, setFbNew] = useState<number | null>(null)
+  const setTab = (t: AdmTab) => {
+    setTabState(t)
+    window.scrollTo(0, 0)
+    try {
+      localStorage.setItem(TAB_KEY, t)
+    } catch {
+      /* 기억 못 해도 괜찮음 */
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -778,6 +807,8 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
       adminEditionOverview(Number(days)).then(setEds, () => setEds(null))
       // 로그인 안 한 사용(기기 기준)도 SQL 실행 전이면 조용히 건너뜀
       adminDeviceOverview(Number(days)).then(setDevs, () => setDevs(null))
+      // 탭 배지: 새 수정 요청 + 맡김
+      adminFeedbackCounts().then((c) => setFbNew((c.new ?? 0) + (c.todo ?? 0)), () => setFbNew(null))
     } catch (e) {
       setErr(String((e as Error).message ?? e))
     } finally {
@@ -826,192 +857,224 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
       </header>
 
       <div className="adm-body">
-        <div className="adm-controls">
-          <Segmented<'7' | '30' | '90'>
-            name="기간"
-            value={days}
-            onChange={setDays}
-            options={[
-              { id: '7', label: '7일' },
-              { id: '30', label: '30일' },
-              { id: '90', label: '90일' },
-            ]}
-          />
-          <Toggle id="adm-mask" label="이름·사진 가리기 (화면 공유용)" on={mask} onChange={setMaskSaved} />
-        </div>
+        {/* 탭: 같은 종류끼리 모아서 — 세로로 길게 내리지 않게 */}
+        <nav className="adm-tabs" role="tablist" aria-label="관리자 화면">
+          {ADM_TABS.map(([id, icon, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'adm-tab on' : 'adm-tab'} onClick={() => setTab(id)}>
+              <span className="adm-tab-icon" aria-hidden>
+                {icon}
+              </span>
+              <span className="adm-tab-label">{label}</span>
+              {id === 'requests' && !!fbNew && <span className="adm-tab-badge">{fbNew}</span>}
+            </button>
+          ))}
+        </nav>
+        {(tab === 'overview' || tab === 'apps') && (
+          <div className="adm-controls">
+            <Segmented<'7' | '30' | '90'>
+              name="기간"
+              value={days}
+              onChange={setDays}
+              options={[
+                { id: '7', label: '7일' },
+                { id: '30', label: '30일' },
+                { id: '90', label: '90일' },
+              ]}
+            />
+          </div>
+        )}
+        {(tab === 'requests' || tab === 'users') && (
+          <div className="adm-controls">
+            <Toggle id="adm-mask" label="이름·사진 가리기 (화면 공유용)" on={mask} onChange={setMaskSaved} />
+          </div>
+        )}
         {err && <p className="adm-flag">불러오지 못했어요: {err}</p>}
 
-        {/* 📮 수정 요청은 맨 위 — 매일 가장 먼저 보는 곳 */}
-        <FeedbackPanel mask={mask} />
-        {/* 📚 코스 단어·문장 검토: 괜찮음 · 제외 · 고칠 곳 */}
-        <AdminReview />
-
-        {ov && (
+        {tab === 'requests' && (
           <>
-            <div className="adm-tiles">
-              <Tile label="전체 가입자" value={fmtNum(ov.users)} sub={`30일 신규 ${fmtNum(ov.new_30d)}`} />
-              <Tile label="오늘 신규" value={fmtNum(ov.new_today)} sub={`7일 ${fmtNum(ov.new_7d)}`} />
-              <Tile
-                label="오늘 공부한 사람"
-                value={fmtNum(ov.active_today + (ov.anon_today ?? 0))}
-                sub={`로그인 ${fmtNum(ov.active_today)}명 · 기기 ${fmtNum(ov.anon_today ?? 0)}대`}
-              />
-              <Tile
-                label="7일 공부 시간"
-                value={fmtDur(ov.seconds_7d + (ov.anon_seconds_7d ?? 0))}
-                sub={`로그인 ${fmtDur(ov.seconds_7d)} · 기기 ${fmtDur(ov.anon_seconds_7d ?? 0)}`}
-              />
-              <Tile label="7일 포인트" value={fmtNum(ov.points_7d)} sub="서버에 기록된 것만" />
-              <Tile label="다시 온 비율" value={`${ov.users ? Math.round((ov.active_7d * 100) / ov.users) : 0}%`} sub="가입자 중 7일 안에 공부" />
-            </div>
-            <DayBars title="날짜별 신규 가입" data={series.map((d) => ({ day: d.day, v: d.signups }))} unit="명" />
-            {/* 모든 앱 · 실제로 공부한 것만: 진한 색 = 로그인한 계정, 옅은 색 = 그날 로그인하지 않은 기기 */}
-            <DayBars title="날짜별 공부한 사람" data={series.map((d) => ({ day: d.day, v: d.active, v2: d.anon_active ?? 0 }))} unit="" legend={['로그인', '로그인 안 한 기기']} />
-            <DayBars title="날짜별 공부 시간" data={series.map((d) => ({ day: d.day, v: Math.round(d.seconds / 60), v2: Math.round((d.anon_seconds ?? 0) / 60) }))} unit="분" legend={['로그인', '로그인 안 한 기기']} />
-            <div className="adm-breaks">
-              <Breakdown title="나라별 가입자" counts={ov.countries} label={countryLabel} />
-              <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
-              <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />
-            </div>
-            {places && (
-              <div className="adm-breaks">
-                <Breakdown title={`접속한 나라 (최근 ${days}일)`} counts={places.countries} label={(k) => `${flagOf(k)} ${COUNTRIES.find((c) => c.code === k)?.ko ?? regionKo(k)}`} />
-                <Breakdown
-                  title={`접속한 도시 (최근 ${days}일)`}
-                  counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))}
-                  label={(k) => k}
-                  note="IP로 추정한 대략적인 위치예요. 통신사·VPN에 따라 다른 도시로 나올 수 있어요"
-                />
-              </div>
+            {/* 📮 수정 요청 · 신고 */}
+            <FeedbackPanel mask={mask} />
+            <Reports mask={mask} />
+          </>
+        )}
+
+        {/* 📚 코스 단어·문장 검토: 괜찮음 · 제외 · 고칠 곳 */}
+        {tab === 'words' && <AdminReview />}
+
+        {tab === 'overview' && (
+          <>
+            {ov && (
+              <>
+                <div className="adm-tiles">
+                  <Tile label="전체 가입자" value={fmtNum(ov.users)} sub={`30일 신규 ${fmtNum(ov.new_30d)}`} />
+                  <Tile label="오늘 신규" value={fmtNum(ov.new_today)} sub={`7일 ${fmtNum(ov.new_7d)}`} />
+                  <Tile
+                    label="오늘 공부한 사람"
+                    value={fmtNum(ov.active_today + (ov.anon_today ?? 0))}
+                    sub={`로그인 ${fmtNum(ov.active_today)}명 · 기기 ${fmtNum(ov.anon_today ?? 0)}대`}
+                  />
+                  <Tile
+                    label="7일 공부 시간"
+                    value={fmtDur(ov.seconds_7d + (ov.anon_seconds_7d ?? 0))}
+                    sub={`로그인 ${fmtDur(ov.seconds_7d)} · 기기 ${fmtDur(ov.anon_seconds_7d ?? 0)}`}
+                  />
+                  <Tile label="7일 포인트" value={fmtNum(ov.points_7d)} sub="서버에 기록된 것만" />
+                  <Tile label="다시 온 비율" value={`${ov.users ? Math.round((ov.active_7d * 100) / ov.users) : 0}%`} sub="가입자 중 7일 안에 공부" />
+                </div>
+                <DayBars title="날짜별 신규 가입" data={series.map((d) => ({ day: d.day, v: d.signups }))} unit="명" />
+                {/* 모든 앱 · 실제로 공부한 것만: 진한 색 = 로그인한 계정, 옅은 색 = 그날 로그인하지 않은 기기 */}
+                <DayBars title="날짜별 공부한 사람" data={series.map((d) => ({ day: d.day, v: d.active, v2: d.anon_active ?? 0 }))} unit="" legend={['로그인', '로그인 안 한 기기']} />
+                <DayBars title="날짜별 공부 시간" data={series.map((d) => ({ day: d.day, v: Math.round(d.seconds / 60), v2: Math.round((d.anon_seconds ?? 0) / 60) }))} unit="분" legend={['로그인', '로그인 안 한 기기']} />
+                <div className="adm-breaks">
+                  <Breakdown title="나라별 가입자" counts={ov.countries} label={countryLabel} />
+                  <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
+                  <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />
+                </div>
+                {places && (
+                  <div className="adm-breaks">
+                    <Breakdown title={`접속한 나라 (최근 ${days}일)`} counts={places.countries} label={(k) => `${flagOf(k)} ${COUNTRIES.find((c) => c.code === k)?.ko ?? regionKo(k)}`} />
+                    <Breakdown
+                      title={`접속한 도시 (최근 ${days}일)`}
+                      counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))}
+                      label={(k) => k}
+                      note="IP로 추정한 대략적인 위치예요. 통신사·VPN에 따라 다른 도시로 나올 수 있어요"
+                    />
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
 
-        {eds && (
-          <section className="panel adm-editions">
-            <h3 className="adm-h">🇯🇵 일본어판 · 💼 영어판 · 🇱🇦 라오스어판 (한국인 학습자)</h3>
-            {(['ja', 'en', 'lo'] as const).map((k) => {
-              const e = eds[k]
-              if (!e) return null
-              return (
-                <div key={k} className="adm-ed">
-                  <div className="adm-ed-title">{k === 'ja' ? '🇯🇵 일본어판 (JLPT)' : k === 'lo' ? '🇱🇦 라오스어판' : '💼 영어판 (TOEIC)'}</div>
-                  <div className="note">
-                    로그인 {fmtNum(e.users)}명 · 오늘 {fmtNum(e.active_today)}명 · 7일 {fmtNum(e.active_7d)}명 · 30일 {fmtNum(e.active_30d)}명 · 7일 공부 {fmtNum(Math.round(e.seconds_7d / 60))}분
-                  </div>
-                  {e.days.length > 0 && <DayBars title="날짜별 공부한 사람" data={e.days.map((d) => ({ day: d.day, v: d.users }))} unit="명" />}
-                </div>
-              )
-            })}
-          </section>
+        {tab === 'apps' && (
+          <>
+            {eds && (
+              <section className="panel adm-editions">
+                <h3 className="adm-h">🇯🇵 일본어판 · 💼 영어판 · 🇱🇦 라오스어판 (한국인 학습자)</h3>
+                {(['ja', 'en', 'lo'] as const).map((k) => {
+                  const e = eds[k]
+                  if (!e) return null
+                  return (
+                    <div key={k} className="adm-ed">
+                      <div className="adm-ed-title">{k === 'ja' ? '🇯🇵 일본어판 (JLPT)' : k === 'lo' ? '🇱🇦 라오스어판' : '💼 영어판 (TOEIC)'}</div>
+                      <div className="note">
+                        로그인 {fmtNum(e.users)}명 · 오늘 {fmtNum(e.active_today)}명 · 7일 {fmtNum(e.active_7d)}명 · 30일 {fmtNum(e.active_30d)}명 · 7일 공부 {fmtNum(Math.round(e.seconds_7d / 60))}분
+                      </div>
+                      {e.days.length > 0 && <DayBars title="날짜별 공부한 사람" data={e.days.map((d) => ({ day: d.day, v: d.users }))} unit="명" />}
+                    </div>
+                  )
+                })}
+              </section>
+            )}
+
+            {devs && (
+              <section className="panel adm-editions adm-devices">
+                <h3 className="adm-h">📱 로그인 안 하고 쓰는 사람 (기기 기준)</h3>
+                <p className="note">
+                  기기마다 임의 번호로 센 숫자예요 (앱을 열기만 해도 셈). 한 번이라도 그 기기에서 로그인했으면 그 뒤로 로그아웃해도 '로그인함'으로 셉니다 — 실제 공부 시간은 위 '날짜별 공부 시간'을 보세요.
+                </p>
+                {(['ko', 'ja', 'en', 'lo'] as const).map((k) => {
+                  const e = devs[k]
+                  if (!e || !e.devices_30d) return null
+                  const countries = Object.entries(e.countries_7d ?? {}).sort((a, b) => b[1] - a[1])
+                  return (
+                    <div key={k} className="adm-ed">
+                      <div className="adm-ed-title">{{ ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }[k]}</div>
+                      <div className="note">
+                        오늘 {fmtNum(e.devices_today)}대 (로그인 안 함 {fmtNum(e.anon_today)}) · 7일 {fmtNum(e.devices_7d)}대 (안 함 {fmtNum(e.anon_7d)}) · 30일 {fmtNum(e.devices_30d)}대 (안 함 {fmtNum(e.anon_30d)})
+                      </div>
+                      <div className="note">
+                        로그인 안 한 기기의 7일 공부 {fmtNum(Math.round(e.anon_seconds_7d / 60))}분 · 본 단어 {fmtNum(e.anon_words_7d)}개 · 나중에 로그인한 기기 {fmtNum(e.converted)}대
+                        {countries.length > 0 && <> · 나라 {countries.map(([c, n]) => `${c} ${n}`).join(', ')}</>}
+                      </div>
+                      {e.days.length > 0 && <DayBars title="날짜별 기기 (전체)" data={e.days.map((d) => ({ day: d.day, v: d.devices }))} unit="대" />}
+                      {e.days.length > 0 && <DayBars title="날짜별 로그인 안 한 기기" data={e.days.map((d) => ({ day: d.day, v: d.anon }))} unit="대" />}
+                    </div>
+                  )
+                })}
+              </section>
+            )}
+            <LoginPanel />
+            <LoggingCheck />
+          </>
         )}
 
-        {devs && (
-          <section className="panel adm-editions adm-devices">
-            <h3 className="adm-h">📱 로그인 안 하고 쓰는 사람 (기기 기준)</h3>
-            <p className="note">
-              기기마다 임의 번호로 센 숫자예요 (앱을 열기만 해도 셈). 한 번이라도 그 기기에서 로그인했으면 그 뒤로 로그아웃해도 '로그인함'으로 셉니다 — 실제 공부 시간은 위 '날짜별 공부 시간'을 보세요.
-            </p>
-            {(['ko', 'ja', 'en', 'lo'] as const).map((k) => {
-              const e = devs[k]
-              if (!e || !e.devices_30d) return null
-              const countries = Object.entries(e.countries_7d ?? {}).sort((a, b) => b[1] - a[1])
-              return (
-                <div key={k} className="adm-ed">
-                  <div className="adm-ed-title">{{ ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }[k]}</div>
-                  <div className="note">
-                    오늘 {fmtNum(e.devices_today)}대 (로그인 안 함 {fmtNum(e.anon_today)}) · 7일 {fmtNum(e.devices_7d)}대 (안 함 {fmtNum(e.anon_7d)}) · 30일 {fmtNum(e.devices_30d)}대 (안 함 {fmtNum(e.anon_30d)})
-                  </div>
-                  <div className="note">
-                    로그인 안 한 기기의 7일 공부 {fmtNum(Math.round(e.anon_seconds_7d / 60))}분 · 본 단어 {fmtNum(e.anon_words_7d)}개 · 나중에 로그인한 기기 {fmtNum(e.converted)}대
-                    {countries.length > 0 && <> · 나라 {countries.map(([c, n]) => `${c} ${n}`).join(', ')}</>}
-                  </div>
-                  {e.days.length > 0 && <DayBars title="날짜별 기기 (전체)" data={e.days.map((d) => ({ day: d.day, v: d.devices }))} unit="대" />}
-                  {e.days.length > 0 && <DayBars title="날짜별 로그인 안 한 기기" data={e.days.map((d) => ({ day: d.day, v: d.anon }))} unit="대" />}
-                </div>
-              )
-            })}
-          </section>
-        )}
-
-        <LoginPanel />
-        <Reports mask={mask} />
-        <LoggingCheck />
-
-        <section className="panel adm-users">
-          <h3 className="adm-h">사용자별 사용 현황 {total ? <small className="note">· {fmtNum(total)}명</small> : null}</h3>
-          <form
-            className="adm-search"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setQ(search.trim())
-            }}
-          >
-            <input className="input" placeholder="이름 · 카카오 닉네임 · 이메일로 찾기" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <button className="btn btn-soft sm" type="submit">
-              찾기
-            </button>
-          </form>
-          <div className="adm-chips" role="radiogroup" aria-label="정렬">
-            {(
-              [
-                ['recent', '최근 활동'],
-                ['new', '신규 가입'],
-                ['points', '포인트'],
-                ['time', '공부 시간'],
-                ['suspect', '⚠️ 의심 신호'],
-              ] as [AdminOrder, string][]
-            ).map(([id, label]) => (
-              <button key={id} role="radio" aria-checked={order === id} className={order === id ? 'cchip on' : 'cchip'} onClick={() => setOrder(id)}>
-                {label}
+        {tab === 'users' && (
+          <section className="panel adm-users">
+            <h3 className="adm-h">사용자별 사용 현황 {total ? <small className="note">· {fmtNum(total)}명</small> : null}</h3>
+            <form
+              className="adm-search"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setQ(search.trim())
+              }}
+            >
+              <input className="input" placeholder="이름 · 카카오 닉네임 · 이메일로 찾기" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <button className="btn btn-soft sm" type="submit">
+                찾기
               </button>
-            ))}
-          </div>
-          <ul className="adm-list">
-            {users.map((u) => {
-              const real = u.login_name || u.display_name || u.email || '—'
-              const name = mask ? maskName(real) : real
-              const flag = suspect(u)
-              return (
-                <li key={u.user_id}>
-                  <button className="adm-row" onClick={() => setOpen(u)}>
-                    <Avatar src={mask ? null : u.avatar_url} name={name} size={40} />
-                    <span className="adm-row-body">
-                      <span className="adm-row-top">
-                        <b className="adm-row-name">{name}</b>
-                        <span className="note">{countryLabel(u.country)}</span>
+            </form>
+            <div className="adm-chips" role="radiogroup" aria-label="정렬">
+              {(
+                [
+                  ['recent', '최근 활동'],
+                  ['new', '신규 가입'],
+                  ['points', '포인트'],
+                  ['time', '공부 시간'],
+                  ['suspect', '⚠️ 의심 신호'],
+                ] as [AdminOrder, string][]
+              ).map(([id, label]) => (
+                <button key={id} role="radio" aria-checked={order === id} className={order === id ? 'cchip on' : 'cchip'} onClick={() => setOrder(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <ul className="adm-list">
+              {users.map((u) => {
+                const real = u.login_name || u.display_name || u.email || '—'
+                const name = mask ? maskName(real) : real
+                const flag = suspect(u)
+                return (
+                  <li key={u.user_id}>
+                    <button className="adm-row" onClick={() => setOpen(u)}>
+                      <Avatar src={mask ? null : u.avatar_url} name={name} size={40} />
+                      <span className="adm-row-body">
+                        <span className="adm-row-top">
+                          <b className="adm-row-name">{name}</b>
+                          <span className="note">{countryLabel(u.country)}</span>
+                        </span>
+                        <span className="adm-row-sub">
+                          {PROVIDER[u.provider ?? ''] ?? u.provider ?? '—'}
+                          {!mask && u.email && <> · {u.email}</>}
+                          {(u.apps ?? '').split(',').filter(Boolean).map((a) => (
+                            <span key={a} className="chip tiny adm-app">{APP_LABEL[a] ?? a}</span>
+                          ))}
+                        </span>
+                        <span className="adm-row-sub">
+                          가입 {fmtDay(u.created_at)} · 로그인 {ago(u.last_sign_in)} · 공부 {ago(u.last_seen)}
+                          {(u.apps ?? '').includes('ko') && <> · {courseLabel(u.course, u.topik_level)}</>}
+                        </span>
+                        <span className="adm-row-sub">📍 {placeLabel(u.geo_country, u.geo_city)}
+                        </span>
+                        <span className="adm-row-sub">
+                          활동 {u.active_days}일 · {fmtDur(u.study_seconds)} · 단어 {fmtNum(u.words)} · ⭐ {fmtNum(u.points)} <small>(7일 {fmtNum(u.points_7d)})</small>
+                        </span>
+                        {flag && <span className="adm-row-flag">⚠️ {flag}</span>}
                       </span>
-                      <span className="adm-row-sub">
-                        {PROVIDER[u.provider ?? ''] ?? u.provider ?? '—'}
-                        {!mask && u.email && <> · {u.email}</>}
-                        {(u.apps ?? '').split(',').filter(Boolean).map((a) => (
-                          <span key={a} className="chip tiny adm-app">{APP_LABEL[a] ?? a}</span>
-                        ))}
-                      </span>
-                      <span className="adm-row-sub">
-                        가입 {fmtDay(u.created_at)} · 로그인 {ago(u.last_sign_in)} · 공부 {ago(u.last_seen)}
-                        {(u.apps ?? '').includes('ko') && <> · {courseLabel(u.course, u.topik_level)}</>}
-                      </span>
-                      <span className="adm-row-sub">📍 {placeLabel(u.geo_country, u.geo_city)}
-                      </span>
-                      <span className="adm-row-sub">
-                        활동 {u.active_days}일 · {fmtDur(u.study_seconds)} · 단어 {fmtNum(u.words)} · ⭐ {fmtNum(u.points)} <small>(7일 {fmtNum(u.points_7d)})</small>
-                      </span>
-                      {flag && <span className="adm-row-flag">⚠️ {flag}</span>}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-            {!loading && users.length === 0 && <li className="note">아직 로그인한 사용자가 없어요</li>}
-          </ul>
-          {users.length < total && (
-            <button className="btn btn-soft btn-block" onClick={more}>
-              더 보기 ({users.length}/{total})
-            </button>
-          )}
-          <p className="note">로그인(카카오·Facebook)한 사람의 원래 이름·로그인 방법이에요 (관리자만 봄). 활동·점수는 네 앱을 합친 값이에요. 로그인 없이 쓰는 사람은 위 📱 칸에 기기 기준으로 나와요.</p>
-        </section>
+                    </button>
+                  </li>
+                )
+              })}
+              {!loading && users.length === 0 && <li className="note">아직 로그인한 사용자가 없어요</li>}
+            </ul>
+            {users.length < total && (
+              <button className="btn btn-soft btn-block" onClick={more}>
+                더 보기 ({users.length}/{total})
+              </button>
+            )}
+            <p className="note">로그인(카카오·Facebook)한 사람의 원래 이름·로그인 방법이에요 (관리자만 봄). 활동·점수는 네 앱을 합친 값이에요. 로그인 없이 쓰는 사람은 📱 앱·로그인 탭에 기기 기준으로 나와요.</p>
+          </section>
+        )}
       </div>
       {open && <UserSheet user={open} mask={mask} onClose={() => setOpen(null)} />}
     </div>

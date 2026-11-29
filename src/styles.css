@@ -8080,3 +8080,66 @@ body {
   flex-direction: column;
   gap: 6px;
 }
+
+/* ── 관리자 화면 탭: 📮 요청 · 📚 단어 검토 · 📊 현황 · 👥 사람 · 📱 앱·로그인 (그림 위 · 글자 아래, 한 줄에 다) ── */
+.adm-tabs {
+  position: sticky;
+  top: calc(var(--safe-top) + 60px);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));
+  padding: 6px var(--gutter-r) 8px var(--gutter-l);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.adm-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cute);
+  cursor: pointer;
+}
+.adm-tab-icon {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.adm-tab-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.adm-tab.on {
+  border-color: var(--pink-deep);
+  background: var(--pink-soft);
+  color: var(--pink-deep);
+}
+.adm-tab-badge {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pink-deep);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
