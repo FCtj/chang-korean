@@ -26,7 +26,7 @@ await ctx.addInitScript(({ k, v, s }) => {
       sessionStorage.setItem('seeded', '1')
     }
   } catch {}
-}, { k: `sb-${REF}-auth-token`, v: JSON.stringify(session), s: { v: 5, started: true, ui: 'ko', native: 'lo', country: 'LA', theme: 'candy', gender: 'f', course: 'job', jobTrack: 'massage', newsSeen: '2026-11-28m', introDone: true, placementDone: true } })
+}, { k: `sb-${REF}-auth-token`, v: JSON.stringify(session), s: { v: 5, started: true, ui: 'ko', native: 'lo', country: 'LA', theme: process.env.THEME || 'candy', gender: 'f', course: 'job', jobTrack: 'massage', newsSeen: '2026-11-28m', introDone: true, placementDone: true } })
 await ctx.route('**/*.supabase.co/**', async (route) => {
   const url = route.request().url()
   const body = route.request().postDataJSON?.() ?? null
@@ -72,6 +72,14 @@ await rows.nth(2).locator('textarea').fill('라오스에서는 이렇게 안 써
 await rows.nth(2).locator('button', { hasText: 'Claude 에게 맡기기' }).click()
 await p.waitForTimeout(600)
 await p.locator('#adm-review').screenshot({ path: `${OUT}/adm-rv-2.png` })
+// 발음: 고른 언어 글자로 (라오 → 태국)
+await p.evaluate(() => window.scrollTo(0, document.querySelector('#adm-review').getBoundingClientRect().top + window.scrollY - 90))
+await p.waitForTimeout(300)
+await p.screenshot({ path: `${OUT}/adm-rv-lo.png` })
+await p.locator('#adm-review').getByRole('radio', { name: '태국' }).or(p.locator('#adm-review button', { hasText: '태국' })).first().click()
+await p.waitForTimeout(300)
+await p.screenshot({ path: `${OUT}/adm-rv-th.png` })
+console.log('th pron sample:', await p.locator('#adm-review .rv-rom').first().innerText())
 console.log('flags', JSON.stringify(Object.values(flags).map((f) => [f.word_id, f.status])))
 console.log('fix → feedback', feedback.length, feedback[0]?.p_note)
 const saved = await p.evaluate(() => localStorage.getItem('chang-korean:excluded'))
@@ -83,6 +91,8 @@ await p.locator('.unit-card').first().click()
 await p.waitForTimeout(900)
 const txt = await p.locator('body').innerText()
 console.log('unit page has 감사합니다:', txt.includes('감사합니다'), '| 안녕하세요:', txt.includes('안녕하세요'))
+console.log('excluded after reload:', await p.evaluate(() => localStorage.getItem('chang-korean:excluded')))
+const at = txt.indexOf('감사합니다'); console.log('context:', JSON.stringify(txt.slice(Math.max(0, at - 60), at + 30)))
 await p.screenshot({ path: `${OUT}/adm-rv-3-unit.png`, fullPage: false })
 console.log(errors.length ? 'ERRORS ' + errors.join(' | ') : 'no page errors')
 await b.close()

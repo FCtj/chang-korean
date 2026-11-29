@@ -7970,12 +7970,13 @@ body {
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border: 1.5px solid var(--line, #f1d6e0);
+  border: 1.5px solid var(--line);
   border-radius: 14px;
-  background: var(--card, #fff);
+  background: var(--surface);
+  color: var(--ink);
 }
 .rv-row.rv-ok {
-  border-color: var(--mint, #7fd8bd);
+  border-color: var(--mint);
 }
 .rv-row.rv-excluded {
   opacity: 0.55;
@@ -7985,7 +7986,7 @@ body {
   text-decoration: line-through;
 }
 .rv-row.rv-fix {
-  border-color: var(--lilac, #b9a6ff);
+  border-color: var(--lilac);
 }
 .rv-main {
   display: flex;
@@ -7995,7 +7996,7 @@ body {
 .rv-no {
   min-width: 1.6em;
   font-size: 0.8rem;
-  color: var(--ink-soft, #8a7a90);
+  color: var(--muted);
   padding-top: 4px;
 }
 .rv-emoji {
@@ -8013,15 +8014,16 @@ body {
 }
 .rv-rom {
   font-weight: 400;
-  font-size: 0.85rem;
-  color: var(--ink-soft, #8a7a90);
+  font-size: 0.95rem;
+  color: var(--muted);
 }
 .rv-kind {
   display: inline-block;
   margin-inline-end: 6px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--lilac-soft, #efe9ff);
+  background: var(--lilac-soft);
+  color: var(--ink);
   font-size: 0.72rem;
   font-weight: 700;
   vertical-align: 2px;
@@ -8033,13 +8035,18 @@ body {
 .rv-ex {
   margin-top: 4px;
   font-size: 0.88rem;
-  color: var(--ink-soft, #8a7a90);
+  color: var(--muted);
+}
+.rv-ex-tr {
+  margin-top: 2px;
+  color: var(--ink);
 }
 .rv-note {
   margin-top: 4px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: var(--lilac-soft, #efe9ff);
+  background: var(--lilac-soft);
+  color: var(--ink);
   font-size: 0.88rem;
   white-space: pre-wrap;
 }
@@ -8052,18 +8059,21 @@ body {
 }
 .rv-btns .chip {
   cursor: pointer;
-  border: 1.5px solid var(--line, #f1d6e0);
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
   min-height: 36px;
   padding: 4px 12px;
 }
 .rv-btns .chip.on {
-  border-color: var(--pink-deep, #e0457b);
-  background: var(--pink-soft, #ffe3ee);
+  border-color: var(--pink-deep);
+  background: var(--pink-soft);
 }
 .rv-st {
   margin-inline-end: auto;
   font-size: 0.82rem;
   font-weight: 700;
+  color: var(--ink);
 }
 .rv-edit {
   display: flex;

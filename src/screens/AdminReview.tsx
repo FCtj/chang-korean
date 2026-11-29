@@ -1,5 +1,6 @@
 // 📚 관리자 단어 검토 — 코스의 단어·문장 카드를 하나씩 보고
 //   ✅ 괜찮음 · 🚫 제외(앱에서 뺌, 다음에 열 때부터) · ✏️ 고칠 곳(메모 → 📮 수정 요청에 'Claude 에게 맡김')
+// 발음은 앱 카드와 같이 고른 언어의 글자로 (localPron: 라오 · 태국 · 베트남 · 몽골 · 아랍 글자)
 // 검토 상태는 서버 content_flags (supabase/migrations/20261128000000_content_review.sql)
 import { useEffect, useMemo, useState } from 'react'
 import { Segmented } from '../ui'
@@ -9,6 +10,7 @@ import type { ExampleEntry } from '../data/example-types'
 import type { Word } from '../data/words'
 import { adminContentFlags, adminContentFlagSet, type ContentFlag, type ContentFlagStatus } from '../backend'
 import { excludedChanged } from '../data/excluded'
+import { localPron } from '../pron'
 
 type Lang = 'lo' | 'th' | 'vi' | 'mn' | 'ar'
 type Filter = 'all' | 'todo' | 'excluded' | 'fix'
@@ -153,14 +155,17 @@ export default function AdminReview() {
                     <div className="rv-text">
                       <div className="rv-ko">
                         {w.kind === 'phrase' && <span className="rv-kind">문장</span>}
-                        {w.ko} <span className="rv-rom">{w.rom}</span>
+                        {w.ko} <span className={`rv-rom nf-${lang}`} dir={lang === 'ar' ? 'rtl' : undefined}>{localPron(w.ko, lang)}</span>
                       </div>
                       <div className={`rv-mean ${lang}`} dir={lang === 'ar' ? 'rtl' : undefined}>
                         {meaning(w)}
                       </div>
                       {e && (
                         <div className="rv-ex">
-                          {e.ex} <span className="rv-rom">· {lang === 'mn' ? e.mn ?? '' : lang === 'ar' ? e.ar ?? '' : e[lang]}</span>
+                          {e.ex} <span className={`rv-rom nf-${lang}`}>{localPron(e.ex, lang)}</span>
+                          <div className={`rv-ex-tr ${lang}`} dir={lang === 'ar' ? 'rtl' : undefined}>
+                            {lang === 'mn' ? e.mn ?? '' : lang === 'ar' ? e.ar ?? '' : e[lang]}
+                          </div>
                         </div>
                       )}
                       {f?.note && <div className="rv-note">✏️ {f.note}</div>}
