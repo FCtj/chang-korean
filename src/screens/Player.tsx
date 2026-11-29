@@ -388,7 +388,7 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
             {combo >= 2 && <span key={combo} className="combo-badge">🔥 {tf('combo', combo)}</span>}
             <button
               key={`${loop}-${batch}-${pos}-${word.id}`}
-              className={phase === 'back' ? 'fcard flipped' : 'fcard'}
+              className={`fcard${phase === 'back' ? ' flipped' : ''}${!IS_KO && s.settings.pronBig ? ' big-pron' : ''}`}
               onClick={() => (phase === 'front' ? setPhase('back') : advance())}
               aria-label={t('tapToReveal')}
             >

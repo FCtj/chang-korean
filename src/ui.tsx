@@ -533,9 +533,14 @@ export function Pron({ ko, sm, block, lang }: { ko: string; sm?: boolean; block?
       const i = ed.lastIndexOf(' · ')
       const main = i >= 0 ? ed.slice(i + 3) : ed
       const sub = i >= 0 ? ed.slice(0, i) : ''
+      // 글자 수가 많으면 카드 폭에 맞게 줄임 (4글자까지 가장 크게)
+      const n = main.replace(/\s/g, '').length
+      const fontSize = n <= 4 ? undefined : `min(3.6rem, ${Math.max(6.5, 56 / n).toFixed(1)}vw)`
       return (
         <div className="pron-big">
-          <span className="pron-big-main">{main}</span>
+          <span className="pron-big-main" style={fontSize ? { fontSize } : undefined}>
+            {main}
+          </span>
           {sub && <span className="pron-big-sub">{sub}</span>}
         </div>
       )
