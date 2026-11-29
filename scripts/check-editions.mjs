@@ -12,6 +12,8 @@ const SETS = [
   ['ja', ['moe-1', 'moe-2']],
   ['lo', ['level-1', 'freq-1', 'level-2', 'freq-2', 'level-3']],
   ['lo', ['daily-1', 'daily-2', 'daily-3']],
+  // 라오스어판 상황별 ② (한국 사람이 라오스에서) — 위 상황별 ① 과 겹치는 단어가 있어도 됨
+  ['lo', ['daily-4', 'daily-5', 'daily-6']],
 ]
 let failed = false
 for (const [lang, levels] of SETS) {

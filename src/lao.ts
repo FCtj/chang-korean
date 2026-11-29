@@ -79,6 +79,8 @@ const FIN: Record<string, string> = { ກ: 'k', ງ: 'ng', ດ: 't', ນ: 'n', �
 const SONORANT = 'ງຍນມລວຣ'
 
 function parse(syl: string): Syl | null {
+  // 성조 부호가 ຫ 위에 있으면(ຫ່ວງ · ຫ້ວຍ) ຫ 가 첫소리 h 이고 뒤 ວ 는 모음 ua — ຫວ 겹자음(ຫວ່າງ = vang, 부호는 ວ 위)이 아님
+  const hInit = new RegExp(`^[ເແໂໄໃ]?ຫ[${TONE}]ວ`).test(syl)
   let s = syl.replace(new RegExp(`[${TONE}]`, 'g'), '').replace(/[^຀-໿]/g, '')
   s = s.replace(/[ຈສຊພຟລ]໌/g, '') // 외래어 끝소리(취소 부호) 생략
   s = s.replace(/[ຯໆ]/g, '')
@@ -87,7 +89,7 @@ function parse(syl: string): Syl | null {
   const lead = 'ເແໂໄໃ'.includes(s[0]) ? s[i++] : ''
   // ຫຼ = l (ຫ 는 소리 없음) · ຫ + 울림소리(ງ ຍ ນ ມ ລ ວ ຣ) 도 ຫ 는 소리 없음
   if (s[i] === 'ຫ' && s[i + 1] === 'ຼ') s = s.slice(0, i) + 'ລ' + s.slice(i + 2)
-  else if (s[i] === 'ຫ' && s[i + 1] && SONORANT.includes(s[i + 1])) i++
+  else if (s[i] === 'ຫ' && s[i + 1] && SONORANT.includes(s[i + 1]) && !hInit) i++
   let c = s[i++]
   if (!c || !(c in INIT)) return null
   let init = INIT[c]

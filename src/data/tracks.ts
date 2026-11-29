@@ -200,8 +200,13 @@ const ED_DAILY_TRACKS = (): Track[] =>
     const info = ED_INFO.daily.levels[i] ?? { title: `${i + 1}`, desc: '', icon: '📗' }
     const id = `daily-${i + 1}`
     const title = L1(info.title)
-    return { id, group: 'job' as const, purpose: 'school' as const, icon: info.icon, title, desc: L1(`${info.desc} · ${lv.UNITS.reduce((a, u) => a + u.words.length, 0).toLocaleString()}단어`), units: lv.UNITS.map((u, j) => buildEdUnit(id, title, u, j)) }
-  }).filter((t) => t.units.length)
+    const order = 'order' in info ? (info.order ?? i) : i
+    return { order, track: { id, group: 'job' as const, purpose: 'school' as const, icon: info.icon, title, desc: L1(`${info.desc} · ${lv.UNITS.reduce((a, u) => a + u.words.length, 0).toLocaleString()}단어`), units: lv.UNITS.map((u, j) => buildEdUnit(id, title, u, j)) } }
+  })
+    .filter((x) => x.track.units.length)
+    // 보이는 순서만 바꿈 (id 는 파일 순서 그대로 → 진도 유지)
+    .sort((a, b) => a.order - b.order)
+    .map((x) => x.track)
 
 export const TRACKS: Track[] = IS_KO ? KO_TRACKS() : [...ED_TRACKS(), ...ED_DAILY_TRACKS()]
 /** 일본어·영어판: 말 → 읽기 (가나 · IPA) */

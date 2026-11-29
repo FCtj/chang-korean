@@ -29,7 +29,8 @@ interface EdInfo {
   /** 단어 출처 (설정 화면에 표시) */
   sources: string[]
   /** 두 번째 코스: 생활·학교 (일본어 생활 회화 · 영어 중·고 수준) */
-  daily: { title: string; desc: string; icon: string; levels: { title: string; desc: string; icon: string }[] }
+  // levels 순서 = 파일 순서(트랙 id daily-1, daily-2 … 진도가 여기에 묶임). 화면에 보이는 순서는 order (작은 것 먼저)
+  daily: { title: string; desc: string; icon: string; levels: { title: string; desc: string; icon: string; order?: number }[] }
 }
 
 const TOEIC_SCORE = ['450', '600', '700', '800', '900+']
@@ -136,15 +137,21 @@ export const ED: Record<Edition, EdInfo> = {
       '필수 ①②: HVULao_NLP 라오어 말뭉치(11,000문장, Hung Vuong University) 빈도순 · 라오스 정부 사전에 있는 말만 · 한국어 뜻은 사전 영어 뜻과 말뭉치 문장을 보고 옮김',
       '읽기: 라오 글자 음절 나누기(LaoNLP, Apache-2.0)와 앱의 한글 발음 규칙 — 성조는 표시하지 않음',
       '예문·상황 문장: 앱에서 새로 씀 (초안 · 원어민 검수 중)',
+      '상황별 라오스 여행 · 연애·데이트 · 친구·생활: 한국 사람이 라오스에서 쓰는 말을 앱에서 새로 씀 — 단어는 라오스 정부 사전에 있는 말만, 문장·예문은 초안',
     ],
     daily: {
       title: '상황별 라오스어',
-      desc: '여행·식당·쇼핑·일터에서 바로 쓰는 말',
+      desc: '여행 · 연애 · 생활에서 바로 쓰는 말',
       icon: '🧳',
       levels: [
-        { title: '여행·관광', desc: '길 찾기 · 숙소 · 관광지', icon: '🧳' },
-        { title: '식당·쇼핑', desc: '주문 · 계산 · 가게', icon: '🍜' },
-        { title: '일·생활', desc: '공장·사무실 · 몸·건강 · 아이', icon: '🏭' },
+        // 1~3: 한국어판 일터 단원(가이드·호텔·식당·공장)에서 온 말 — 라오스에서 일할 때
+        { title: '가이드·호텔 일', desc: '관광 안내 · 호텔 손님 맞이', icon: '🧳', order: 4 },
+        { title: '식당·가게 일', desc: '주문 받기 · 계산 · 가게', icon: '🍜', order: 5 },
+        { title: '공장·일터', desc: '작업 · 안전 · 몸·건강 · 계약', icon: '🏭', order: 6 },
+        // 4~6: 한국 사람이 라오스에서 바로 쓰는 말 (tools/lao/situ)
+        { title: '라오스 여행', desc: '도착 · 뚝뚝 흥정 · 숙소 · 음식 · 시장 · 사원', icon: '🎒', order: 1 },
+        { title: '연애·데이트', desc: '첫 만남 · 메신저 · 데이트 · 여자친구 가족', icon: '💕', order: 2 },
+        { title: '친구·생활', desc: '술자리 · 잡담 · 집 구하기 · 오토바이 · 축제', icon: '🍻', order: 3 },
       ],
     },
   },

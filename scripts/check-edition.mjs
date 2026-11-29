@@ -41,7 +41,9 @@ for (const [ui, u] of (UNITS ?? []).entries()) {
   if (!HANGUL.test(u.title ?? '') && !/^Day \d{2,3}$/.test(u.title ?? '')) fail(`${where}: title 은 한국어 또는 'Day 01'`)
   // 단원: 단어 1~25 (출처 목록을 25개씩 나눈 마지막 단원은 적을 수 있음) · 문장 0~5
   if ((u.words ?? []).length < 1 || (u.words ?? []).length > 25) fail(`${where}: 단어 ${(u.words ?? []).length}개 (1~25개)`)
-  if ((u.phrases ?? []).length > 5) fail(`${where}: 문장 ${(u.phrases ?? []).length}개 (5개까지)`)
+  // 라오스어판 상황별은 바로 쓰는 문장이 중심이라 12개까지
+  const maxPh = lang === 'lo' ? 12 : 5
+  if ((u.phrases ?? []).length > maxPh) fail(`${where}: 문장 ${(u.phrases ?? []).length}개 (${maxPh}개까지)`)
   const emoji = new Set()
   const meaning = new Set()
   for (const [kind, rows] of [['단어', u.words ?? []], ['문장', u.phrases ?? []]]) {

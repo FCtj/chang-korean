@@ -8394,6 +8394,13 @@ body {
   color: var(--ink);
   word-break: keep-all;
 }
+/* 긴 뜻(8글자 이상: '애인(남친·여친)')은 한 줄에 들어가게 조금 작게 */
+:root[data-edition='lo'] .fcard-face:not(.phrase) .back-a.lo.long,
+:root[data-edition='lo'] .fcard-face:not(.phrase) .back-q.lo.long,
+:root[data-edition='lo'] .fcard-face.front.no-pic .card-word.lo.long,
+:root[data-edition='lo'] .fcard-face:not(.phrase) .card-word.lo.long {
+  font-size: clamp(1.6rem, 8vw, 2.1rem);
+}
 /* 한글 발음 크게일 때: 한글 발음이 가장 크게, 라오 글자는 그보다 작게 */
 :root[data-edition='lo'] .fcard.big-pron .fcard-face:not(.phrase) .card-word.ko,
 :root[data-edition='lo'] .fcard.big-pron .fcard-face.front.no-pic .card-word.ko {

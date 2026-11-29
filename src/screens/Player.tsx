@@ -407,20 +407,20 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
                       <Pron ko={word.ko} />
                     </>
                   ) : (
-                    <span className="card-word lo">{translation(word)}</span>
+                    <span className={`card-word lo${translation(word).length > 7 ? ' long' : ''}`}>{translation(word)}</span>
                   )}
                   <span className="flip-hint">↻ {t('tapToReveal')}</span>
                 </span>
                 <span className={`fcard-face back c-${pastel(batchWords.indexOf(word))} ${word.kind === 'phrase' ? 'phrase' : ''}`}>
                   {/* 글자 중심: 단어 → 발음 → 뜻 (그림은 뜻 옆에 작게) */}
-                  <span className={koFirst ? 'back-q ko' : 'back-q lo'}>{koFirst ? word.ko : translation(word)}</span>
+                  <span className={koFirst ? 'back-q ko' : `back-q lo${translation(word).length > 7 ? ' long' : ''}`}>{koFirst ? word.ko : translation(word)}</span>
                   {koFirst && <Pron ko={word.ko} />}
                   <span className="back-divider" aria-hidden="true" />
                   <span className="back-meaning">
                     <span className="back-emoji" aria-hidden="true">
                       {word.emoji}
                     </span>
-                    <span className={koFirst ? 'back-a lo' : 'back-a ko'}>{koFirst ? translation(word) : word.ko}</span>
+                    <span className={koFirst ? `back-a lo${translation(word).length > 7 ? ' long' : ''}` : 'back-a ko'}>{koFirst ? translation(word) : word.ko}</span>
                   </span>
                   {!koFirst && <Pron ko={word.ko} />}
                 </span>
