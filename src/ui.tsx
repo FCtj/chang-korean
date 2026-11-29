@@ -520,17 +520,38 @@ function CarbonMascot({ kind, size, acc, mood, dim, className, style }: { kind: 
 
 /** 한국어 발음을 학습자 글자로 (라오·태국·베트남식·몽골 키릴) — 영어 로마자 대신 */
 export function Pron({ ko, sm, block, lang }: { ko: string; sm?: boolean; block?: boolean; lang?: Native }) {
-  const native = useStore().native
+  const s = useStore()
+  const native = s.native
+  // 설정 '발음 크게 보기' (카드에서만, 작은 목록 sm 은 그대로)
+  const big = !!s.settings.bigPron && !sm
   if (!IS_KO) {
-    // 일본어판: 가나 · 한글 발음 / 영어판: IPA
+    // 일본어판: 가나 · 한글 발음 / 영어판: IPA / 라오스어판: 로마자 · 한글 (문장은 한글만)
     const ed = edPron(ko)
     if (!ed) return null
+    if (big && /[가-힣]/.test(ed)) {
+      // 한글 발음을 크게, 앞의 로마자·가나는 작게
+      const i = ed.lastIndexOf(' · ')
+      const main = i >= 0 ? ed.slice(i + 3) : ed
+      const sub = i >= 0 ? ed.slice(0, i) : ''
+      return (
+        <div className="pron-big">
+          <span className="pron-big-main">{main}</span>
+          {sub && <span className="pron-big-sub">{sub}</span>}
+        </div>
+      )
+    }
     const c = `rom-pill${sm ? ' sm' : ''} ed-pron`
     return block ? <div className={c}>{ed}</div> : <span className={c}>{ed}</span>
   }
   const n = lang ?? native
-  const cls = `rom-pill${sm ? ' sm' : ''} nf-${n}`
   const text = localPron(ko, n)
+  if (big)
+    return (
+      <div className={`pron-big nf-${n}`}>
+        <span className="pron-big-main">{text}</span>
+      </div>
+    )
+  const cls = `rom-pill${sm ? ' sm' : ''} nf-${n}`
   return block ? <div className={cls}>{text}</div> : <span className={cls}>{text}</span>
 }
 

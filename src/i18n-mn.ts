@@ -74,6 +74,7 @@ export const S_MN: Record<StrKey, string> = {
   orderRandom: 'Санамсаргүй',
   autoSpeak: 'Автомат дуудлага',
   frontPic: 'Урд талд зураг (сануулга) харуулах',
+  bigPron: 'Дуудлагыг томоор харуулах',
   tapToReveal: 'Дарж утгыг харах',
   correct: 'Зөв!',
   wrong: 'Харамсалтай',

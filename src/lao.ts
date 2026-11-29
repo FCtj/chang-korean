@@ -62,7 +62,8 @@ export function laoSyllables(text: string): string[] {
 }
 
 // ── 한 음절 읽기 ──
-type V = 'a' | 'i' | 'ue' | 'u' | 'e' | 'ae' | 'o' | 'oe'
+// or = 넓은 o [ɔ] (ໍ · ◌ອ◌ · ເ◌າະ) — 한글 '어' (ຂໍໂທດ 커톳 · ຂອບໃຈ 컵짜이 · ບໍ່ 버). o = 좁은 o [o] (ໂ · ົ) — 한글 '오'
+type V = 'a' | 'i' | 'ue' | 'u' | 'e' | 'ae' | 'o' | 'or' | 'oe'
 interface Syl {
   init: string // 로마자 첫소리 ('' = 성문음 ອ)
   glide: '' | 'y' | 'w'
@@ -120,7 +121,7 @@ function parse(syl: string): Syl | null {
   const take = (p: string) => (rest.startsWith(p) ? ((rest = rest.slice(p.length)), true) : false)
   if (lead === 'ເ') {
     if (take('ົາ')) vowels = ['a', 'o']
-    else if (take('າະ')) vowels = ['o']
+    else if (take('າະ')) vowels = ['or']
     else if (take('ິ') || take('ີ')) vowels = ['oe']
     else if (take('ືອ') || take('ຶອ')) vowels = ['ue', 'a']
     else if (take('ັຍ') || (rest === 'ຍ' && take('ຍ'))) vowels = ['i', 'a']
@@ -140,7 +141,7 @@ function parse(syl: string): Syl | null {
     fin = 'm'
   } else if (take('ັ')) {
     if (take('ວ')) vowels = ['u', 'a']
-    else if (take('ອ')) vowels = ['o'] // ລັອກ (외래어 짧은 o)
+    else if (take('ອ')) vowels = ['or'] // ລັອກ (외래어 짧은 ɔ)
     else vowels = ['a']
   } else if (take('ິ') || take('ີ')) vowels = ['i']
   else if (take('ຶ') || take('ື')) {
@@ -151,11 +152,11 @@ function parse(syl: string): Syl | null {
   else if (take('ົ')) vowels = ['o']
   else if (take('ໍ')) {
     take('າ')
-    vowels = ['o']
+    vowels = ['or']
   } else if (take('ຽ')) vowels = ['i', 'a']
   else if (rest[0] === 'ອ' && (rest.length === 1 || FIN[rest[1]])) {
     rest = rest.slice(1)
-    vowels = ['o']
+    vowels = ['or']
   } else if (rest[0] === 'ວ' && rest.length >= 1) {
     rest = rest.slice(1)
     vowels = ['u', 'a']
@@ -167,23 +168,35 @@ function parse(syl: string): Syl | null {
 
 // ── 로마자 ──
 function romSyl(p: Syl): string {
-  const v = p.vowels.join('').replace('ao', 'ao').replace(/^aeo$/, 'aeo')
+  // 로마자는 ɔ 도 o (라오스 로마자 관행: khop chai · bo pen nyang)
+  const v = p.vowels.map((x) => (x === 'or' ? 'o' : x)).join('')
   return p.init + (p.glide === 'w' ? 'w' : '') + v + p.fin
+}
+
+/** 음절 읽기 — ໆ (되풀이 부호)는 앞 말을 한 번 더 (ຫຼາຍໆ → 라이라이) */
+function readSyls(part: string, f: (p: Syl) => string): string {
+  return laoSyllables(part)
+    .map((x) => {
+      const p = parse(x)
+      const r = p ? f(p) : ''
+      return x.includes('ໆ') ? r + r : r
+    })
+    .join('')
 }
 
 /** 라오 글자 → 로마자 (예: ສະບາຍດີ → sabaidi) — 띄어쓰기는 유지 */
 export function laoRoman(text: string): string {
   return laoNormalize(text)
     .split(/(\s+|[^຀-໿\s]+)/)
-    .map((part) => (/[຀-໿]/.test(part) ? laoSyllables(part).map((x) => (parse(x) ? romSyl(parse(x)!) : '')).join('') : part))
+    .map((part) => (/[຀-໿]/.test(part) ? readSyls(part, romSyl) : part))
     .join('')
 }
 
 // ── 한글 ──
 const CHO: Record<string, number> = { k: 1, kh: 15, ng: 11, ch: 13, s: 9, ny: 2, d: 3, t: 4, th: 16, n: 2, b: 7, p: 8, ph: 17, f: 17, m: 6, y: 11, r: 5, l: 5, v: 11, h: 18, '': 11 }
-const JUNG: Record<V, number> = { a: 0, i: 20, ue: 18, u: 13, e: 5, ae: 1, o: 8, oe: 4 }
-const JUNG_Y: Partial<Record<V, number>> = { a: 2, e: 7, ae: 3, o: 12, u: 17, oe: 6, i: 20, ue: 18 }
-const JUNG_W: Partial<Record<V, number>> = { a: 9, ae: 10, e: 15, i: 16, oe: 14, o: 14, u: 13, ue: 16 }
+const JUNG: Record<V, number> = { a: 0, i: 20, ue: 18, u: 13, e: 5, ae: 1, o: 8, or: 4, oe: 4 }
+const JUNG_Y: Partial<Record<V, number>> = { a: 2, e: 7, ae: 3, o: 12, or: 6, u: 17, oe: 6, i: 20, ue: 18 }
+const JUNG_W: Partial<Record<V, number>> = { a: 9, ae: 10, e: 15, i: 16, oe: 14, o: 14, or: 14, u: 13, ue: 16 }
 const JONG: Record<string, number> = { '': 0, k: 1, ng: 21, t: 19, n: 4, p: 17, m: 16 }
 const hangul = (cho: number, jung: number, jong = 0) => String.fromCharCode(0xac00 + (cho * 21 + jung) * 28 + jong)
 
@@ -215,7 +228,7 @@ function hanSyl(p: Syl): string {
 export function laoHangul(text: string): string {
   return laoNormalize(text)
     .split(/(\s+|[^຀-໿\s]+)/)
-    .map((part) => (/[຀-໿]/.test(part) ? laoSyllables(part).map((x) => (parse(x) ? hanSyl(parse(x)!) : '')).join('') : /^\s+$/.test(part) ? ' ' : ` ${part.replace(/[^0-9?!]/g, '')} `))
+    .map((part) => (/[຀-໿]/.test(part) ? readSyls(part, hanSyl) : /^\s+$/.test(part) ? ' ' : ` ${part.replace(/[^0-9?!]/g, '')} `))
     .join('')
     .replace(/\s+/g, ' ')
     .trim()

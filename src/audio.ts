@@ -79,13 +79,52 @@ function loAudioIndex(): Promise<Set<string>> {
     })
   return loIndex
 }
+// 라오스어판은 앱을 열 때 목록을 미리 받아 둠 (첫 카드부터 바로 소리)
+if (EDITION === 'lo' && typeof window !== 'undefined') void loAudioIndex()
+
+// 곧 나올 카드의 소리 파일을 미리 받아 둠 → 카드가 나오는 순간 바로 재생 (최근 16개만 기억)
+const preloaded = new Map<string, HTMLAudioElement>()
+function preloadUrl(url: string) {
+  if (preloaded.has(url)) return
+  try {
+    const a = new Audio()
+    a.preload = 'auto'
+    a.src = url
+    a.load()
+    preloaded.set(url, a)
+    if (preloaded.size > 16) preloaded.delete(preloaded.keys().next().value as string)
+  } catch {
+    /* 무시 */
+  }
+}
+function audioFor(url: string): HTMLAudioElement {
+  const a = preloaded.get(url)
+  if (!a) return new Audio(url)
+  try {
+    a.currentTime = 0
+  } catch {
+    /* 아직 못 받았으면 처음부터 */
+  }
+  return a
+}
+/** 곧 보여 줄 단어들의 소리를 미리 받아 둠 (녹음 파일 · 라오스어 원어민 소리가 있는 것만) */
+export async function preloadWords(words: Word[]): Promise<void> {
+  for (const w of words) if (AUDIO_READY.has(w.id)) preloadUrl(`audio/${w.id}.mp3`)
+  if (EDITION !== 'lo') return
+  const keys = await loAudioIndex()
+  for (const w of words) {
+    const key = ttsKey(speechOf(w))
+    if (keys.has(key)) preloadUrl(`audio-lo/${key}.mp3`)
+  }
+}
+
 /** 원어민 소리 파일이 있으면 틀고 true, 없으면 false (→ 기기 음성) */
 async function playLoAudio(text: string, rate: number, my: number): Promise<boolean> {
   const keys = await loAudioIndex()
   const key = ttsKey(text)
   if (!keys.has(key) || my !== speakSeq) return keys.has(key)
   try {
-    const a = new Audio(`audio-lo/${key}.mp3`)
+    const a = audioFor(`audio-lo/${key}.mp3`)
     a.playbackRate = Math.min(1.5, Math.max(0.5, rate / 0.9))
     currentAudio = a
     return await new Promise<boolean>((resolve) => {
@@ -143,7 +182,7 @@ export async function speakWord(w: Word, rate = 0.9): Promise<void> {
   if (AUDIO_READY.has(w.id)) {
     stopSpeaking()
     try {
-      const a = new Audio(`audio/${w.id}.mp3`)
+      const a = audioFor(`audio/${w.id}.mp3`)
       currentAudio = a
       await new Promise<void>((resolve) => {
         a.onended = () => resolve()

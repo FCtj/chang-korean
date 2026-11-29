@@ -308,6 +308,7 @@ function StudySection() {
         />
       </div>
       <Toggle id="set-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(autoSpeak) => setSettings({ autoSpeak })} />
+      {EDITION !== 'en' && <Toggle id="set-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.bigPron} onChange={(bigPron) => setSettings({ bigPron })} />}
       <div className="quick-row">
         <span className="quick-label">{t('quizSec')}</span>
         <Stepper value={s.settings.quizSec} min={0} max={20} onChange={(quizSec) => setSettings({ quizSec })} format={(v) => (v === 0 ? t('noLimit') : `${v}${t('sec')}`)} />

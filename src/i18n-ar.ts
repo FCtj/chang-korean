@@ -80,6 +80,7 @@ export const S_AR: Record<StrKey, string> = {
   orderRandom: 'عشوائي',
   autoSpeak: 'النطق التلقائي',
   frontPic: 'إظهار الصورة كتلميح على الوجه الأمامي',
+  bigPron: 'إظهار النطق بخط كبير',
   tapToReveal: 'اضغط لرؤية المعنى',
   correct: 'صحيح!',
   wrong: 'للأسف',

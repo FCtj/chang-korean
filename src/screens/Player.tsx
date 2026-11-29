@@ -10,6 +10,7 @@ import { useApp } from '../ctx'
 import { nativeInfo } from '../i18n'
 import { ShareToGroupButton } from './Community'
 import { COMMUNITY_ENABLED, POINTS_ENABLED } from '../config'
+import { EDITION, IS_KO } from '../edition'
 import { touchStudy, useStudyClock } from '../activity'
 import WordHelp from './WordHelp'
 import {
@@ -30,7 +31,7 @@ import {
   type Direction,
 } from '../store'
 import { burstFrom, fireworks, floatFrom, fxColors, sparkleRain } from '../fx'
-import { sfx, speakWord, stopSpeaking } from '../audio'
+import { preloadWords, sfx, speakWord, stopSpeaking } from '../audio'
 import { Elephant, Icon, Segmented, Stepper, Toggle, TopBar, pastel, shuffle, Pron } from '../ui'
 
 const orderOf = (words: Word[]) => (getState().settings.order === 'random' ? shuffle(words) : words)
@@ -119,6 +120,12 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
     addActivity({ words: 1 })
     touchStudy()
   }, [word, view, loop, batch, pos])
+
+  // 지금 · 다음 카드 몇 장의 소리를 미리 받아 둠 → 카드가 나오자마자 바로 소리
+  useEffect(() => {
+    if (view !== 'play' || !s.settings.autoSpeak) return
+    void preloadWords(queue.slice(pos, pos + 4))
+  }, [queue, pos, view, s.settings.autoSpeak])
 
   // 한국어가 보이는 순간 발음
   const spokenKey = useRef('')
@@ -483,14 +490,16 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
                 value={s.settings.direction}
                 onChange={(direction) => setSettings({ direction })}
                 options={[
-                  { id: 'ko2n', label: `${t('korean')} → ${t(nativeInfo(s.native).key)}` },
-                  { id: 'n2ko', label: `${t(nativeInfo(s.native).key)} → ${t('korean')}` },
+                  // 일본어·영어·라오스어판은 뜻이 한국어 (설정 화면과 같게)
+                  { id: 'ko2n', label: `${t('korean')} → ${IS_KO ? t(nativeInfo(s.native).key) : '한국어'}` },
+                  { id: 'n2ko', label: `${IS_KO ? t(nativeInfo(s.native).key) : '한국어'} → ${t('korean')}` },
                   { id: 'mix', label: t('dirMix') },
                 ]}
               />
             </div>
             <Toggle id="sh-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(v) => setSettings({ autoSpeak: v })} />
             <Toggle id="sh-pic" label={t('frontPic')} on={s.settings.frontPic} onChange={(v) => setSettings({ frontPic: v })} />
+            {EDITION !== 'en' && <Toggle id="sh-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.bigPron} onChange={(v) => setSettings({ bigPron: v })} />}
             <Toggle id="sh-rand" label={t('orderRandom')} on={s.settings.order === 'random'} onChange={(v) => setSettings({ order: v ? 'random' : 'seq' })} />
             <button className="btn btn-pink btn-block" onClick={() => setSheet(false)}>
               {t('ok')}

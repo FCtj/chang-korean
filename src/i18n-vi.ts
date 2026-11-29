@@ -74,6 +74,7 @@ export const S_VI: Record<StrKey, string> = {
   orderRandom: 'Ngẫu nhiên',
   autoSpeak: 'Tự động phát âm',
   frontPic: 'Hiện hình gợi ý ở mặt trước',
+  bigPron: 'Hiện phiên âm cỡ lớn',
   tapToReveal: 'Chạm để xem nghĩa',
   correct: 'Đúng rồi!',
   wrong: 'Tiếc quá',

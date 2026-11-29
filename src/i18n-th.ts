@@ -74,6 +74,7 @@ export const S_TH: Record<StrKey, string> = {
   orderRandom: 'สุ่ม',
   autoSpeak: 'ออกเสียงอัตโนมัติ',
   frontPic: 'แสดงรูปเป็นคำใบ้ด้านหน้า',
+  bigPron: 'แสดงคำอ่านตัวใหญ่',
   tapToReveal: 'แตะเพื่อดูความหมาย',
   correct: 'ถูกต้อง!',
   wrong: 'เสียดายจัง',
