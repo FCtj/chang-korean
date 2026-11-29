@@ -10,7 +10,7 @@ export const TRACK_CITIZEN: TrackUnitSrc[] = [
       ['태극기', 'taegeukgi', 'ທຸງຊາດເກົາຫຼີ', 'ธงชาติเกาหลี', 'quốc kỳ Hàn Quốc', '🇰🇷'],
       ['애국가', 'aegukga', 'ເພງຊາດເກົາຫຼີ', 'เพลงชาติเกาหลี', 'quốc ca Hàn Quốc', '🎵'],
       ['무궁화', 'mugunghwa', 'ດອກມູກຸງຮວາ', 'ดอกมูกุงฮวา', 'hoa mugunghwa', '🌺'],
-      ['나라꽃', 'narakkot', 'ດອກໄມ້ປະຈຳຊາດ', 'ดอกไม้ประจำชาติ', 'quốc hoa', '🌸'],
+      ['국화', 'gukhwa', 'ດອກໄມ້ປະຈຳຊາດ', 'ดอกไม้ประจำชาติ', 'quốc hoa', '🌸'],
       ['국경일', 'gukgyeongil', 'ວັນສຳຄັນຂອງຊາດ', 'วันสำคัญของชาติ', 'ngày quốc lễ', '📅'],
       ['공휴일', 'gonghyuil', 'ວັນພັກລັດຖະການ', 'วันหยุดราชการ', 'ngày nghỉ lễ', '🏖️'],
       ['삼일절', 'samiljeol', 'ວັນຂະບວນການ 1 ມີນາ', 'วันขบวนการ 1 มีนาคม', 'ngày Phong trào 1/3', '🙌'],
@@ -40,7 +40,7 @@ export const TRACK_CITIZEN: TrackUnitSrc[] = [
       ['삼일절에는 독립운동을 기억해요.', 'samiljeoreneun dongnibundongeul gieokaeyo.', 'ໃນວັນທີ 1 ມີນາ ເຮົາລະນຶກເຖິງຂະບວນການກູ້ເອກະລາດ', 'ในวันที่ 1 มีนาคม เราระลึกถึงขบวนการเรียกร้องเอกราช', 'Vào ngày 1/3, chúng ta tưởng nhớ phong trào độc lập.', '🕊️'],
       ['태극기의 바탕은 흰색이에요.', 'taegeukgiui batangeun huinsaegieyo.', 'ພື້ນຂອງທຸງຊາດເກົາຫຼີເປັນສີຂາວ', 'พื้นของธงชาติเกาหลีเป็นสีขาว', 'Nền của quốc kỳ Hàn Quốc màu trắng.', '🤍'],
       ['국경일에는 태극기를 달아요.', 'gukgyeongireneun taegeukgireul darayo.', 'ໃນວັນສຳຄັນຂອງຊາດ ເຮົາແຂວນທຸງຊາດ', 'ในวันสำคัญของชาติ เราจะแขวนธงชาติ', 'Vào ngày quốc lễ, người ta treo quốc kỳ.', '🏠'],
-      ['무궁화는 한국의 나라꽃이에요.', 'mugunghwaneun hangugui narakkochieyo.', 'ດອກມູກຸງຮວາແມ່ນດອກໄມ້ປະຈຳຊາດຂອງເກົາຫຼີ', 'ดอกมูกุงฮวาเป็นดอกไม้ประจำชาติของเกาหลี', 'Hoa mugunghwa là quốc hoa của Hàn Quốc.', '🌼'],
+      ['무궁화는 한국의 국화예요.', 'mugunghwaneun hangugui gukhwayeyo.', 'ດອກມູກຸງຮວາແມ່ນດອກໄມ້ປະຈຳຊາດຂອງເກົາຫຼີ', 'ดอกมูกุงฮวาเป็นดอกไม้ประจำชาติของเกาหลี', 'Hoa mugunghwa là quốc hoa của Hàn Quốc.', '🌼'],
       ['애국가는 4절까지 있어요.', 'aegukganeun sajeolkkaji isseoyo.', 'ເພງຊາດເກົາຫຼີມີ 4 ທ່ອນ', 'เพลงชาติเกาหลีมี 4 ท่อน', 'Quốc ca Hàn Quốc có 4 đoạn.', '🎤'],
     ],
     added: [

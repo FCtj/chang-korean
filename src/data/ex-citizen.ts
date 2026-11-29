@@ -23,12 +23,17 @@ export const EX_CITIZEN: ExampleMap = {
     th: 'ดอกมูกุงฮวาบานตั้งแต่ฤดูร้อนจนถึงฤดูใบไม้ร่วง',
     vi: 'Hoa mugunghwa nở từ mùa hè đến mùa thu.',
   },
-  '나라꽃': {
-    ex: '한국의 나라꽃은 무궁화예요.',
-    rom: 'hangugui narakkocheun mugunghwayeyo.',
+  '국화': {
+    ex: '한국의 국화는 무궁화예요.',
+    rom: 'hangugui gukhwaneun mugunghwayeyo.',
     lo: 'ດອກໄມ້ປະຈຳຊາດຂອງເກົາຫຼີແມ່ນດອກມູກຸງຮວາ',
     th: 'ดอกไม้ประจำชาติของเกาหลีคือดอกมูกุงฮวา',
     vi: 'Quốc hoa của Hàn Quốc là hoa mugunghwa.',
+    tip: {
+      lo: '국화 ຍັງໝາຍເຖິງດອກເບັນຈະມາດ (chrysanthemum) ໄດ້ອີກ. ໃນບົດນີ້ = ດອກໄມ້ປະຈຳຊາດ',
+      th: 'คำว่า 국화 ยังแปลว่าดอกเบญจมาศได้ด้วย ในบทนี้หมายถึงดอกไม้ประจำชาติ',
+      vi: 'Từ 국화 cũng có nghĩa là hoa cúc. Ở bài này = quốc hoa.',
+    },
   },
   '국경일': {
     ex: '국경일에는 집집마다 태극기를 달아요.',
