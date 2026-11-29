@@ -8308,3 +8308,38 @@ body {
 .set-row.danger .set-row-icon {
   background: color-mix(in srgb, var(--bad, #d6455d) 14%, transparent);
 }
+
+/* ── 관리자 🎯 배우는 목적 ── */
+.adm-purpose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.adm-purpose-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+}
+.adm-purpose-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.adm-purpose-key {
+  font-weight: 700;
+  min-width: 0;
+}
+.adm-purpose-vals {
+  text-align: end;
+  color: var(--ink);
+}

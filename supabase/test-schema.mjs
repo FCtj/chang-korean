@@ -1192,5 +1192,46 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('device geo: anon cannot read places', (await err(() => asAnon(() => q('select admin_access_places(30)')))) !== '')
 }
 
+// ───────── 배우는 목적 · 코스 분석 (기기 + 계정) ─────────
+{
+  const asAnon = async (fn) => {
+    await db.exec(`set role anon; select set_config('request.jwt.claim.sub', '', false);`)
+    try {
+      return await fn()
+    } finally {
+      await db.exec('reset role;')
+    }
+  }
+  const utc = (await q(`select (now() at time zone 'UTC')::date::text as d`)).rows[0].d
+  const d1 = 'bbbbbbbb-0000-4000-8000-000000000001'
+  const d2 = 'bbbbbbbb-0000-4000-8000-000000000002'
+  // 예전 앱(9개 인자)도 그대로
+  await asAnon(() => q(`select log_device_activity($1, 'ko', $2::date, 60, 5, 0, 1, 'LA', 'lo')`, [d1, utc]))
+  await asAnon(() => q(`select log_device_activity($1, 'ko', $2::date, 60, 5, 0, 1, 'LA', 'lo', 'work,parttime', 'job:massage')`, [d1, utc]))
+  await asAnon(() => q(`select log_device_activity($1, 'ko', $2::date, 30, 3, 0, 1, 'TH', 'th', 'travel', 'basic')`, [d2, utc]))
+  // 이상한 값은 버리고 기록은 남김
+  await asAnon(() => q(`select log_device_activity($1, 'ko', $2::date, 1, 0, 0, 0, 'TH', 'th', 'DROP TABLE', 'x; y')`, [d2, utc]))
+  const r1 = (await q('select purposes, course, study_seconds from device_activity where device_id = $1 and day = $2::date', [d1, utc])).rows[0]
+  check('purpose: device keeps purposes and course', r1.purposes === 'work,parttime' && r1.course === 'job:massage' && r1.study_seconds === 120, JSON.stringify(r1))
+  const r2 = (await q('select purposes, course from device_activity where device_id = $1 and day = $2::date', [d2, utc])).rows[0]
+  check('purpose: bad values ignored, old kept', r2.purposes === 'travel' && r2.course === 'basic', JSON.stringify(r2))
+  // 로그인한 계정의 progress 목적
+  await q(`insert into progress (user_id, data) values ($1, '{"purposes":["citizen"],"course":"citizen"}') on conflict (user_id) do update set data = excluded.data`, [U.keo])
+  await q(`insert into daily_activity (user_id, day, study_seconds) values ($1, (now() at time zone 'Asia/Vientiane')::date, 60) on conflict (user_id, day) do nothing`, [U.keo])
+  const o = (await as(U.ploy, () => q('select admin_purpose_overview(30) as o'))).rows[0].o
+  check('purpose: overview counts by purpose', o.purposes.work >= 1 && o.purposes.parttime >= 1 && o.purposes.travel >= 1 && o.purposes.citizen >= 1, JSON.stringify(o.purposes))
+  check('purpose: by country', o.by_country.LA && o.by_country.LA.work >= 1 && o.by_country.TH.travel >= 1, JSON.stringify(o.by_country))
+  check('purpose: combos and courses', o.combos.some((c) => c.set === 'work,parttime') && o.courses['job:massage'] >= 1, JSON.stringify({ c: o.combos, k: o.courses }))
+  check('purpose: course by purpose', o.course_by_purpose.work && o.course_by_purpose.work['job:massage'] >= 1, JSON.stringify(o.course_by_purpose))
+  check('purpose: people >= with_purpose', o.people >= o.with_purpose && o.with_purpose >= 3, `${o.people} / ${o.with_purpose}`)
+  let e = ''
+  try {
+    await asAnon(() => q('select admin_purpose_overview(30)'))
+  } catch (x) {
+    e = String(x.message)
+  }
+  check('purpose: anon cannot read overview', e !== '')
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
 process.exit(fails ? 1 : 0)

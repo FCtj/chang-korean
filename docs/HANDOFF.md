@@ -55,6 +55,7 @@
 - 사장님께 보여 줄 소개 자료(Slides): 마사지 가게용 · 식당 사장님용 — 앱 화면 사진은 `tools/_work/rest-deck-shots.mjs` 같은 방식으로 다시 찍음.
 
 ## 최근 바뀐 것 (git log 참고)
+- **🎯 배우는 목적 분석 (2026-11-29)**: 기기 기록(device_activity)에 고른 목적(`purposes`, 쉼표 코드)·지금 코스(`course`: basic · topik:2 · job:massage)를 함께 남김(`log_device_activity` 인자 2개 추가, 예전 앱 호출도 됨). 관리자 📊 현황 → 🎯 배우는 목적: 목적별 · 지금 코스 · 나라별 · 함께 고른 목적 · 목적별 코스 (계정 progress + 로그인 안 한 기기, `admin_purpose_overview`). 개인정보처리방침 7개 언어에 '배우는 목적·코스' 추가
 - **접속 위치 (2026-11-29)**: 예전에는 로그인한 한국어판 사용자만 위치를 남겨 라오스의 로그인 안 한 사용자·라오스어판이 '접속한 나라'에 안 잡혔음 → 기기마다 하루 한 번 GeoJS 로 나라·도시(IP 저장 안 함) → `log_device_geo` (device_activity). 관리자 '접속한 나라'는 계정+기기 합산·앱별. 개인정보처리방침 7개 언어 고침(시행일 2026-11-29). 관리자 화면은 기본으로 이름·이메일·ID 다 보임(가리기는 화면 공유 때만)
 - **설정 정리 (2026-11-29)**: 설정 탭 = 내 계정 카드 → 내 설정(내 정보 · 언어 · 공부 설정 · 발음 소리 · 화면) · 도움·의견(수정 요청 · 번역 검수 · 개인정보) · 기타(수준 테스트 · 기록 지우기) 메뉴. 누르면 그 칸만 있는 화면(라우트 `settings` + `section`, `SettingsSub`). 점검 `tools/smoke/settings-menu.mjs`
 - **홈 단순화 (2026-11-29)**: 홈 = 인사·등급·연속 → 내 코스(고른 일·급 + 진행 + ⇄ 코스 바꾸기) → 이어서 공부 → 📋 단원 전체 보기. 일 종류·TOPIK 급 고르기는 코스 바꾸기 창 ②(`CourseSheet`), 단원 목록은 따로 한 화면(`TrackScreen`, 기초는 `BasicScreen` 라우트 'basic'). 다른 코스 줄은 코스 바꾸기 창으로. 화면 점검 `tools/smoke/home-simple.mjs`
@@ -84,7 +85,7 @@
 
 ## Supabase (사용자가 SQL 편집기에서 직접 실행)
 `supabase/migrations/` 순서대로. 사용자가 2026-11-23 에 `20261123010000_admin_real_names.sql` 까지, 2026-11-24 에 `20261124000000_admin_user_detail_all_apps.sql`, 2026-11-25 에 `20261124010000_feedback_workflow.sql`, 2026-11-29 에 `20261128000000_content_review.sql` 을 실행했다고 함.
-**실행 확인 필요**: `20261123020000_login_attempts.sql` (로그인 시도 기록 · 관리자 🔑 칸) · `20261125000000_admin_overview_all_apps.sql` (관리자 첫 화면 그래프에 판 공부 포함, 0분 접속은 '공부한 사람'에서 뺌) · `20261127000000_admin_overview_devices.sql` (첫 화면에 로그인 안 한 기기의 공부도 쌓아서) · `20261129000000_device_geo.sql` (로그인 안 한 기기도 대략적인 접속 나라·도시, 관리자 '접속한 나라'에 합침)
+**실행 확인 필요**: `20261123020000_login_attempts.sql` (로그인 시도 기록 · 관리자 🔑 칸) · `20261125000000_admin_overview_all_apps.sql` (관리자 첫 화면 그래프에 판 공부 포함, 0분 접속은 '공부한 사람'에서 뺌) · `20261127000000_admin_overview_devices.sql` (첫 화면에 로그인 안 한 기기의 공부도 쌓아서) · `20261129000000_device_geo.sql` (로그인 안 한 기기도 대략적인 접속 나라·도시, 관리자 '접속한 나라'에 합침) · `20261129010000_purpose_stats.sql` (🎯 배우는 목적·지금 코스 분석)
 새 마이그레이션을 만들면 사용자에게 실행을 부탁하고, 아래처럼 확인 SQL 을 드려서 결과를 받기 (클라우드 세션은 Supabase 에 직접 접속 못 함).
 
 확인용 SQL 예: `select to_regprocedure('public.handle_new_user()') is not null, to_regclass('public.device_activity') is not null, pg_get_function_result('public.admin_users(text,text,int,int)'::regprocedure) like '%login_name%';`

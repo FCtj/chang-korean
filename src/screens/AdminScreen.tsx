@@ -7,11 +7,14 @@ import { Avatar, Icon, Segmented, Toggle } from '../ui'
 import { NATIVE_INFO } from '../i18n'
 import { COURSES } from '../data/courses'
 import { maskName } from '../privacy'
+import { findTrack } from '../data/tracks'
 import AdminReview from './AdminReview'
 import {
   checkActivityLogging,
   lastActivityReport,
   adminAccessPlaces,
+  adminPurposeOverview,
+  type PurposeOverview,
   type AccessPlaces,
   adminEditionOverview,
   adminDeviceOverview,
@@ -223,6 +226,115 @@ function Breakdown({ title, counts, label, note }: { title: string; counts: Reco
         </div>
       ))}
       {note && <p className="note">{note}</p>}
+    </section>
+  )
+}
+
+/** 🎯 배우는 목적 (한국어판): 목적별 · 나라별 · 조합 · 목적별로 고른 코스 — 로그인한 계정 + 로그인 안 한 기기 */
+const PURPOSE_LABEL: Record<string, string> = {
+  work: '💼 한국에서 일하기',
+  parttime: '🍜 식당·가게 알바',
+  citizen: '🇰🇷 국적·영주 준비',
+  travel: '✈️ 한국 여행',
+  school: '🎓 학교·시험',
+  kpop: '🎤 K-POP·드라마',
+  family: '👨‍👩‍👧 가족·친구와 대화',
+}
+const PURPOSE_SHORT: Record<string, string> = { work: '💼 일', parttime: '🍜 알바', citizen: '🇰🇷 국적', travel: '✈️ 여행', school: '🎓 학교', kpop: '🎤 K-POP', family: '👨‍👩‍👧 가족' }
+const purposeIcon = (k: string) => PURPOSE_SHORT[k] ?? k
+/** 코스 글자(basic · topik:2 · job:massage · citizen) → 이름 */
+const coursePretty = (k: string) => {
+  const [c, sub] = k.split(':')
+  if (c === 'topik') return `📝 TOPIK ${sub ?? ''}급`
+  if (c === 'job') {
+    const tr = findTrack(sub ?? '')
+    return tr ? `${tr.icon} ${tr.title.ko}` : `💼 일·알바 (${sub ?? ''})`
+  }
+  return courseLabel(c)
+}
+function PurposePanel({ days }: { days: string }) {
+  const [o, setO] = useState<PurposeOverview | null>(null)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    let alive = true
+    setErr('')
+    adminPurposeOverview(Number(days)).then(
+      (x) => alive && setO(x),
+      (e) => alive && (setO(null), setErr(String((e as Error).message ?? e))),
+    )
+    return () => {
+      alive = false
+    }
+  }, [days])
+  if (err)
+    return (
+      <section className="panel adm-purpose">
+        <h3 className="adm-h">🎯 배우는 목적</h3>
+        <p className="adm-flag">{/admin_purpose_overview|function|schema cache/i.test(err) ? '서버에 목적 분석 SQL 을 아직 실행하지 않았어요 (20261129010000_purpose_stats.sql)' : err}</p>
+      </section>
+    )
+  if (!o) return null
+  const countries = Object.entries(o.by_country)
+    .map(([c, m]) => [c, m, Object.values(m).reduce((a, b) => a + b, 0)] as const)
+    .sort((a, b) => b[2] - a[2])
+    .slice(0, 6)
+  return (
+    <section className="panel adm-purpose">
+      <h3 className="adm-h">
+        🎯 배우는 목적 <small className="note">· 최근 {days}일 · {fmtNum(o.people)}명 중 목적을 고른 사람 {fmtNum(o.with_purpose)}명 (로그인 안 한 기기 포함)</small>
+      </h3>
+      <div className="adm-breaks">
+        <Breakdown title="목적별 (여러 개 고를 수 있음)" counts={o.purposes} label={(k) => PURPOSE_LABEL[k] ?? k} />
+        <Breakdown title="지금 공부하는 코스" counts={o.courses} label={coursePretty} />
+      </div>
+      <div className="adm-purpose-grid">
+        <div className="adm-purpose-box">
+          <div className="adm-ed-title">🌏 나라별 목적</div>
+          {countries.length === 0 && <p className="note">아직 없음</p>}
+          {countries.map(([c, m, total]) => (
+            <div key={c} className="adm-purpose-row">
+              <span className="adm-purpose-key">
+                {c === 'ZZ' ? '🌐 모름' : `${flagOf(c)} ${COUNTRIES.find((x) => x.code === c)?.ko ?? regionKo(c)}`} <small className="note">{total}</small>
+              </span>
+              <span className="adm-purpose-vals">
+                {Object.entries(m)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([p, n]) => `${purposeIcon(p)} ${n}`)
+                  .join('  ')}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="adm-purpose-box">
+          <div className="adm-ed-title">🧩 함께 고른 목적 (많은 순)</div>
+          {o.combos.length === 0 && <p className="note">아직 없음</p>}
+          {o.combos.slice(0, 6).map((c) => (
+            <div key={c.set} className="adm-purpose-row">
+              <span className="adm-purpose-key">{c.set.split(',').map(purposeIcon).join(' + ')}</span>
+              <span className="adm-purpose-vals num">{c.n}명</span>
+            </div>
+          ))}
+        </div>
+        <div className="adm-purpose-box">
+          <div className="adm-ed-title">🧭 목적별로 고른 코스</div>
+          {Object.keys(o.course_by_purpose).length === 0 && <p className="note">아직 없음</p>}
+          {Object.entries(o.course_by_purpose)
+            .sort((a, b) => (o.purposes[b[0]] ?? 0) - (o.purposes[a[0]] ?? 0))
+            .map(([p, m]) => (
+              <div key={p} className="adm-purpose-row">
+                <span className="adm-purpose-key">{PURPOSE_LABEL[p] ?? p}</span>
+                <span className="adm-purpose-vals">
+                  {Object.entries(m)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([k, n]) => `${coursePretty(k)} ${n}`)
+                    .join(' · ')}
+                </span>
+              </div>
+            ))}
+        </div>
+      </div>
+      <p className="note">목적은 처음 시작할 때·설정 → 내 정보에서 고른 것이에요. 로그인 안 한 기기는 공부 기록을 보낼 때 함께 남아요 (이름·연락처 없음).</p>
     </section>
   )
 }
@@ -932,6 +1044,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                   <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
                   <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />
                 </div>
+                <PurposePanel days={days} />
                 {places && (
                   <div className="adm-breaks">
                     <Breakdown

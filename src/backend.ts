@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
-import { getState, mergeServerActivity, setActivityReporter, setPointsReporter, subscribe, update, useStore, type DayActivity, type State } from './store'
+import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, subscribe, update, useStore, type DayActivity, type State } from './store'
 import { publicAvatar, publicName } from './privacy'
 import { FACEBOOK_LOGIN, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import { saveExcluded, savedExcluded } from './data/excluded'
@@ -387,6 +387,23 @@ export async function adminAccessPlaces(days = 30): Promise<AccessPlaces> {
   if (error) throw new Error(error.message)
   return data as AccessPlaces
 }
+/** 🎯 배우는 목적 분석 (한국어판, 로그인한 계정 + 로그인 안 한 기기) */
+export type PurposeOverview = {
+  people: number
+  with_purpose: number
+  purposes: Record<string, number>
+  by_country: Record<string, Record<string, number>>
+  by_native: Record<string, Record<string, number>>
+  combos: { set: string; n: number }[]
+  courses: Record<string, number>
+  course_by_purpose: Record<string, Record<string, number>>
+}
+export async function adminPurposeOverview(days = 30): Promise<PurposeOverview> {
+  if (!supabase) throw new Error('no_backend')
+  const { data, error } = await supabase.rpc('admin_purpose_overview', { p_days: days })
+  if (error) throw new Error(error.message)
+  return data as PurposeOverview
+}
 export type EditionStats = { users: number; active_today: number; active_7d: number; active_30d: number; seconds_7d: number; days: { day: string; users: number; seconds: number }[] }
 /** 관리자: 일본어판·영어판 사용 현황 (SQL 20261122070000_editions 실행 후) */
 export async function adminEditionOverview(days = 30): Promise<Partial<Record<'ja' | 'en' | 'lo', EditionStats>>> {
@@ -700,6 +717,12 @@ const addDayTo = (m: Record<string, DayActivity>, day: string, d: DayActivity) =
 const retryable = (msg?: string) => !/bad_day|bad_value|bad_app|not_logged_in|not_admin|permission|violates/i.test(msg ?? '')
 const errText = (e: unknown) => String((e as Error)?.message ?? e)
 
+/** 지금 코스를 짧은 글자로: basic · topik:2 · job:massage · citizen */
+function courseKey(st: State): string {
+  const c = currentCourse(st)
+  return c === 'topik' ? `topik:${st.topikLevel}` : c === 'job' ? `job:${currentJobTrack(st)}` : c
+}
+
 function sendDevice(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'retry'> {
   const id = getDeviceId()
   if (!supabase || !id) return Promise.resolve('drop')
@@ -715,6 +738,9 @@ function sendDevice(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'r
       p_sessions: Math.round(d.sessions),
       p_country: IS_KO && /^[A-Z]{2}$/.test(st.country) && st.country !== 'ZZ' ? st.country : null,
       p_native: IS_KO ? st.native : null,
+      // 배우는 목적 · 지금 코스 (관리자 🎯 분석용, 이름·연락처 없음)
+      p_purposes: IS_KO && st.purposes.length ? st.purposes.join(',') : null,
+      p_course: courseKey(st),
     })
     .then(
       ({ error }) => (!error ? 'ok' : retryable(error.message) ? 'retry' : 'drop'),

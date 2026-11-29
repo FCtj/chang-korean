@@ -48,7 +48,9 @@ await ctx.route('**/*.supabase.co/**', async (route) => {
     const series = Array.from({ length: 30 }, (_, i) => ({ day: new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10), signups: i % 4, active: 3 + (i % 5), seconds: 600 * (i % 7), anon_active: i % 3, anon_seconds: 300 * (i % 4) }))
     return json({ today: series[29].day, users: 42, new_30d: 18, new_today: 1, new_7d: 6, active_today: 5, anon_today: 3, active_7d: 20, seconds_7d: 36000, anon_seconds_7d: 8000, points_7d: 900, series, countries: { LA: 30, TH: 8, VN: 4 }, courses: { job: 12, topik: 20 }, natives: { lo: 25, th: 8 } })
   }
-  if (rpc === 'admin_access_places') return json({ countries: {}, cities: [] })
+  if (rpc === 'admin_access_places') return json({ countries: { LA: 9, TH: 2 }, cities: [{ country: 'LA', city: 'Vientiane', n: 7 }], by_app: { ko: { LA: 6 }, lo: { LA: 3 } }, people: 11, anon_devices: 8 })
+  if (rpc === 'admin_purpose_overview')
+    return json({ people: 14, with_purpose: 11, purposes: { work: 6, parttime: 4, travel: 3, citizen: 2 }, by_country: { LA: { work: 5, parttime: 3 }, TH: { travel: 2 } }, by_native: { lo: { work: 5 } }, combos: [{ set: 'work,parttime', n: 3 }, { set: 'travel', n: 2 }], courses: { 'job:massage': 4, 'job:work': 3, 'topik:1': 2, basic: 2 }, course_by_purpose: { work: { 'job:work': 3, 'job:massage': 2 }, parttime: { 'job:massage': 2 }, travel: { basic: 2 } } })
   if (rpc === 'admin_users' || rpc === 'admin_reports' || rpc === 'admin_feedback') return json([])
   if (rpc) return json(null)
   return json([])
@@ -71,6 +73,11 @@ for (const [name, tag] of [['요청', 'req'], ['현황', 'ov'], ['사람', 'user
   await p.locator('.adm-tab', { hasText: name }).click()
   await p.waitForTimeout(500)
   await p.screenshot({ path: `${OUT}/adm-tab-${tag}.png` })
+  if (tag === 'ov' && (await p.locator('.adm-purpose').count())) {
+    await p.locator('.adm-purpose').scrollIntoViewIfNeeded()
+    await p.locator('.adm-purpose').screenshot({ path: `${OUT}/adm-purpose.png` })
+    console.log('purpose panel ok')
+  }
 }
 await p.locator('.adm-tab', { hasText: '단어 검토' }).click()
 await p.waitForTimeout(500)
