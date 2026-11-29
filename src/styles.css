@@ -8207,12 +8207,12 @@ body {
 .settings-menu {
   gap: 16px;
 }
-.set-account {
+.stg-account {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.set-account-row {
+.stg-account-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -8224,25 +8224,25 @@ body {
   text-align: start;
   cursor: pointer;
 }
-.set-account-body {
+.stg-account-body {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.set-group {
+.stg-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.set-group-title {
+.stg-group-title {
   margin: 0 4px;
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--muted);
 }
-.set-group-box {
+.stg-group-box {
   display: flex;
   flex-direction: column;
   border-radius: var(--r, 18px);
@@ -8251,7 +8251,7 @@ body {
   overflow: hidden;
   box-shadow: var(--pop);
 }
-.set-row {
+.stg-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -8266,15 +8266,15 @@ body {
   font-family: var(--font-cute);
   cursor: pointer;
 }
-.set-group-box > .set-row:first-child {
+.stg-group-box > .stg-row:first-child {
   border-top: 0;
 }
-.set-row.set-admin {
+.stg-row.stg-admin {
   border: 1.5px solid var(--line);
   border-radius: var(--r, 18px);
   background: var(--surface);
 }
-.set-row-icon {
+.stg-row-icon {
   flex: none;
   width: 38px;
   height: 38px;
@@ -8284,28 +8284,28 @@ body {
   font-size: 1.3rem;
   background: var(--pink-soft);
 }
-.set-row-body {
+.stg-row-body {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
-.set-row-title {
+.stg-row-title {
   font-size: 1.02rem;
   font-weight: 700;
 }
-.set-row-value {
+.stg-row-value {
   font-size: 0.82rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.set-row.danger .set-row-title {
+.stg-row.danger .stg-row-title {
   color: var(--bad, #d6455d);
 }
-.set-row.danger .set-row-icon {
+.stg-row.danger .stg-row-icon {
   background: color-mix(in srgb, var(--bad, #d6455d) 14%, transparent);
 }
 

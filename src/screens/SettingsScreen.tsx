@@ -46,11 +46,11 @@ export default function SettingsScreen() {
       <h1 className="h1">{t('tabSettings')}</h1>
 
       {/* 내 계정: 로그인했으면 이름 · 저장 중, 아니면 로그인 버튼 */}
-      <section className="panel set-account">
+      <section className="panel stg-account">
         {backendReady && auth.status === 'in' && auth.me ? (
-          <button className="set-account-row" onClick={() => go('profile')}>
+          <button className="stg-account-row" onClick={() => go('profile')}>
             <Avatar src={auth.me.avatar} name={auth.me.name} size={52} />
-            <span className="set-account-body">
+            <span className="stg-account-body">
               <span className="account-name">{auth.me.name}</span>
               <span className="note">☁️ {t('syncOn')}</span>
             </span>
@@ -58,9 +58,9 @@ export default function SettingsScreen() {
           </button>
         ) : (
           <>
-            <button className="set-account-row" onClick={() => go('profile')}>
+            <button className="stg-account-row" onClick={() => go('profile')}>
               <Avatar src={s.photo} name={s.nickname} size={52} />
-              <span className="set-account-body">
+              <span className="stg-account-body">
                 <span className="account-name">{s.nickname || t('account')}</span>
                 <span className="note">{MASCOT_EMOJI[mascotOf(s.country)]} {t('account')}</span>
               </span>
@@ -77,10 +77,10 @@ export default function SettingsScreen() {
       </section>
 
       {isAdmin && (
-        <button className="set-row set-admin" onClick={() => push({ name: 'admin' })}>
-          <span className="set-row-icon" aria-hidden="true">🛠️</span>
-          <span className="set-row-body">
-            <span className="set-row-title">관리자 · 사용 현황</span>
+        <button className="stg-row stg-admin" onClick={() => push({ name: 'admin' })}>
+          <span className="stg-row-icon" aria-hidden="true">🛠️</span>
+          <span className="stg-row-body">
+            <span className="stg-row-title">관리자 · 사용 현황</span>
           </span>
           <Icon name="next" size={20} />
         </button>
@@ -116,22 +116,22 @@ export default function SettingsScreen() {
 
 function SetGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="set-group">
-      <h2 className="set-group-title">{title}</h2>
-      <div className="set-group-box">{children}</div>
+    <section className="stg-group">
+      <h2 className="stg-group-title">{title}</h2>
+      <div className="stg-group-box">{children}</div>
     </section>
   )
 }
 
 function SetRow({ icon, title, value, danger, onClick }: { icon: string; title: string; value?: string; danger?: boolean; onClick: () => void }) {
   return (
-    <button className={danger ? 'set-row danger' : 'set-row'} onClick={onClick}>
-      <span className="set-row-icon" aria-hidden="true">
+    <button className={danger ? 'stg-row danger' : 'stg-row'} onClick={onClick}>
+      <span className="stg-row-icon" aria-hidden="true">
         {icon}
       </span>
-      <span className="set-row-body">
-        <span className="set-row-title">{title}</span>
-        {value && <span className="set-row-value">{value}</span>}
+      <span className="stg-row-body">
+        <span className="stg-row-title">{title}</span>
+        {value && <span className="stg-row-value">{value}</span>}
       </span>
       <Icon name="next" size={20} />
     </button>
