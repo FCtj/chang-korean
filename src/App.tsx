@@ -27,7 +27,7 @@ import Player from './screens/Player'
 import Placement from './screens/Placement'
 import Quiz from './screens/Quiz'
 import Rewards from './screens/Rewards'
-import SettingsScreen from './screens/SettingsScreen'
+import SettingsScreen, { SettingsSub } from './screens/SettingsScreen'
 import { refreshExcluded } from './backend'
 
 export default function App() {
@@ -198,6 +198,7 @@ export default function App() {
   } else if (top.name === 'round') screen = <RoundScreen key={top.roundId} roundId={top.roundId} />
   else if (top.name === 'track') screen = <TrackScreen key={top.trackId} trackId={top.trackId} />
   else if (top.name === 'basic') screen = <BasicScreen />
+  else if (top.name === 'settings') screen = <SettingsSub key={top.section} section={top.section} />
   else if (top.name === 'review') screen = <ReviewScreen />
   else if (top.name === 'mock') screen = <MockExam />
   else if (top.name === 'admin') screen = <AdminScreen onClose={() => ctx.pop()} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
 import { MASCOT_EMOJI, mascotOf } from '../mascot'
 import { Capacitor } from '@capacitor/core'
@@ -13,26 +13,20 @@ import FeedbackSheet from './Feedback'
 import { GenderPicker, PhotoPicker } from './ProfileFields'
 import type { Theme } from '../store'
 import { hasVoice, openVoiceInstall, speakText } from '../audio'
-import { Avatar, Icon, Segmented, Stepper, Toggle } from '../ui'
+import { Avatar, Icon, Segmented, Stepper, Toggle, TopBar } from '../ui'
 import { backendReady, checkAdmin, COUNTRIES, FB_LOGIN_ON, setCountry, signInWithFacebook, signInWithKakao, signOut, useProviders, syncPublicProfile, useAuth, useMyPublic } from '../backend'
 
 
+/** 설정 칸 — 설정 탭(메뉴)에서 누르면 그 칸만 있는 화면이 열림 (라우트 'settings') */
+export type SettingsSection = 'profile' | 'lang' | 'study' | 'voice' | 'screen' | 'privacy' | 'sources' | 'reset'
+
+/** 설정 탭: 맨 위 내 계정 → 내 설정 · 도움 · 기타 메뉴 (할아버지도 한눈에) */
 export default function SettingsScreen() {
   const s = useStore()
   const { t, push } = useApp()
-  const [name, setName] = useState(s.nickname)
-  const [voices, setVoices] = useState<Partial<Record<Lang, boolean | null>>>({})
   const me = nativeInfo(s.native)
-  const voiceLangs: { lang: Lang; name: string; sample: string }[] = IS_KO
-    ? [
-        { lang: 'ko', name: '한국어', sample: '안녕하세요' },
-        { lang: s.native, name: me.name, sample: me.hello },
-      ]
-    : [{ lang: 'ko', name: ED_INFO.lang, sample: EDITION === 'ja' ? 'こんにちは' : EDITION === 'lo' ? 'ສະບາຍດີ' : 'Hello! Nice to meet you.' }]
-  const [confirmReset, setConfirmReset] = useState(false)
   const [fbOpen, setFbOpen] = useState(false)
   const auth = useAuth()
-  const pub = useMyPublic()
   const [isAdmin, setIsAdmin] = useState(false)
   useEffect(() => {
     let alive = true
@@ -42,28 +36,147 @@ export default function SettingsScreen() {
       alive = false
     }
   }, [auth.status])
-
-  useEffect(() => {
-    let alive = true
-    ;(['ko', s.native] as const).forEach((l) => hasVoice(l).then((ok) => alive && setVoices((v) => ({ ...v, [l]: ok }))))
-    return () => {
-      alive = false
-    }
-  }, [s.native])
+  const go = (section: SettingsSection) => push({ name: 'settings', section })
+  const uiInfo = NATIVE_INFO.find((n) => n.id === s.ui)
+  const themeLabel = s.themeAuto ? `📱 ${t('themeAuto')}` : s.theme === 'carbon' ? `🌙 ${t('themeCarbon')}` : `☀️ ${t('themeCandy')}`
+  const dirLabel = s.settings.direction === 'mix' ? t('dirMix') : s.settings.direction === 'ko2n' ? `${t('korean')} → ${IS_KO ? me.name : '한국어'}` : `${IS_KO ? me.name : '한국어'} → ${t('korean')}`
 
   return (
-    <div className="page">
+    <div className="page settings-menu">
       <h1 className="h1">{t('tabSettings')}</h1>
 
-      {IS_KO && <section className="panel form">
-        <h2 className="h3">🌏 {t('myLang')}</h2>
-        <NativePicker value={s.native} onChange={(n) => setLanguage(n)} />
-        <p className="note">{t('myLangHint')}</p>
-        {(s.native === 'vi' || (s.native === 'mn' && s.ui === 'mn')) && <p className="note beta-note">🧪 {t('viBetaNote')}</p>}
-      </section>}
+      {/* 내 계정: 로그인했으면 이름 · 저장 중, 아니면 로그인 버튼 */}
+      <section className="panel set-account">
+        {backendReady && auth.status === 'in' && auth.me ? (
+          <button className="set-account-row" onClick={() => go('profile')}>
+            <Avatar src={auth.me.avatar} name={auth.me.name} size={52} />
+            <span className="set-account-body">
+              <span className="account-name">{auth.me.name}</span>
+              <span className="note">☁️ {t('syncOn')}</span>
+            </span>
+            <Icon name="next" size={20} />
+          </button>
+        ) : (
+          <>
+            <button className="set-account-row" onClick={() => go('profile')}>
+              <Avatar src={s.photo} name={s.nickname} size={52} />
+              <span className="set-account-body">
+                <span className="account-name">{s.nickname || t('account')}</span>
+                <span className="note">{MASCOT_EMOJI[mascotOf(s.country)]} {t('account')}</span>
+              </span>
+              <Icon name="next" size={20} />
+            </button>
+            {backendReady && (
+              <>
+                <LoginButtons />
+                <p className="note">{t(PUBLIC_PROFILE ? 'fbLoginHint' : 'fbLoginPlain')}</p>
+              </>
+            )}
+          </>
+        )}
+      </section>
 
+      {isAdmin && (
+        <button className="set-row set-admin" onClick={() => push({ name: 'admin' })}>
+          <span className="set-row-icon" aria-hidden="true">🛠️</span>
+          <span className="set-row-body">
+            <span className="set-row-title">관리자 · 사용 현황</span>
+          </span>
+          <Icon name="next" size={20} />
+        </button>
+      )}
+
+      <SetGroup title={t('groupMine')}>
+        <SetRow icon="👤" title={t('account')} value={IS_KO ? `${COUNTRIES.find((c) => c.code === s.country)?.flag ?? ''} ${s.nickname}`.trim() : s.nickname} onClick={() => go('profile')} />
+        {IS_KO && <SetRow icon="🌏" title={t('langs')} value={`${me.flag} ${me.name}${uiInfo && s.ui !== s.native ? ` · ${t('uiLang')} ${uiInfo.flag}` : s.ui === 'ko' ? ` · ${t('uiLang')} 🇰🇷` : ''}`} onClick={() => go('lang')} />}
+        <SetRow icon="📖" title={t('study')} value={`${t('cardSec')} ${s.settings.cardSec}${t('sec')} · ${dirLabel}`} onClick={() => go('study')} />
+        <SetRow icon="🔊" title={t('voice')} onClick={() => go('voice')} />
+        <SetRow icon="🎨" title={t('screenLook')} value={themeLabel} onClick={() => go('screen')} />
+      </SetGroup>
+
+      <SetGroup title={t('groupHelp')}>
+        <SetRow icon="✉️" title={t('fbTitle')} onClick={() => setFbOpen(true)} />
+        <SetRow icon="🔍" title={t('reviewTitle')} onClick={() => push({ name: 'review' })} />
+        {!IS_KO && <SetRow icon="📚" title={t('wordSources')} onClick={() => go('sources')} />}
+        <SetRow icon="🔒" title={t('privacyMore')} onClick={() => go('privacy')} />
+      </SetGroup>
+      {fbOpen && <FeedbackSheet onClose={() => setFbOpen(false)} />}
+
+      <SetGroup title={t('groupEtc')}>
+        <SetRow icon="✏️" title={t('retakeTest')} onClick={() => push({ name: 'placement' })} />
+        <SetRow icon="🗑️" title={t('reset')} danger onClick={() => go('reset')} />
+      </SetGroup>
+
+      <p className="foot-note">
+        {ED_INFO.app} v0.17.0 (MVP) · {t('contentDraft')}
+      </p>
+    </div>
+  )
+}
+
+function SetGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="set-group">
+      <h2 className="set-group-title">{title}</h2>
+      <div className="set-group-box">{children}</div>
+    </section>
+  )
+}
+
+function SetRow({ icon, title, value, danger, onClick }: { icon: string; title: string; value?: string; danger?: boolean; onClick: () => void }) {
+  return (
+    <button className={danger ? 'set-row danger' : 'set-row'} onClick={onClick}>
+      <span className="set-row-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="set-row-body">
+        <span className="set-row-title">{title}</span>
+        {value && <span className="set-row-value">{value}</span>}
+      </span>
+      <Icon name="next" size={20} />
+    </button>
+  )
+}
+
+/** 설정 칸 화면 (메뉴에서 누르면 열림 · 위 ← 로 돌아감) */
+export function SettingsSub({ section }: { section: SettingsSection }) {
+  const { t } = useApp()
+  const title: Record<SettingsSection, string> = {
+    profile: `👤 ${t('account')}`,
+    lang: `🌏 ${t('langs')}`,
+    study: `📖 ${t('study')}`,
+    voice: `🔊 ${t('voice')}`,
+    screen: `🎨 ${t('screenLook')}`,
+    privacy: `🔒 ${t('privacyMore')}`,
+    sources: `📚 ${t('wordSources')}`,
+    reset: `🗑️ ${t('reset')}`,
+  }
+  return (
+    <div className="screen">
+      <TopBar title={title[section]} />
+      <div className="page">
+        {section === 'profile' && <ProfileSection />}
+        {section === 'lang' && <LangSection />}
+        {section === 'study' && <StudySection />}
+        {section === 'voice' && <VoiceSection />}
+        {section === 'screen' && <ScreenSection />}
+        {section === 'privacy' && <PrivacySection />}
+        {section === 'sources' && <SourcesSection />}
+        {section === 'reset' && <ResetSection />}
+      </div>
+    </div>
+  )
+}
+
+/** 👤 내 정보: 로그인 · 이름 · 사진 · 성별 · 나라 · 배우는 목적 */
+function ProfileSection() {
+  const s = useStore()
+  const { t } = useApp()
+  const auth = useAuth()
+  const [name, setName] = useState(s.nickname)
+  return (
+    <>
       <section className="panel form">
-        <h2 className="h3">{MASCOT_EMOJI[mascotOf(s.country)]} {t('account')}</h2>
         {backendReady &&
           (auth.status === 'in' && auth.me ? (
             <div className="account-row">
@@ -82,21 +195,19 @@ export default function SettingsScreen() {
               <p className="note">{t(PUBLIC_PROFILE ? 'fbLoginHint' : 'fbLoginPlain')}</p>
             </>
           ))}
-        {isAdmin && (
-          <button className="btn btn-soft btn-block" onClick={() => push({ name: 'admin' })}>
-            🛠️ 관리자 · 사용 현황
-          </button>
-        )}
-        {IS_KO && <div className="field">
-          <span className="label">{t('country')}</span>
-          <div className="country-chips" role="radiogroup" aria-label={t('country')}>
-            {COUNTRIES.map((c) => (
-              <button key={c.code} role="radio" aria-checked={s.country === c.code} className={s.country === c.code ? 'cchip on' : 'cchip'} onClick={() => setCountry(c.code)}>
-                <span className="flag">{c.flag}</span> {c[s.ui]}
-              </button>
-            ))}
+        {auth.status !== 'in' && (
+          <div className="field">
+            <label htmlFor="nick-edit">{t('nickname')}</label>
+            <input
+              id="nick-edit"
+              className="input"
+              maxLength={16}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => name.trim() && update((st) => ({ ...st, nickname: name.trim() }))}
+            />
           </div>
-        </div>}
+        )}
         {auth.status !== 'in' && (
           <div className="field">
             <span className="label">{t('photo')}</span>
@@ -107,116 +218,172 @@ export default function SettingsScreen() {
           <span className="label">{t('gender')}</span>
           <GenderPicker />
         </div>
-        <div className="field">
-          <span className="label">{t('theme')}</span>
-          <Segmented<Theme | 'auto'>
-            name={t('theme')}
-            value={s.themeAuto ? 'auto' : s.theme}
-            onChange={(v) => update((st) => (v === 'auto' ? { ...st, themeAuto: true } : { ...st, theme: v, themeAuto: false }))}
-            options={[
-              { id: 'candy', label: `☀️ ${t('themeCandy')}` },
-              { id: 'carbon', label: `🌙 ${t('themeCarbon')}` },
-              { id: 'auto', label: `📱 ${t('themeAuto')}` },
-            ]}
-          />
-        </div>
-        {auth.status !== 'in' && <div className="field">
-          <label htmlFor="nick-edit">{t('nickname')}</label>
-          <input
-            id="nick-edit"
-            className="input"
-            maxLength={16}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onBlur={() => name.trim() && update((st) => ({ ...st, nickname: name.trim() }))}
-          />
-        </div>}
-        {IS_KO && <div className="field">
-          <span className="label">{t('uiLang')}</span>
-          <Segmented<UiLang>
-            name={t('uiLang')}
-            value={s.ui}
-            onChange={(l) => update((st) => ({ ...st, ui: l }))}
-            options={[
-              // 화면 언어만 바뀜 (단어 뜻 언어는 위의 '내 언어')
-              ...NATIVE_INFO.map((n) => ({ id: n.id as UiLang, label: `${n.flag} ${n.name}` })),
-              { id: 'ko', label: '🇰🇷 한국어' },
-            ]}
-          />
-        </div>}
+        {IS_KO && (
+          <div className="field">
+            <span className="label">{t('country')}</span>
+            <div className="country-chips" role="radiogroup" aria-label={t('country')}>
+              {COUNTRIES.map((c) => (
+                <button key={c.code} role="radio" aria-checked={s.country === c.code} className={s.country === c.code ? 'cchip on' : 'cchip'} onClick={() => setCountry(c.code)}>
+                  <span className="flag">{c.flag}</span> {c[s.ui]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
-
       {IS_KO && (
         <section className="panel form">
           <h2 className="h3">🎯 {t('myPurpose')}</h2>
           <PurposePicker ui={s.ui} value={s.purposes} onChange={(purposes) => update((st) => ({ ...st, purposes }))} />
         </section>
       )}
+    </>
+  )
+}
 
+/** 🌏 언어: 뜻 언어(내 언어) · 화면 언어 */
+function LangSection() {
+  const s = useStore()
+  const { t } = useApp()
+  return (
+    <>
       <section className="panel form">
-        <h2 className="h3">🔁 {t('study')}</h2>
-        <div className="quick-row">
-          <span className="quick-label">{t('cardSec')}</span>
-          <Stepper value={s.settings.cardSec} min={1} max={10} onChange={(cardSec) => setSettings({ cardSec })} format={(v) => `${v}${t('sec')}`} />
-        </div>
-        <Toggle id="set-faster" label={t('autoFaster')} on={s.settings.autoFaster} onChange={(autoFaster) => setSettings({ autoFaster })} />
-        <div className="field">
-          <span className="label">{t('direction')}</span>
-          <Segmented<Direction>
-            name={t('direction')}
-            value={s.settings.direction}
-            onChange={(direction) => setSettings({ direction })}
-            options={[
-              { id: 'ko2n', label: `${t('korean')} → ${IS_KO ? t(me.key) : '한국어'}` },
-              { id: 'n2ko', label: `${IS_KO ? t(me.key) : '한국어'} → ${t('korean')}` },
-              { id: 'mix', label: t('dirMix') },
-            ]}
-          />
-        </div>
-        <div className="field">
-          <span className="label">{t('order')}</span>
-          <Segmented<Order>
-            name={t('order')}
-            value={s.settings.order}
-            onChange={(order) => setSettings({ order })}
-            options={[
-              { id: 'seq', label: t('orderSeq') },
-              { id: 'random', label: t('orderRandom') },
-            ]}
-          />
-        </div>
-        <Toggle id="set-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(autoSpeak) => setSettings({ autoSpeak })} />
-        <div className="quick-row">
-          <span className="quick-label">{t('quizSec')}</span>
-          <Stepper value={s.settings.quizSec} min={0} max={20} onChange={(quizSec) => setSettings({ quizSec })} format={(v) => (v === 0 ? t('noLimit') : `${v}${t('sec')}`)} />
-        </div>
+        <h2 className="h3">🌏 {t('myLang')}</h2>
+        <NativePicker value={s.native} onChange={(n) => setLanguage(n)} />
+        <p className="note">{t('myLangHint')}</p>
+        {(s.native === 'vi' || (s.native === 'mn' && s.ui === 'mn')) && <p className="note beta-note">🧪 {t('viBetaNote')}</p>}
       </section>
-
       <section className="panel form">
-        <h2 className="h3">🔊 {t('voice')}</h2>
-        {voiceLangs.map(({ lang: l, name, sample }) => (
-          <div key={l} className="voice-row">
-            <span className="voice-name">{name}</span>
-            <span className={voices[l] ? 'chip chip-mint' : 'chip'}>{voices[l] == null ? '…' : voices[l] ? t('voiceOk') : t('voiceMissing')}</span>
-            <button className="btn btn-soft sm" onClick={() => speakText(sample, l)}>
-              <Icon name="speaker" size={16} /> {t('test')}
-            </button>
-          </div>
-        ))}
-        {Capacitor.isNativePlatform() && voices.ko === false && (
-          <button className="btn btn-soft btn-block" onClick={openVoiceInstall}>
-            {t('installVoice')}
+        <h2 className="h3">📱 {t('uiLang')}</h2>
+        <Segmented<UiLang>
+          name={t('uiLang')}
+          value={s.ui}
+          onChange={(l) => update((st) => ({ ...st, ui: l }))}
+          options={[
+            // 화면 언어만 바뀜 (단어 뜻 언어는 위의 '내 언어')
+            ...NATIVE_INFO.map((n) => ({ id: n.id as UiLang, label: `${n.flag} ${n.name}` })),
+            { id: 'ko', label: '🇰🇷 한국어' },
+          ]}
+        />
+      </section>
+    </>
+  )
+}
+
+/** 📖 공부 방법: 카드 넘김 · 방향 · 순서 · 자동 발음 · 문제 시간 */
+function StudySection() {
+  const s = useStore()
+  const { t } = useApp()
+  const me = nativeInfo(s.native)
+  return (
+    <section className="panel form">
+      <div className="quick-row">
+        <span className="quick-label">{t('cardSec')}</span>
+        <Stepper value={s.settings.cardSec} min={1} max={10} onChange={(cardSec) => setSettings({ cardSec })} format={(v) => `${v}${t('sec')}`} />
+      </div>
+      <Toggle id="set-faster" label={t('autoFaster')} on={s.settings.autoFaster} onChange={(autoFaster) => setSettings({ autoFaster })} />
+      <div className="field">
+        <span className="label">{t('direction')}</span>
+        <Segmented<Direction>
+          name={t('direction')}
+          value={s.settings.direction}
+          onChange={(direction) => setSettings({ direction })}
+          options={[
+            { id: 'ko2n', label: `${t('korean')} → ${IS_KO ? t(me.key) : '한국어'}` },
+            { id: 'n2ko', label: `${IS_KO ? t(me.key) : '한국어'} → ${t('korean')}` },
+            { id: 'mix', label: t('dirMix') },
+          ]}
+        />
+      </div>
+      <div className="field">
+        <span className="label">{t('order')}</span>
+        <Segmented<Order>
+          name={t('order')}
+          value={s.settings.order}
+          onChange={(order) => setSettings({ order })}
+          options={[
+            { id: 'seq', label: t('orderSeq') },
+            { id: 'random', label: t('orderRandom') },
+          ]}
+        />
+      </div>
+      <Toggle id="set-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(autoSpeak) => setSettings({ autoSpeak })} />
+      <div className="quick-row">
+        <span className="quick-label">{t('quizSec')}</span>
+        <Stepper value={s.settings.quizSec} min={0} max={20} onChange={(quizSec) => setSettings({ quizSec })} format={(v) => (v === 0 ? t('noLimit') : `${v}${t('sec')}`)} />
+      </div>
+    </section>
+  )
+}
+
+/** 🔊 소리: 이 폰에 한국어 · 내 언어 음성이 있는지 + 들어 보기 */
+function VoiceSection() {
+  const s = useStore()
+  const { t } = useApp()
+  const me = nativeInfo(s.native)
+  const [voices, setVoices] = useState<Partial<Record<Lang, boolean | null>>>({})
+  const voiceLangs: { lang: Lang; name: string; sample: string }[] = IS_KO
+    ? [
+        { lang: 'ko', name: '한국어', sample: '안녕하세요' },
+        { lang: s.native, name: me.name, sample: me.hello },
+      ]
+    : [{ lang: 'ko', name: ED_INFO.lang, sample: EDITION === 'ja' ? 'こんにちは' : EDITION === 'lo' ? 'ສະບາຍດີ' : 'Hello! Nice to meet you.' }]
+  useEffect(() => {
+    let alive = true
+    ;(['ko', s.native] as const).forEach((l) => hasVoice(l).then((ok) => alive && setVoices((v) => ({ ...v, [l]: ok }))))
+    return () => {
+      alive = false
+    }
+  }, [s.native])
+  return (
+    <section className="panel form">
+      {voiceLangs.map(({ lang: l, name, sample }) => (
+        <div key={l} className="voice-row">
+          <span className="voice-name">{name}</span>
+          <span className={voices[l] ? 'chip chip-mint' : 'chip'}>{voices[l] == null ? '…' : voices[l] ? t('voiceOk') : t('voiceMissing')}</span>
+          <button className="btn btn-soft sm" onClick={() => speakText(sample, l)}>
+            <Icon name="speaker" size={16} /> {t('test')}
           </button>
-        )}
-      </section>
+        </div>
+      ))}
+      {Capacitor.isNativePlatform() && voices.ko === false && (
+        <button className="btn btn-soft btn-block" onClick={openVoiceInstall}>
+          {t('installVoice')}
+        </button>
+      )}
+    </section>
+  )
+}
 
-      {/* 개인정보 설정: 기본 화면에서는 접어 둠 (펼치면 바로 바꿀 수 있음) */}
+/** 🎨 화면: 밝게 · 어둡게 · 폰 설정 따라 */
+function ScreenSection() {
+  const s = useStore()
+  const { t } = useApp()
+  return (
+    <section className="panel form">
+      <Segmented<Theme | 'auto'>
+        name={t('theme')}
+        value={s.themeAuto ? 'auto' : s.theme}
+        onChange={(v) => update((st) => (v === 'auto' ? { ...st, themeAuto: true } : { ...st, theme: v, themeAuto: false }))}
+        options={[
+          { id: 'candy', label: `☀️ ${t('themeCandy')}` },
+          { id: 'carbon', label: `🌙 ${t('themeCarbon')}` },
+          { id: 'auto', label: `📱 ${t('themeAuto')}` },
+        ]}
+      />
+    </section>
+  )
+}
+
+/** 🔒 개인정보: 남에게 보이는 이름·사진 + 개인정보처리방침 · 데이터 삭제 안내 */
+function PrivacySection() {
+  const s = useStore()
+  const { t } = useApp()
+  const pub = useMyPublic()
+  return (
+    <>
       {PUBLIC_PROFILE && (
-      <details className="panel form privacy-more">
-        <summary className="privacy-summary">
-          <span className="h3">🔒 {t('privacyMore')}</span>
-          <span className="privacy-chev" aria-hidden="true">›</span>
-        </summary>
+        <section className="panel form">
           <div className="field">
             <span className="label">👀 {t('publicLook')}</span>
             <div className="public-preview">
@@ -247,67 +414,52 @@ export default function SettingsScreen() {
             />
             <p className="note">{t('hideHint')}</p>
           </div>
-      </details>
-      )}
-
-      {!IS_KO && (
-        <section className="panel form ed-sources">
-          <h2 className="h3">📚 단어 출처</h2>
-          <ul className="note">
-            {ED_INFO.sources.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
         </section>
       )}
-
       <section className="panel form">
-        <h2 className="h3">{t('fbTitle')}</h2>
-        <p className="note">{t('fbAppIntro')}</p>
-        <button className="btn btn-soft btn-block" onClick={() => setFbOpen(true)}>
-          {t('fbOpenApp')}
-        </button>
-      </section>
-      {fbOpen && <FeedbackSheet onClose={() => setFbOpen(false)} />}
-
-      <section className="panel form">
-        <h2 className="h3">🔍 {t('reviewTitle')}</h2>
-        <p className="note">{t('reviewIntro')}</p>
-        <button className="btn btn-soft btn-block" onClick={() => push({ name: 'review' })}>
-          🔍 {t('reviewTitle')} →
-        </button>
-      </section>
-
-      <section className="panel form">
-        <button className="btn btn-soft btn-block" onClick={() => push({ name: 'placement' })}>
-          ✏️ {t('retakeTest')}
-        </button>
-        <button
-          className={confirmReset ? 'btn btn-danger btn-block' : 'btn btn-soft btn-block'}
-          onClick={() => {
-            if (confirmReset) {
-              resetAll()
-              setConfirmReset(false)
-            } else setConfirmReset(true)
-          }}
-        >
-          {confirmReset ? t('resetConfirm') : t('reset')}
-        </button>
-      </section>
-
-      <p className="foot-note">
-        <a href={`${SITE_URL}privacy.html`} target="_blank" rel="noopener noreferrer">
-          {t('privacyPolicy')}
-        </a>{' '}
-        ·{' '}
-        <a href={`${SITE_URL}delete-data.html`} target="_blank" rel="noopener noreferrer">
-          {t('dataDeletion')}
+        <a className="btn btn-soft btn-block" href={`${SITE_URL}privacy.html`} target="_blank" rel="noopener noreferrer">
+          📄 {t('privacyPolicy')}
         </a>
-      </p>
-      <p className="foot-note">
-        {ED_INFO.app} v0.17.0 (MVP) · {t('contentDraft')}
-      </p>
-    </div>
+        <a className="btn btn-soft btn-block" href={`${SITE_URL}delete-data.html`} target="_blank" rel="noopener noreferrer">
+          🗑️ {t('dataDeletion')}
+        </a>
+      </section>
+    </>
+  )
+}
+
+/** 📚 단어 출처 (일본어·영어·라오스어판) */
+function SourcesSection() {
+  return (
+    <section className="panel form ed-sources">
+      <ul className="note">
+        {ED_INFO.sources.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** 🗑️ 학습 기록 지우기: 한 번 더 눌러야 지워짐 */
+function ResetSection() {
+  const { t, home } = useApp()
+  const [confirm, setConfirm] = useState(false)
+  return (
+    <section className="panel form">
+      <button
+        className={confirm ? 'btn btn-danger btn-block' : 'btn btn-soft btn-block'}
+        onClick={() => {
+          if (confirm) {
+            resetAll()
+            setConfirm(false)
+            home('learn')
+          } else setConfirm(true)
+        }}
+      >
+        {confirm ? t('resetConfirm') : t('reset')}
+      </button>
+    </section>
   )
 }
 

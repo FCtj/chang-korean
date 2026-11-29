@@ -10,6 +10,8 @@ export type Route =
   | { name: 'track'; trackId: string }
   /** 기초 코스 단원 화면 (단어팩 + 계급) */
   | { name: 'basic' }
+  /** 설정 칸 화면 (설정 탭 메뉴에서 누름) */
+  | { name: 'settings'; section: import('./screens/SettingsScreen').SettingsSection }
   | { name: 'review' }
   | { name: 'community' }
   | { name: 'mock' }
