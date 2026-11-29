@@ -12,6 +12,7 @@ import {
   checkActivityLogging,
   lastActivityReport,
   adminAccessPlaces,
+  type AccessPlaces,
   adminEditionOverview,
   adminDeviceOverview,
   adminLoginOverview,
@@ -42,7 +43,8 @@ import {
   type AdminUserDetail,
 } from '../backend'
 
-const MASK_KEY = 'chang-korean:admin-mask'
+// 기본은 다 보임(관리자만 보는 화면) — 화면 공유할 때만 '가리기'를 켬 (예전 키는 기본이 가림이라 새 키)
+const MASK_KEY = 'chang-korean:admin-mask-v2'
 // 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 현황 · 👥 사람 · 📱 앱·로그인
 type AdmTab = 'requests' | 'words' | 'overview' | 'users' | 'apps'
 const ADM_TABS: [AdmTab, string, string][] = [
@@ -63,9 +65,9 @@ const readTab = (): AdmTab => {
 }
 const readMask = () => {
   try {
-    return localStorage.getItem(MASK_KEY) !== 'off'
+    return localStorage.getItem(MASK_KEY) === 'on'
   } catch {
-    return true
+    return false
   }
 }
 
@@ -779,7 +781,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
   const [loading, setLoading] = useState(false)
   const [mask, setMask] = useState(readMask)
   const [open, setOpen] = useState<AdminUser | null>(null)
-  const [places, setPlaces] = useState<{ countries: Record<string, number>; cities: { country: string | null; city: string; n: number }[] } | null>(null)
+  const [places, setPlaces] = useState<AccessPlaces | null>(null)
   const [eds, setEds] = useState<Partial<Record<'ja' | 'en' | 'lo', EditionStats>> | null>(null)
   const [devs, setDevs] = useState<Partial<Record<'ko' | 'ja' | 'en' | 'lo', DeviceStats>> | null>(null)
   const [tab, setTabState] = useState<AdmTab>(readTab)
@@ -932,7 +934,18 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                 </div>
                 {places && (
                   <div className="adm-breaks">
-                    <Breakdown title={`접속한 나라 (최근 ${days}일)`} counts={places.countries} label={(k) => `${flagOf(k)} ${COUNTRIES.find((c) => c.code === k)?.ko ?? regionKo(k)}`} />
+                    <Breakdown
+                      title={`접속한 나라 (최근 ${days}일)`}
+                      counts={places.countries}
+                      label={(k) => `${flagOf(k)} ${COUNTRIES.find((c) => c.code === k)?.ko ?? regionKo(k)}`}
+                      note={
+                        places.people != null
+                          ? `${fmtNum(places.people)}명 (로그인 안 한 기기 ${fmtNum(places.anon_devices ?? 0)}대 포함)${Object.entries(places.by_app ?? {})
+                              .map(([app, c]) => ` · ${APP_LABEL[app] ?? app} ${Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${flagOf(k)}${n}`).join(' ')}`)
+                              .join('')}`
+                          : '로그인한 사람만 셈 — 20261129000000_device_geo.sql 을 실행하면 로그인 안 한 기기도 들어가요'
+                      }
+                    />
                     <Breakdown
                       title={`접속한 도시 (최근 ${days}일)`}
                       counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))}
@@ -1045,7 +1058,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                         </span>
                         <span className="adm-row-sub">
                           {PROVIDER[u.provider ?? ''] ?? u.provider ?? '—'}
-                          {!mask && u.email && <> · {u.email}</>}
+                          {!mask && <> · {u.email || `ID ${u.user_id}`}</>}
                           {(u.apps ?? '').split(',').filter(Boolean).map((a) => (
                             <span key={a} className="chip tiny adm-app">{APP_LABEL[a] ?? a}</span>
                           ))}

@@ -28,7 +28,7 @@ import Placement from './screens/Placement'
 import Quiz from './screens/Quiz'
 import Rewards from './screens/Rewards'
 import SettingsScreen, { SettingsSub } from './screens/SettingsScreen'
-import { refreshExcluded } from './backend'
+import { refreshExcluded, reportGeo } from './backend'
 
 export default function App() {
   const s = useStore()
@@ -42,8 +42,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   // 관리자가 '제외'한 카드 목록 받기 (다음에 열 때 단원에서 빠짐)
+  // 앱을 열 때: 관리자가 '제외'한 카드 목록 받기 · 접속 위치(대략, 하루 한 번)
   useEffect(() => {
     refreshExcluded()
+    reportGeo().catch(() => {})
   }, [])
   const [tab, setTab] = useState<Tab>('learn')
   const stackRef = useRef(stack)

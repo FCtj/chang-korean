@@ -372,12 +372,20 @@ export async function adminModerate(r: Pick<AdminReport, 'type' | 'id'>, action:
   if (error) throw new Error(error.message)
 }
 
-/** 최근 n일 접속 위치: 나라별·도시별 사람 수 */
-export async function adminAccessPlaces(days = 30): Promise<{ countries: Record<string, number>; cities: { country: string | null; city: string; n: number }[] }> {
+/** 최근 n일 접속 위치: 나라별·도시별 사람 수 (로그인한 계정 + 로그인 안 한 기기, 앱별) */
+export type AccessPlaces = {
+  countries: Record<string, number>
+  cities: { country: string | null; city: string; n: number }[]
+  /** 앱별 나라 (ko · ja · en · lo) — 20261129000000_device_geo.sql 실행 뒤 */
+  by_app?: Record<string, Record<string, number>>
+  people?: number
+  anon_devices?: number
+}
+export async function adminAccessPlaces(days = 30): Promise<AccessPlaces> {
   if (!supabase) throw new Error('no_backend')
   const { data, error } = await supabase.rpc('admin_access_places', { p_days: days })
   if (error) throw new Error(error.message)
-  return data as { countries: Record<string, number>; cities: { country: string | null; city: string; n: number }[] }
+  return data as AccessPlaces
 }
 export type EditionStats = { users: number; active_today: number; active_7d: number; active_30d: number; seconds_7d: number; days: { day: string; users: number; seconds: number }[] }
 /** 관리자: 일본어판·영어판 사용 현황 (SQL 20261122070000_editions 실행 후) */
@@ -589,18 +597,23 @@ const logActivity = (a: { p_day: string; p_seconds: number; p_words: number; p_q
 const progressQuery = () => (IS_KO ? supabase!.from('progress') : supabase!.from('edition_progress'))
 
 // ───────── 접속 위치 (대략적인 나라·도시, 관리자 화면용) ─────────
-// 로그인한 사람만 하루 한 번. IP 위치 서비스(GeoJS)에 물어 나라·도시 이름만 서버에 보냄 — IP 주소는 저장하지 않음
+// 기기마다 하루 한 번 (로그인하지 않아도 · 네 앱 모두). IP 위치 서비스(GeoJS)에 물어 나라·도시 이름만 서버에 보냄 — IP 주소는 저장하지 않음
+// 기기 기록(device_activity · log_device_geo) 에 남기고, 한국어판에서 로그인했으면 계정 기록(daily_activity · log_geo)에도
 // 서버는 자기가 받은 요청의 나라 헤더가 있으면 그걸 먼저 씀. 실패해도 앱 동작에는 영향 없음
 const GEO_KEY = 'chang-korean:geo-day'
 let geoBusy = false
-async function reportGeo() {
-  if (!IS_KO || !supabase || auth.status !== 'in' || geoBusy) return
+export async function reportGeo() {
+  if (!supabase || geoBusy) return
   const day = vientianeDay()
+  const dev = getDeviceId()
+  const uid = auth.status === 'in' ? auth.me?.id ?? null : null
+  const mark = `${IS_KO ? 'ko' : EDITION}:${dev ?? '-'}:${uid ?? '-'}:${day}`
   try {
-    if (localStorage.getItem(GEO_KEY) === `${auth.me?.id}:${day}`) return
+    if (localStorage.getItem(GEO_KEY) === mark) return
   } catch {
     /* 기억 못 하면 그냥 진행 (서버는 하루 한 줄만 고침) */
   }
+  if (!dev && !uid) return
   geoBusy = true
   let country: string | null = null
   let city: string | null = null
@@ -620,8 +633,16 @@ async function reportGeo() {
     /* 위치 서비스가 막혀 있어도 서버 헤더의 나라는 남음 */
   }
   try {
-    const { error } = await supabase.rpc('log_geo', { p_country: country, p_city: city })
-    if (!error) localStorage.setItem(GEO_KEY, `${auth.me?.id}:${day}`)
+    let ok = false
+    if (dev) {
+      const { error } = await supabase.rpc('log_device_geo', { p_device: dev, p_app: IS_KO ? 'ko' : EDITION, p_day: day, p_country: country, p_city: city })
+      ok = !error
+    }
+    if (IS_KO && uid) {
+      const { error } = await supabase.rpc('log_geo', { p_country: country, p_city: city })
+      ok = ok || !error
+    }
+    if (ok) localStorage.setItem(GEO_KEY, mark)
   } catch {
     /* 다음에 다시 */
   } finally {
@@ -724,9 +745,10 @@ function reportActivity(_day: string, d: DayActivity) {
       writeQueue(q)
     } else if (r === 'ok') flushOfflineQueue()
   })
+  // 접속 위치: 로그인하지 않아도 기기마다 하루 한 번
+  reportGeo().catch(() => {})
   if (!supabase || auth.status !== 'in' || !auth.me) return
   const uid = auth.me.id
-  reportGeo().catch(() => {})
   sendUser(day, d).then((r) => {
     if (r !== 'retry') return
     const q = readQueue()

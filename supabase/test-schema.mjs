@@ -1157,5 +1157,40 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('content review: table not readable directly', e2 !== '' || rows2.length === 0, e2 || JSON.stringify(rows2))
 }
 
+// ───────── 로그인하지 않은 기기의 대략적인 접속 위치 (IP 저장 안 함) ─────────
+{
+  const err = async (fn) => {
+    try {
+      await fn()
+      return ''
+    } catch (e) {
+      return String(e.message ?? e)
+    }
+  }
+  const asAnon = async (fn) => {
+    await db.exec(`set role anon; select set_config('request.jwt.claim.sub', '', false);`)
+    try {
+      return await fn()
+    } finally {
+      await db.exec('reset role;')
+    }
+  }
+  const today = (await q(`select (now() at time zone 'Asia/Vientiane')::date::text as d`)).rows[0].d
+  const dev1 = 'aaaaaaaa-0000-4000-8000-000000000001'
+  const dev2 = 'aaaaaaaa-0000-4000-8000-000000000002'
+  const before = (await as(U.ploy, () => q('select admin_access_places(30) as p'))).rows[0].p
+  await asAnon(() => q(`select log_device_geo($1, 'ko', $2::date, 'LA', 'Vientiane')`, [dev1, today]))
+  await asAnon(() => q(`select log_device_geo($1, 'lo', $2::date, 'la', 'Luang Prabang')`, [dev2, today]))
+  const row = (await q('select geo_country, geo_city, user_id from device_activity where device_id = $1 and day = $2::date', [dev1, today])).rows[0]
+  check('device geo: anonymous device row gets country/city, no user', row && row.geo_country === 'LA' && row.geo_city === 'Vientiane' && row.user_id === null, JSON.stringify(row))
+  const after = (await as(U.ploy, () => q('select admin_access_places(30) as p'))).rows[0].p
+  check('device geo: admin places count anonymous devices', (after.countries.LA ?? 0) === (before.countries.LA ?? 0) + 2 && after.anon_devices >= 2, JSON.stringify(after.countries))
+  check('device geo: per app breakdown', after.by_app.lo && after.by_app.lo.LA >= 1, JSON.stringify(after.by_app))
+  check('device geo: city listed', after.cities.some((c) => c.city === 'Luang Prabang'))
+  check('device geo: old day refused', (await err(() => asAnon(() => q(`select log_device_geo($1, 'ko', '2020-01-01', 'LA', null)`, [dev1])))).includes('bad_day'))
+  check('device geo: bad app refused', (await err(() => asAnon(() => q(`select log_device_geo($1, 'xx', $2::date, 'LA', null)`, [dev1, today])))).includes('bad_app'))
+  check('device geo: anon cannot read places', (await err(() => asAnon(() => q('select admin_access_places(30)')))) !== '')
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
 process.exit(fails ? 1 : 0)
