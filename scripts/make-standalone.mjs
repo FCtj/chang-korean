@@ -121,7 +121,7 @@ writeFileSync(new URL('dist-web/manifest.webmanifest', root), manifestSource({ n
 writeFileSync(new URL('dist-web/sw.js', root), swSource('ko', build, ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']))
 console.log('✓ dist-web/sw.js · manifest.webmanifest (오프라인 · 홈 화면 앱)')
 
-// 회사 소개 (니즈랩) 미리보기 → dist-web/needslab/ — 원본 site/needslab/ (needslab.kro.kr 로 옮길 독립 폴더)
+// 회사 소개 (니즈랩) 미리보기 → dist-web/needslab/ — 원본 site/needslab/ (저장소 FCtj/needslab-site → needslab.co.kr)
 mkdirSync(new URL('dist-web/needslab/img/', root), { recursive: true })
 for (const f of ['index.html', 'logo.svg', 'og.png', 'img/ko.png', 'img/ja.png', 'img/en.png', 'img/lo.png']) copyFileSync(new URL(`site/needslab/${f}`, root), new URL(`dist-web/needslab/${f}`, root))
 console.log('✓ dist-web/needslab/ (회사 소개)')
