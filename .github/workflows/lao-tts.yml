@@ -1,0 +1,79 @@
+# 라오스어판 원어민 소리 만들기 (Microsoft Azure 신경망 음성 lo-LA-KeomanyNeural)
+# - 저장소 Settings → Secrets and variables → Actions 에 AZURE_SPEECH_KEY (필수) · AZURE_SPEECH_REGION (선택, 예: koreacentral)
+# - 만든 mp3 는 'lao-audio' 브랜치에만 쌓음 (main 기록이 무거워지지 않게) → Pages 배포가 dist-web/lo/audio-lo/ 로 넣음
+# - 이미 만든 소리는 건너뛰고 새 단어만 만듦. 무료 요금제는 1분에 20개 정도라 한 번에 다 못 만들면 다음 실행(매일)에 이어서
+# - 키는 이 작업 안에서만 씀 — 파일·로그에 남기지 않음
+name: Lao voice (Azure TTS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 19 * * *' # 매일 (라오스 시간 새벽 2시쯤) — 남은 소리 이어서 · 새 단어
+  push:
+    branches: [main]
+    paths: ['src/data/lo/**', 'tools/tts/**', 'src/ttsKey.ts']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: lao-tts
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 지금까지 만든 소리 (lao-audio 브랜치)
+        run: |
+          mkdir -p audio-lo
+          if git ls-remote --exit-code --heads origin lao-audio >/dev/null; then
+            git fetch --depth 1 origin lao-audio
+            git archive FETCH_HEAD | tar -x -C audio-lo
+          fi
+          ls audio-lo | wc -l
+      - name: 새 소리 만들기
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          MAX_MINUTES: '300'
+        run: |
+          if [ -z "$AZURE_SPEECH_KEY" ]; then
+            echo "AZURE_SPEECH_KEY 비밀값이 없어요 — 목록만 다시 만듦"
+            node tools/tts/gen-lao.mjs audio-lo --index-only
+          else
+            node tools/tts/gen-lao.mjs audio-lo
+          fi
+      - name: lao-audio 브랜치에 올리기
+        id: push
+        run: |
+          cd audio-lo
+          git init -q -b lao-audio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # 브랜치가 있으면 그 위에 새 파일만 더함 (없으면 처음 만듦)
+          if git ls-remote --exit-code --heads origin lao-audio >/dev/null; then
+            git fetch -q --depth 1 origin lao-audio
+            git reset -q --soft FETCH_HEAD
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+            echo "바뀐 소리 없음"
+          else
+            git commit -q -m "라오어 원어민 소리 $(ls *.mp3 2>/dev/null | wc -l)개"
+            git push -q origin lao-audio
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 웹 다시 배포 (새 소리 넣기)
+        if: steps.push.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

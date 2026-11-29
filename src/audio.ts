@@ -1,11 +1,13 @@
 // 발음 소리 + 효과음
 // 1순위: 녹음 파일(public/audio/<id>.mp3, AUDIO_READY 목록)
+//        라오스어판: 미리 만든 원어민 소리 audio-lo/<ttsKey>.mp3 (audio-lo/index.json 목록, tools/tts/gen-lao.mjs)
 // 2순위: 안드로이드 앱 → 기기 TTS 엔진 (@capacitor-community/text-to-speech)
 //        웹 → 브라우저 음성 합성 (speechSynthesis)
 import { ED_INFO, EDITION, IS_KO } from './edition'
 import { Capacitor } from '@capacitor/core'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { AUDIO_READY, type Lang, type Word } from './data/words'
+import { ttsKey } from './ttsKey'
 
 const BCP47: Record<Lang, string> = IS_KO
   ? { ko: 'ko-KR', lo: 'lo-LA', th: 'th-TH', vi: 'vi-VN', mn: 'mn-MN', ar: 'ar-LB' }
@@ -65,10 +67,47 @@ export function stopSpeaking() {
   }
 }
 
+// ───────── 라오스어판: 미리 만든 원어민 소리 (폰에 라오어 음성이 거의 없어서) ─────────
+let loIndex: Promise<Set<string>> | null = null
+function loAudioIndex(): Promise<Set<string>> {
+  loIndex ??= fetch('audio-lo/index.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : { keys: [] }))
+    .then((j: { keys?: string[] }) => new Set(Array.isArray(j.keys) ? j.keys : []))
+    .catch(() => {
+      loIndex = null // 다음에 다시 (오프라인이었을 수 있음)
+      return new Set<string>()
+    })
+  return loIndex
+}
+/** 원어민 소리 파일이 있으면 틀고 true, 없으면 false (→ 기기 음성) */
+async function playLoAudio(text: string, rate: number, my: number): Promise<boolean> {
+  const keys = await loAudioIndex()
+  const key = ttsKey(text)
+  if (!keys.has(key) || my !== speakSeq) return keys.has(key)
+  try {
+    const a = new Audio(`audio-lo/${key}.mp3`)
+    a.playbackRate = Math.min(1.5, Math.max(0.5, rate / 0.9))
+    currentAudio = a
+    return await new Promise<boolean>((resolve) => {
+      a.onended = () => resolve(true)
+      a.onerror = () => resolve(false)
+      a.play().catch(() => resolve(false))
+      setTimeout(() => resolve(true), Math.max(4000, text.length * 220))
+    })
+  } catch {
+    return false
+  }
+}
+
 let speakSeq = 0
 /** 텍스트를 읽어줌. 말이 끝나면(또는 최대 4초 후) resolve */
 export async function speakText(text: string, lang: Lang, rate = 0.9): Promise<void> {
   const my = ++speakSeq
+  if (EDITION === 'lo' && lang === 'ko') {
+    stopSpeaking()
+    if (await playLoAudio(text, rate, my)) return
+    if (my !== speakSeq) return
+  }
   const ss = !native && typeof window !== 'undefined' ? window.speechSynthesis : undefined
   // 크롬: 말하는 중에 cancel() 하고 바로 speak() 하면 새 말이 무시되는 일이 있음 → 끊고 잠깐 쉬었다가 말함
   const busy = !!ss && (ss.speaking || ss.pending)

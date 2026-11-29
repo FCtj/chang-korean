@@ -55,6 +55,7 @@
 - 사장님께 보여 줄 소개 자료(Slides): 마사지 가게용 · 식당 사장님용 — 앱 화면 사진은 `tools/_work/rest-deck-shots.mjs` 같은 방식으로 다시 찍음.
 
 ## 최근 바뀐 것 (git log 참고)
+- **라오어 원어민 소리 (2026-11-29)**: 폰에 라오어 음성이 거의 없어 발음이 틀림 → Azure 신경망 음성(lo-LA-KeomanyNeural)으로 미리 mp3. `.github/workflows/lao-tts.yml`(매일 · 수동 · lo 데이터 바뀔 때)이 저장소 비밀값 `AZURE_SPEECH_KEY`(+ `AZURE_SPEECH_REGION`)로 `tools/tts/gen-lao.mjs` 실행 → **`lao-audio` 브랜치**에만 쌓음(main 가볍게) → Pages 배포가 `dist-web/lo/audio-lo/` 로 넣음. 파일 이름 = `src/ttsKey.ts` ttsKey(읽을 글자). 앱(`src/audio.ts` playLoAudio)은 `audio-lo/index.json` 에 있으면 그 파일, 없으면 기기 음성. 키는 절대 파일·저장소에 넣지 않음
 - **🎯 배우는 목적 분석 (2026-11-29)**: 기기 기록(device_activity)에 고른 목적(`purposes`, 쉼표 코드)·지금 코스(`course`: basic · topik:2 · job:massage)를 함께 남김(`log_device_activity` 인자 2개 추가, 예전 앱 호출도 됨). 관리자 📊 현황 → 🎯 배우는 목적: 목적별 · 지금 코스 · 나라별 · 함께 고른 목적 · 목적별 코스 (계정 progress + 로그인 안 한 기기, `admin_purpose_overview`). 개인정보처리방침 7개 언어에 '배우는 목적·코스' 추가
 - **접속 위치 (2026-11-29)**: 예전에는 로그인한 한국어판 사용자만 위치를 남겨 라오스의 로그인 안 한 사용자·라오스어판이 '접속한 나라'에 안 잡혔음 → 기기마다 하루 한 번 GeoJS 로 나라·도시(IP 저장 안 함) → `log_device_geo` (device_activity). 관리자 '접속한 나라'는 계정+기기 합산·앱별. 개인정보처리방침 7개 언어 고침(시행일 2026-11-29). 관리자 화면은 기본으로 이름·이메일·ID 다 보임(가리기는 화면 공유 때만)
 - **설정 정리 (2026-11-29)**: 설정 탭 = 내 계정 카드 → 내 설정(내 정보 · 언어 · 공부 설정 · 발음 소리 · 화면) · 도움·의견(수정 요청 · 번역 검수 · 개인정보) · 기타(수준 테스트 · 기록 지우기) 메뉴. 누르면 그 칸만 있는 화면(라우트 `settings` + `section`, `SettingsSub`). 점검 `tools/smoke/settings-menu.mjs`

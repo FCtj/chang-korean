@@ -30,6 +30,17 @@ jobs:
       - run: npm run build:single
       # 일본어판(/ja/) · 영어판(/en/) — 한국인이 배우는 판
       - run: npm run build:editions
+      # 라오스어판 원어민 소리 (lao-tts.yml 이 'lao-audio' 브랜치에 만들어 둔 mp3, 있으면)
+      - name: 라오어 원어민 소리 넣기
+        run: |
+          if git ls-remote --exit-code --heads origin lao-audio >/dev/null; then
+            git fetch --depth 1 origin lao-audio
+            mkdir -p dist-web/lo/audio-lo
+            git archive FETCH_HEAD | tar -x -C dist-web/lo/audio-lo
+            echo "라오어 소리 $(ls dist-web/lo/audio-lo/*.mp3 2>/dev/null | wc -l)개"
+          else
+            echo "아직 lao-audio 브랜치 없음 — 기기 음성으로 읽음"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
