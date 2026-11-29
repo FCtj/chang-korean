@@ -414,6 +414,8 @@ export const S_MN: Record<StrKey, string> = {
   exampleSoon: 'Жишээ өгүүлбэр бэлтгэж байна',
   myCourse: 'Миний курс',
   changeCourse: 'Курс солих',
+  allUnits: 'Бүх хичээлийг харах',
+  pickOne: 'Нэгийг нь сонгоно уу',
   otherCourses: 'Бусад курс',
   courseQ: 'Аль курсээр эхлэх вэ?',
   courseHint: 'Нүүр хуудаснаас хүссэн үедээ сольж болно. Сурсан түүх тань хэвээр үлдэнэ',

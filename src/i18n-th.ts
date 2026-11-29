@@ -413,6 +413,8 @@ export const S_TH: Record<StrKey, string> = {
   exampleSoon: 'กำลังเตรียมประโยคตัวอย่าง',
   myCourse: 'คอร์สของฉัน',
   changeCourse: 'เปลี่ยนคอร์ส',
+  allUnits: 'ดูบททั้งหมด',
+  pickOne: 'เลือกหนึ่งอย่าง',
   otherCourses: 'คอร์สอื่น',
   courseQ: 'จะเริ่มเรียนคอร์สไหนดี?',
   courseHint: 'เปลี่ยนได้ทุกเมื่อที่หน้าแรก บันทึกการเรียนยังอยู่ครบ',

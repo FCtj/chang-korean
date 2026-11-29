@@ -4,16 +4,16 @@ import { hasVoice, openVoiceInstall } from '../audio'
 import { Capacitor } from '@capacitor/core'
 import { TIERS, PACKS, PROMO_QUESTIONS, type Round } from '../data/words'
 import { useApp } from '../ctx'
-import { courseUnits, currentCourse, currentJobTrack, setCourse, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, stepsDone, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
-import { Avatar, Elephant, Icon, ProgressBar, TIER_ACC, pastel, shuffle, useCountUp } from '../ui'
+import { courseUnits, currentCourse, currentJobTrack, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
+import { Avatar, Elephant, Icon, ProgressBar, TIER_ACC, TopBar, pastel, shuffle, useCountUp } from '../ui'
 import { backendReady, useAuth } from '../backend'
 import { GenderPicker } from './ProfileFields'
 import { findTrack } from '../data/tracks'
-import { COURSES, JOB_TRACKS, TOPIK_LEVELS, findCourse, jobTrack, topikTrack, type CourseId } from '../data/courses'
+import { COURSES, findCourse, jobTrack, topikTrack } from '../data/courses'
 import { nextShopItem } from '../data/shop'
 import { COMMUNITY_ENABLED, POINTS_ENABLED, SIMPLE_MODE } from '../config'
-import UnitList, { MockCard, unitProgress } from './UnitList'
-import { CourseSheet, OtherCourses, courseProgress } from './CoursePicker'
+import { unitProgress } from './UnitList'
+import { CourseSheet, courseProgress } from './CoursePicker'
 import { RewardTicker } from './RecentRewards'
 import { MASCOT_EMOJI, RANK_ANIMALS, mascotOf, tierName } from '../mascot'
 import { RankAnimal } from '../rankAnimals'
@@ -134,9 +134,18 @@ export default function Home() {
       {/* 음성 안내는 '이어하기' 아래 — 가장 많이 누르는 이어하기 카드가 먼저 보이게 */}
       {!IS_KO && <VoiceHint />}
 
-      {course === 'basic' ? <BasicBody /> : course === 'topik' ? <TopikBody /> : course === 'job' ? <JobBody /> : <TrackBody id={course} />}
-
-      {(IS_KO || COURSES.length > 1) && <OtherCourses />}
+      {/* 단원 목록은 따로 한 화면 — 홈은 '내 코스 → 이어서 공부 → 단원 전체 보기' 만 (일 종류·급 고르기는 '코스 바꾸기' 안) */}
+      <button
+        className="all-units"
+        onClick={() => {
+          const id = course === 'topik' ? topikTrack(s.topikLevel)?.id : course === 'job' ? jobTrack(currentJobTrack(s))?.id : course === 'basic' ? undefined : findTrack(course)?.id
+          push(course === 'basic' || !id ? { name: 'basic' } : { name: 'track', trackId: id })
+        }}
+      >
+        <span aria-hidden="true">📋</span>
+        <span className="all-units-label">{t('allUnits')}</span>
+        <Icon name="next" size={20} />
+      </button>
 
       {!SIMPLE_MODE && POINTS_ENABLED && (
         <div className="mini-stamps" aria-label={t('stampCard')}>
@@ -179,10 +188,9 @@ function CourseHead({ onChange }: { onChange: () => void }) {
       <span className="course-head-body">
         <span className="course-head-label">{t('myCourse')}</span>
         <span className="course-head-title">{c.title[ui]}</span>
-        <span className="course-head-meta num">
-          {id === 'topik' ? `${tf('topikLevel', s.topikLevel)} · ` : id === 'job' && lv ? `${lv.icon} ${lv.title[ui]} · ` : ''}
-          {total ? tf('unitsDone', done, total) : t('comingSoon')}
-        </span>
+        {/* 지금 고른 일 종류 · 급 (한 줄) → 진행 (한 줄) */}
+        {(id === 'topik' || (id === 'job' && lv)) && <span className="course-head-sub">{id === 'topik' ? `📘 ${tf('topikLevel', s.topikLevel)}` : `${lv!.icon} ${lv!.title[ui]}`}</span>}
+        <span className="course-head-meta num">{total ? tf('unitsDone', done, total) : t('comingSoon')}</span>
         <span className="pack-bar" aria-hidden="true">
           <span style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
         </span>
@@ -192,82 +200,6 @@ function CourseHead({ onChange }: { onChange: () => void }) {
           <span aria-hidden="true">⇄</span> {t('changeCourse')}
         </button>
       )}
-    </section>
-  )
-}
-
-/** 목적 트랙 코스 (일자리 · 식당 · 국적) */
-function TrackBody({ id }: { id: CourseId }) {
-  const { t } = useApp()
-  const track = findTrack(id)
-  if (!track) return null
-  return (
-    <section className="course-units">
-      {id === 'citizen' && <MockCard />}
-      {track.units.length ? <UnitList track={track} /> : <p className="panel center-panel">{t('levelSoon')}</p>}
-    </section>
-  )
-}
-
-/** 일·알바 코스: 일 종류 고르기(EPS 단어집 · 일자리 · 식당 · 편의점·카페 · 호텔 · 마사지샵 · 가이드) + 그 트랙의 단원 */
-function JobBody() {
-  const s = useStore()
-  const { t, ui } = useApp()
-  const cur = currentJobTrack(s)
-  const track = jobTrack(cur)
-  return (
-    <section className="course-units">
-      <div className="job-tracks" role="tablist" aria-label={findCourse('job').title[ui]}>
-        {JOB_TRACKS.map((tr) => {
-          const total = tr.units.length
-          const done = tr.units.filter((u) => unitPassed(s, u.id)).length
-          const on = tr.id === cur
-          return (
-            <button key={tr.id} role="tab" aria-selected={on} className={`job-tr ${on ? 'on' : ''}`} onClick={() => setCourse('job', tr.id)}>
-              <span className="job-tr-icon" aria-hidden="true">
-                {tr.icon}
-              </span>
-              <span className="job-tr-name">{tr.title[ui]}</span>
-              <span className="job-tr-sub num">
-                {done}/{total}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      {track && <p className="note">{track.desc[ui]}</p>}
-      {track?.units.length ? <UnitList track={track} /> : <p className="panel center-panel">{t('levelSoon')}</p>}
-    </section>
-  )
-}
-
-/** TOPIK 코스: 1~6급 고르기 + 그 급의 단원 */
-function TopikBody() {
-  const s = useStore()
-  const { t, tf, ui } = useApp()
-  const track = topikTrack(s.topikLevel)
-  return (
-    <section className="course-units">
-      <div className="topik-levels" role="tablist" aria-label="TOPIK">
-        {TOPIK_LEVELS.map((n) => {
-          const tr = topikTrack(n)
-          const total = tr?.units.length ?? 0
-          const done = tr ? tr.units.filter((u) => unitPassed(s, u.id)).length : 0
-          const on = n === s.topikLevel
-          return (
-            <button key={n} role="tab" aria-selected={on} className={`topik-lv ${on ? 'on' : ''} ${total ? '' : 'soon'} ${n <= 2 ? 'lv-i' : 'lv-ii'}`} onClick={() => setCourse('topik', n)}>
-              <span className="topik-lv-no">{tf('topikLevel', n)}</span>
-              <span className="topik-lv-sub num">{total ? `${done}/${total}` : t('comingSoon')}</span>
-            </button>
-          )
-        })}
-      </div>
-      <div className="topik-legend" aria-hidden="true">
-        <span className="lv-i">{IS_KO ? 'TOPIK I · 1–2' : ED_INFO.legend[0]}</span>
-        <span className="lv-ii">{IS_KO ? 'TOPIK II · 3–6' : ED_INFO.legend[1]}</span>
-      </div>
-      {track && <p className="note">{track.desc[ui]}</p>}
-      {track?.units.length ? <UnitList track={track} /> : <p className="panel center-panel">{t('levelSoon')}</p>}
     </section>
   )
 }
@@ -294,6 +226,21 @@ function RankLadder() {
         })}
       </ol>
     </section>
+  )
+}
+
+/** 기초 코스 단원 화면 (홈 '단원 전체 보기'): 단어팩 + 계급 사다리 + 1~5계급 */
+export function BasicScreen() {
+  const s = useStore()
+  const { ui } = useApp()
+  const c = findCourse('basic')
+  return (
+    <div className="screen">
+      <TopBar title={`${MASCOT_EMOJI[mascotOf(s.country)]} ${c.title[ui]}`} />
+      <div className="page">
+        <BasicBody />
+      </div>
+    </div>
   )
 }
 

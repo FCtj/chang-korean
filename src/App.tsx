@@ -13,7 +13,7 @@ import { Icon, TopBar } from './ui'
 import Onboarding from './screens/Onboarding'
 import Community from './screens/Community'
 import LoginError from './screens/LoginError'
-import Home from './screens/Home'
+import Home, { BasicScreen } from './screens/Home'
 import RoundScreen from './screens/RoundScreen'
 import TrackScreen from './screens/TrackScreen'
 import ReviewScreen from './screens/ReviewScreen'
@@ -197,6 +197,7 @@ export default function App() {
     )
   } else if (top.name === 'round') screen = <RoundScreen key={top.roundId} roundId={top.roundId} />
   else if (top.name === 'track') screen = <TrackScreen key={top.trackId} trackId={top.trackId} />
+  else if (top.name === 'basic') screen = <BasicScreen />
   else if (top.name === 'review') screen = <ReviewScreen />
   else if (top.name === 'mock') screen = <MockExam />
   else if (top.name === 'admin') screen = <AdminScreen onClose={() => ctx.pop()} />

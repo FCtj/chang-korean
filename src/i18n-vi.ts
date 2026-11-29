@@ -414,6 +414,8 @@ export const S_VI: Record<StrKey, string> = {
   exampleSoon: 'Đang chuẩn bị câu ví dụ',
   myCourse: 'Khóa học của tôi',
   changeCourse: 'Đổi khóa học',
+  allUnits: 'Xem tất cả bài',
+  pickOne: 'Chọn một mục',
   otherCourses: 'Khóa học khác',
   courseQ: 'Bạn muốn bắt đầu khóa nào?',
   courseHint: 'Có thể đổi bất cứ lúc nào ở trang chủ. Kết quả học vẫn được giữ',

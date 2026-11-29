@@ -2,6 +2,18 @@ import { createRequire } from 'module'
 const ROOT = process.cwd() // 저장소 루트에서 실행
 const WORK = process.env.CK_WORK || `${ROOT}/tools/_work` // 내려받은 원본·중간 결과 (git 밖)
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright') } catch { return r('/opt/node22/lib/node_modules/playwright') } })()
+
+// 홈은 '내 코스 · 이어서 공부 · 단원 전체 보기' 만 — 일 종류·급 고르기는 코스 바꾸기 창 ② 에 있음
+async function openSub(p) {
+  await p.click('.course-change').catch(() => {})
+  await p.waitForTimeout(300)
+  await p.click('.course-card.on').catch(() => {})
+  await p.waitForTimeout(300)
+}
+async function closeSheet(p) {
+  if (await p.locator('.sheet-backdrop').count()) await p.mouse.click(195, 20)
+  await p.waitForTimeout(300)
+}
 const OUT = `${WORK}/lao/shots`
 const b = await chromium.launch()
 const errors = []
@@ -13,7 +25,9 @@ const p = await ctx.newPage()
 p.on('pageerror', (e) => errors.push(e.message))
 await p.goto(`file://${ROOT}/dist-web/lo/index.html`)
 await p.waitForTimeout(1200)
+await openSub(p)
 console.log('levels:', (await p.$$eval('.topik-lv, .lv-btn, .level-btn, .tk-lv', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
+await closeSheet(p)
 console.log('course:', (await p.textContent('.continue')).replace(/\s+/g, ' ').trim().slice(0, 70))
 await p.screenshot({ path: `${OUT}/freq-home.png` })
 await p.click('.continue')

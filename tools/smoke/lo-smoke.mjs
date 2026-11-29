@@ -4,6 +4,18 @@ import { mkdirSync } from 'fs'
 const ROOT = process.cwd() // 저장소 루트에서 실행
 const WORK = process.env.CK_WORK || `${ROOT}/tools/_work` // 내려받은 원본·중간 결과 (git 밖)
 const { chromium } = (() => { const r = createRequire(import.meta.url); try { return r('playwright') } catch { return r('/opt/node22/lib/node_modules/playwright') } })()
+
+// 홈은 '내 코스 · 이어서 공부 · 단원 전체 보기' 만 — 일 종류·급 고르기는 코스 바꾸기 창 ② 에 있음
+async function openSub(p) {
+  await p.click('.course-change').catch(() => {})
+  await p.waitForTimeout(300)
+  await p.click('.course-card.on').catch(() => {})
+  await p.waitForTimeout(300)
+}
+async function closeSheet(p) {
+  if (await p.locator('.sheet-backdrop').count()) await p.mouse.click(195, 20)
+  await p.waitForTimeout(300)
+}
 const OUT = `${WORK}/lao/shots`
 mkdirSync(OUT, { recursive: true })
 const b = await chromium.launch()
@@ -44,8 +56,10 @@ for (const theme of ['candy', 'carbon']) {
   const { ctx, p } = await open({ ...base, theme: 'candy', introDone: true, placementDone: true })
   console.log('home course:', (await p.textContent('.continue').catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 80))
   console.log('voice hint:', await p.locator('.voice-hint').count(), (await p.textContent('.voice-hint').catch(() => '')).replace(/\s+/g, ' ').slice(0, 50))
-  console.log('level buttons:', (await p.$$eval('.topik-lv, .lv-btn, .level-btn', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
   await p.screenshot({ path: `${OUT}/home.png` })
+  await openSub(p)
+  console.log('level buttons:', (await p.$$eval('.topik-lv, .lv-btn, .level-btn', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
+  await closeSheet(p)
   await p.click('.continue')
   await p.waitForTimeout(900)
   const word = (await p.textContent('.card-word').catch(() => '')).trim()
@@ -74,6 +88,7 @@ for (const theme of ['candy', 'carbon']) {
 }
 {
   const { ctx, p } = await open({ ...base, theme: 'candy', introDone: true, placementDone: true, course: 'job' })
+  await openSub(p)
   console.log('daily tabs:', (await p.$$eval('.job-tr-name', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
   await p.screenshot({ path: `${OUT}/daily.png` })
   await ctx.close()

@@ -1,8 +1,10 @@
 // 코스 고르기: 처음 체험 끝 · 홈 '코스 바꾸기' 창 · 홈 아래 '다른 코스' 줄
 import { useApp } from '../ctx'
-import { COURSES, courseTracks, type CourseId } from '../data/courses'
+import { COURSES, JOB_TRACKS, TOPIK_LEVELS, courseTracks, findCourse, topikTrack, type CourseId } from '../data/courses'
+import { ED_INFO, IS_KO } from '../edition'
+import { useState } from 'react'
 import { PACKS, ROUNDS, type Round } from '../data/words'
-import { currentCourse, setCourse, stepsDone, useStore, type State } from '../store'
+import { currentCourse, currentJobTrack, setCourse, unitPassed, useStore, type State } from '../store'
 import { sfx } from '../audio'
 import { MASCOT_EMOJI, mascotOf } from '../mascot'
 
@@ -41,25 +43,85 @@ export default function CoursePicker({ current, recommend, onPick }: { current: 
   )
 }
 
-/** 홈: 코스 바꾸기 창 */
+/** 홈: 코스 바꾸기 창 — ① 코스 고르기 → (일·알바 · TOPIK 처럼 안에 여러 개가 있으면) ② 일 종류 · 급 고르기 */
 export function CourseSheet({ onClose }: { onClose: () => void }) {
   const s = useStore()
-  const { t } = useApp()
+  const { t, tf, ui } = useApp()
+  const [sub, setSub] = useState<CourseId | null>(null)
+  const done = (id: CourseId, n?: number | string) => {
+    sfx.pop()
+    setCourse(id, n)
+    onClose()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const pick = (id: CourseId) => {
+    // 안에 고를 것이 여러 개인 코스는 다음 단계로
+    if ((id === 'job' && JOB_TRACKS.length > 1) || (id === 'topik' && TOPIK_LEVELS.length > 1)) {
+      sfx.pop()
+      setSub(id)
+    } else done(id)
+  }
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <section className="sheet course-sheet" role="dialog" aria-label={t('changeCourse')} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" aria-hidden="true" />
-        <h2 className="h3">⇄ {t('changeCourse')}</h2>
-        <p className="note">{t('courseHint')}</p>
-        <CoursePicker
-          current={currentCourse(s)}
-          onPick={(id) => {
-            sfx.pop()
-            setCourse(id)
-            onClose()
-            window.scrollTo({ top: 0, behavior: 'smooth' })
-          }}
-        />
+        {!sub ? (
+          <>
+            <h2 className="h3">⇄ {t('changeCourse')}</h2>
+            <p className="note">{t('courseHint')}</p>
+            <CoursePicker current={currentCourse(s)} onPick={pick} />
+          </>
+        ) : (
+          <>
+            <div className="sheet-sub-head">
+              <button className="btn btn-soft sm" onClick={() => setSub(null)}>
+                ← {t('back')}
+              </button>
+              <h2 className="h3">
+                {findCourse(sub).icon} {findCourse(sub).title[ui]}
+              </h2>
+            </div>
+            <p className="note">{t('pickOne')}</p>
+            {sub === 'job' ? (
+              <div className="job-tracks" role="list">
+                {JOB_TRACKS.map((tr) => {
+                  const on = currentCourse(s) === 'job' && tr.id === currentJobTrack(s)
+                  return (
+                    <button key={tr.id} role="listitem" className={`job-tr ${on ? 'on' : ''}`} onClick={() => done('job', tr.id)}>
+                      <span className="job-tr-icon" aria-hidden="true">
+                        {tr.icon}
+                      </span>
+                      <span className="job-tr-name">{tr.title[ui]}</span>
+                      <span className="job-tr-sub num">
+                        {tr.units.filter((u) => unitPassed(s, u.id)).length}/{tr.units.length}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : (
+              <>
+                <div className="topik-levels" role="list">
+                  {TOPIK_LEVELS.map((n) => {
+                    const tr = topikTrack(n)
+                    const total = tr?.units.length ?? 0
+                    const on = currentCourse(s) === 'topik' && n === s.topikLevel
+                    return (
+                      <button key={n} role="listitem" disabled={!total} className={`topik-lv ${on ? 'on' : ''} ${total ? '' : 'soon'} ${n <= 2 ? 'lv-i' : 'lv-ii'}`} onClick={() => done('topik', n)}>
+                        <span className="topik-lv-no">{tf('topikLevel', n)}</span>
+                        <span className="topik-lv-sub num">{total ? `${tr!.units.filter((u) => unitPassed(s, u.id)).length}/${total}` : t('comingSoon')}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="topik-legend" aria-hidden="true">
+                  <span className="lv-i">{IS_KO ? 'TOPIK I · 1–2' : ED_INFO.legend[0]}</span>
+                  <span className="lv-ii">{IS_KO ? 'TOPIK II · 3–6' : ED_INFO.legend[1]}</span>
+                </div>
+              </>
+            )}
+          </>
+        )}
       </section>
     </div>
   )

@@ -8,6 +8,8 @@ export type Route =
   | { name: 'tabs' }
   | { name: 'round'; roundId: string }
   | { name: 'track'; trackId: string }
+  /** 기초 코스 단원 화면 (단어팩 + 계급) */
+  | { name: 'basic' }
   | { name: 'review' }
   | { name: 'community' }
   | { name: 'mock' }

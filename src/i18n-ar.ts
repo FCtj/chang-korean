@@ -420,6 +420,8 @@ export const S_AR: Record<StrKey, string> = {
   exampleSoon: 'نُعدّ جملة المثال حاليًا',
   myCourse: 'دورتي',
   changeCourse: 'تغيير الدورة',
+  allUnits: 'عرض كل الدروس',
+  pickOne: 'اختر واحدًا',
   otherCourses: 'دورات أخرى',
   courseQ: 'بأي دورة تريد أن تبدأ؟',
   courseHint: 'يمكنك تغييرها في أي وقت من الصفحة الرئيسية. سيبقى سجل تعلّمك كما هو',
