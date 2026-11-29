@@ -25,7 +25,8 @@ export interface Settings {
   order: Order
   autoSpeak: boolean
   frontPic: boolean // 카드 앞면(외울 단어 쪽)에 그림 힌트 — 기본 끔 (그림이 있으면 뜻을 바로 알아 버려서)
-  bigPron?: boolean // 카드 발음 크게 (라오스어·일본어판: 한글 발음을 크게, 로마자·가나는 작게) — 기본 끔
+  pronBig?: boolean // 카드 발음 크게 (라오스어·일본어판: 한글 발음을 크게, 로마자·가나는 그 아래 작게) — 라오스어판은 기본 켬
+  // (예전 이름 bigPron 은 기본 끔이던 때 저장된 값이라 읽지 않음)
 }
 
 export interface WordStat {
@@ -181,7 +182,7 @@ function initial(): State {
     themeAuto: false,
     country: COUNTRY_OF[native],
     purposes: [],
-    settings: { direction: 'ko2n', cardSec: 3, reps: 1, autoFaster: false, quizSec: 10, order: 'seq', autoSpeak: true, frontPic: false, bigPron: false },
+    settings: { direction: 'ko2n', cardSec: 3, reps: 1, autoFaster: false, quizSec: 10, order: 'seq', autoSpeak: true, frontPic: false, pronBig: EDITION === 'lo' },
     chunkPlays: {},
     known: {},
     steps: {},

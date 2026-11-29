@@ -523,7 +523,7 @@ export function Pron({ ko, sm, block, lang }: { ko: string; sm?: boolean; block?
   const s = useStore()
   const native = s.native
   // 설정 '발음 크게 보기' (카드에서만, 작은 목록 sm 은 그대로)
-  const big = !!s.settings.bigPron && !sm
+  const big = !!s.settings.pronBig && !sm
   if (!IS_KO) {
     // 일본어판: 가나 · 한글 발음 / 영어판: IPA / 라오스어판: 로마자 · 한글 (문장은 한글만)
     const ed = edPron(ko)

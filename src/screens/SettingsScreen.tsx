@@ -308,7 +308,7 @@ function StudySection() {
         />
       </div>
       <Toggle id="set-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(autoSpeak) => setSettings({ autoSpeak })} />
-      {EDITION !== 'en' && <Toggle id="set-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.bigPron} onChange={(bigPron) => setSettings({ bigPron })} />}
+      {EDITION !== 'en' && <Toggle id="set-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.pronBig} onChange={(pronBig) => setSettings({ pronBig })} />}
       <div className="quick-row">
         <span className="quick-label">{t('quizSec')}</span>
         <Stepper value={s.settings.quizSec} min={0} max={20} onChange={(quizSec) => setSettings({ quizSec })} format={(v) => (v === 0 ? t('noLimit') : `${v}${t('sec')}`)} />
@@ -341,13 +341,18 @@ function VoiceSection() {
       {voiceLangs.map(({ lang: l, name, sample }) => (
         <div key={l} className="voice-row">
           <span className="voice-name">{name}</span>
-          <span className={voices[l] ? 'chip chip-mint' : 'chip'}>{voices[l] == null ? '…' : voices[l] ? t('voiceOk') : t('voiceMissing')}</span>
+          {EDITION === 'lo' && l === 'ko' ? (
+            // 라오스어판: 기기 음성이 없어도 미리 만든 원어민 소리(Azure)로 나옴
+            <span className="chip chip-mint">원어민 소리</span>
+          ) : (
+            <span className={voices[l] ? 'chip chip-mint' : 'chip'}>{voices[l] == null ? '…' : voices[l] ? t('voiceOk') : t('voiceMissing')}</span>
+          )}
           <button className="btn btn-soft sm" onClick={() => speakText(sample, l)}>
             <Icon name="speaker" size={16} /> {t('test')}
           </button>
         </div>
       ))}
-      {Capacitor.isNativePlatform() && voices.ko === false && (
+      {Capacitor.isNativePlatform() && EDITION !== 'lo' && voices.ko === false && (
         <button className="btn btn-soft btn-block" onClick={openVoiceInstall}>
           {t('installVoice')}
         </button>

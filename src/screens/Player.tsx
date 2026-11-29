@@ -499,7 +499,7 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
             </div>
             <Toggle id="sh-speak" label={t('autoSpeak')} on={s.settings.autoSpeak} onChange={(v) => setSettings({ autoSpeak: v })} />
             <Toggle id="sh-pic" label={t('frontPic')} on={s.settings.frontPic} onChange={(v) => setSettings({ frontPic: v })} />
-            {EDITION !== 'en' && <Toggle id="sh-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.bigPron} onChange={(v) => setSettings({ bigPron: v })} />}
+            {EDITION !== 'en' && <Toggle id="sh-bigpron" label={IS_KO ? t('bigPron') : '한글 발음 크게 보기'} on={!!s.settings.pronBig} onChange={(v) => setSettings({ pronBig: v })} />}
             <Toggle id="sh-rand" label={t('orderRandom')} on={s.settings.order === 'random'} onChange={(v) => setSettings({ order: v ? 'random' : 'seq' })} />
             <button className="btn btn-pink btn-block" onClick={() => setSheet(false)}>
               {t('ok')}

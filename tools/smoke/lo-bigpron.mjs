@@ -1,4 +1,4 @@
-// 라오스어판: 한글 발음 표기(ຂໍໂທດ = 커톳) · '한글 발음 크게 보기' 설정 · 카드 페이드 · 다음 카드 소리 미리 받기
+// 라오스어판: 한글 발음 표기(ຂໍໂທດ = 커톳) · '한글 발음 크게 보기' 설정(라오스어판 기본 켬) · 카드 페이드 · 다음 카드 소리 미리 받기
 // 사용: npm run build:editions 후 저장소 루트에서 node tools/smoke/lo-bigpron.mjs
 import { createRequire } from 'module'
 import { mkdirSync, readFileSync, existsSync } from 'fs'
@@ -71,14 +71,14 @@ async function toWord(p, target) {
 }
 const settings = { direction: 'ko2n', cardSec: 30, reps: 1, autoFaster: false, quizSec: 10, order: 'seq', autoSpeak: true, frontPic: false }
 {
-  const { ctx, p, mp3 } = await open({ ...settings, bigPron: false })
+  const { ctx, p, mp3 } = await open({ ...settings, pronBig: false })
   await p.click('.continue')
   await p.waitForTimeout(700)
   console.log('첫 카드:', (await p.textContent('.fcard-face.front .card-word')).trim(), '| 미리 받은 소리:', mp3.join(', '))
   await ctx.close()
 }
 {
-  const { ctx, p } = await open({ ...settings, bigPron: false })
+  const { ctx, p } = await open({ ...settings, pronBig: false })
   console.log('찾음:', await toWord(p, 'ຂໍໂທດ'))
   console.log('보통 발음:', (await p.textContent('.fcard-face.front .ed-pron').catch(() => '')).trim())
   await p.screenshot({ path: `${OUT}/pron-normal-front.png` })
@@ -103,7 +103,7 @@ const settings = { direction: 'ko2n', cardSec: 30, reps: 1, autoFaster: false, q
   await ctx.close()
 }
 {
-  const { ctx, p } = await open({ ...settings, bigPron: true })
+  const { ctx, p } = await open(settings) // 저장된 값 없음 → 라오스어판 기본(크게)
   await toWord(p, 'ຂໍໂທດ')
   console.log('크게(앞면): 큰 글자', (await p.textContent('.fcard-face.front .pron-big-main').catch(() => '')).trim(), '| 작은 글자', (await p.textContent('.fcard-face.front .pron-big-sub').catch(() => '')).trim())
   await p.screenshot({ path: `${OUT}/pron-big-front.png` })
