@@ -4,6 +4,20 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
+// 사이트 주소 (링크 미리보기 이미지는 전체 주소여야 함) — src/config.ts 의 SITE_URL
+const SITE = (readFileSync(new URL('src/config.ts', root), 'utf8').match(/SITE_URL = '([^']+)'/) ?? [])[1] ?? 'https://fctj.github.io/chang-korean/'
+/** 링크를 보낼 때 나오는 미리보기 (카카오톡 · 페이스북 · X 등) — 대표 이미지 store/og/og-<판>.png (tools/og/make-og.mjs) */
+const ogTags = ({ url, title, desc }) => `
+    <meta property="og:site_name" content="Chang" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${url}og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${title}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${desc}" />
+    <meta name="twitter:image" content="${url}og.png" />`
 
 // ───────── 오프라인(서비스 워커) · 홈 화면 앱(manifest) — 판 폴더마다 ─────────
 // 이 폴더의 파일만 맡음 (하위 판 폴더 /ja/ 등은 그 판의 sw.js 가 맡음). 인터넷이 되면 언제나 서버의 새것, 끊기면 저장해 둔 것
@@ -53,9 +67,9 @@ function manifestSource({ name, short, bg, theme, icons }) {
 const ED = process.argv[2]
 if (ED === 'ja' || ED === 'en' || ED === 'lo') {
   const info = {
-    ja: { app: 'Chang Japanese', emoji: '🗻', desc: '그림과 소리로 외우는 일본어 단어 · JLPT N5~N1 레벨별 핵심 단어' },
-    en: { app: 'Chang English', emoji: '💼', desc: '그림과 소리로 외우는 영어 단어 · TOEIC 450~900+ 점수대별 핵심 단어' },
-    lo: { app: 'Chang Lao', emoji: '🐘', desc: '그림과 소리로 외우는 라오스어 단어 · 입문~중급 · 여행·식당·일터 상황별' },
+    ja: { app: 'Chang Japanese', emoji: '🗻', desc: '그림과 소리로 외우는 일본어 단어 · JLPT N5~N3 레벨별 핵심 단어 · 학교·생활 일본어' },
+    en: { app: 'Chang English', emoji: '💼', desc: '그림과 소리로 외우는 영어 단어 · TOEIC 450~900+ 점수대별 핵심 단어 · 교육부 기본 어휘 3,000' },
+    lo: { app: 'Chang Lao', emoji: '🐘', desc: '한글 발음으로 바로 쓰는 라오스어 · 원어민 음성 · 입문~중급 · 여행·연애·생활 · 통역사 분야별 단어' },
   }[ED]
   let page = readFileSync(new URL(`dist-single-${ED}/index.html`, root), 'utf8')
   // 판 로고: src/logos.ts (SVG) · store/editions/<판>-icon-180/512.png (홈 화면 아이콘)
@@ -63,14 +77,14 @@ if (ED === 'ja' || ED === 'en' || ED === 'lo') {
   const favicon = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGO_SVG[ED])}`
   mkdirSync(new URL(`dist-web/${ED}/`, root), { recursive: true })
   for (const px of [180, 192, 512]) copyFileSync(new URL(`store/editions/${ED}-icon-${px}.png`, root), new URL(`dist-web/${ED}/icon-${px}.png`, root))
-  const pageUrl = `https://fctj.github.io/chang-korean/${ED}/`
+  const pageUrl = `${SITE}${ED}/`
+  copyFileSync(new URL(`store/og/og-${ED}.png`, root), new URL(`dist-web/${ED}/og.png`, root))
   const juaFont = readFileSync(new URL('node_modules/@fontsource/jua/files/jua-korean-400-normal.woff2', root)).toString('base64')
   const head = `
     <meta name="description" content="${info.desc}" />
     <meta property="og:title" content="${info.app} ${info.emoji}" />
     <meta property="og:description" content="${info.desc}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="${pageUrl}icon-512.png" />
+    <meta property="og:type" content="website" />${ogTags({ url: pageUrl, title: `${info.app} ${info.emoji}`, desc: info.desc })}
     <link rel="icon" type="image/svg+xml" href="${favicon}" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -98,7 +112,7 @@ const meta = `
     <meta name="description" content="ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 라오스 학습자를 위한 그림·소리 한국어 단어 앱" />
     <meta property="og:title" content="Chang Korean 🐘" />
     <meta property="og:description" content="ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="website" />${ogTags({ url: SITE, title: 'Chang Korean 🐘', desc: 'ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어' })}
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     ${fontCss}`
@@ -117,6 +131,7 @@ if (!build) throw new Error('빌드 번호(ck-build)가 없음')
 writeFileSync(new URL('dist-web/version.json', root), JSON.stringify({ build }) + '\n')
 console.log(`✓ dist-web/version.json (${build})`)
 for (const px of [192, 512]) copyFileSync(new URL(`store/icon-${px}.png`, root), new URL(`dist-web/icon-${px}.png`, root))
+copyFileSync(new URL('store/og/og-ko.png', root), new URL('dist-web/og.png', root))
 writeFileSync(new URL('dist-web/manifest.webmanifest', root), manifestSource({ name: 'Chang Korean', short: 'Chang', bg: '#FFF7F9', theme: '#FF8DB3', icons: [['icon-192.png', 192], ['icon-512.png', 512]] }))
 writeFileSync(new URL('dist-web/sw.js', root), swSource('ko', build, ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']))
 console.log('✓ dist-web/sw.js · manifest.webmanifest (오프라인 · 홈 화면 앱)')
