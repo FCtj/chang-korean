@@ -48,16 +48,27 @@ export function laoSyllables(text: string): string[] {
   const s = laoNormalize(text)
   const out: string[] = []
   let last = 0
+  // 정규식에 안 걸린 글자도 버리지 않음 (그 앞 음절에 붙임). 다만 모음 부호로 시작하면 앞 음절 끝 자음이
+  // 그 음절의 첫소리 (ເຫດວັດ → ເຫດ | ວັດ — 정규식이 ດວ 를 겹자음으로 먼저 잡아서 생김)
+  const attach = (gap: string) => {
+    const prev = out[out.length - 1]
+    if (/^[ັິີຶືຸູົໍຳ່້໊໋]/.test(gap) && prev.length >= 3 && /[ກ-ຮໜໝ]$/.test(prev)) {
+      out[out.length - 1] = prev.slice(0, -1)
+      out.push(prev.slice(-1) + gap)
+    } else out[out.length - 1] += gap
+  }
   for (const m of s.matchAll(SYL)) {
-    // 정규식에 안 걸린 글자도 버리지 않음 (그 앞 음절에 붙임)
-    if (m.index! > last && out.length) out[out.length - 1] += s.slice(last, m.index)
+    if (m.index! > last && out.length) attach(s.slice(last, m.index))
     // ໂທລະ · ເວລາ 처럼 정규식이 ລ/ຣ 를 겹자음으로 붙인 경우 → ໂທ + ລະ
     const sp = /^([ເແໂ][ກ-ຮໜໝ])([ລຣ]ະ)$/.exec(m[0])
+    // ເຫດວັດ 처럼 정규식이 ດວ 를 겹자음으로 잡아 ເ◌ັ◌ 한 음절로 읽은 경우 → ເຫດ + ວັດ (ເ◌ວັ◌ 음절은 라오어에 없음)
+    const sw = /^([ເແ]ຫ?[ກ-ຮໜໝ])(ວັ.*)$/.exec(m[0])
     if (sp) out.push(sp[1], sp[2])
+    else if (sw) out.push(sw[1], sw[2])
     else out.push(m[0])
     last = m.index! + m[0].length
   }
-  if (last < s.length && out.length) out[out.length - 1] += s.slice(last)
+  if (last < s.length && out.length) attach(s.slice(last))
   if (!out.length && s.trim()) out.push(s.trim())
   return out
 }
