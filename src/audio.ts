@@ -68,9 +68,11 @@ export function stopSpeaking() {
 }
 
 // ───────── 라오스어판: 미리 만든 원어민 소리 (폰에 라오어 음성이 거의 없어서) ─────────
+// 갤럭시 앱(APK)에는 소리 파일을 넣지 않음 → 웹 사이트의 것을 씀 (인터넷이 없으면 기기 음성)
+const LO_AUDIO = native ? 'https://fctj.github.io/chang-korean/lo/audio-lo/' : 'audio-lo/'
 let loIndex: Promise<Set<string>> | null = null
 function loAudioIndex(): Promise<Set<string>> {
-  loIndex ??= fetch('audio-lo/index.json', { cache: 'no-cache' })
+  loIndex ??= fetch(`${LO_AUDIO}index.json`, { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : { keys: [] }))
     .then((j: { keys?: string[] }) => new Set(Array.isArray(j.keys) ? j.keys : []))
     .catch(() => {
@@ -114,7 +116,7 @@ export async function preloadWords(words: Word[]): Promise<void> {
   const keys = await loAudioIndex()
   for (const w of words) {
     const key = ttsKey(speechOf(w))
-    if (keys.has(key)) preloadUrl(`audio-lo/${key}.mp3`)
+    if (keys.has(key)) preloadUrl(`${LO_AUDIO}${key}.mp3`)
   }
 }
 
@@ -124,7 +126,7 @@ async function playLoAudio(text: string, rate: number, my: number): Promise<bool
   const key = ttsKey(text)
   if (!keys.has(key) || my !== speakSeq) return keys.has(key)
   try {
-    const a = audioFor(`audio-lo/${key}.mp3`)
+    const a = audioFor(`${LO_AUDIO}${key}.mp3`)
     a.playbackRate = Math.min(1.5, Math.max(0.5, rate / 0.9))
     currentAudio = a
     return await new Promise<boolean>((resolve) => {

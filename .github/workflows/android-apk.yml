@@ -1,5 +1,9 @@
-# Chang Korean 안드로이드 테스트용 APK 빌드
-# push할 때마다 실행됩니다. 결과 APK는 실행 기록의 Artifacts에서 내려받습니다.
+# Chang 안드로이드(갤럭시) APK — 판마다 따로 빌드 (한국어 · 라오스어 · 일본어 · 영어)
+# push할 때마다 실행. main 에 올라가면 GitHub 릴리스 'android' 에 올려서 바로 받는 주소가 생김:
+#   https://github.com/FCtj/chang-korean/releases/download/android/chang-lao.apk  (chang-korean · chang-japanese · chang-english)
+# 서명: 저장소 비밀값 ANDROID_DEBUG_KEYSTORE(base64, 비밀번호 android · 별칭 androiddebugkey)가 있으면 그것,
+#   없으면 처음 한 번 만든 키를 Actions 캐시에 두고 계속 씀 → 같은 키라야 폰에서 지우지 않고 '업데이트'로 깔림
+#   (캐시는 7일 동안 빌드가 없으면 지워질 수 있음 — 그러면 한 번은 지우고 다시 깔아야 함. 오래 쓰려면 비밀값으로)
 name: Chang Korean APK
 
 on:
@@ -9,10 +13,64 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Check word data
+        run: npm test
+
+      - name: Check database rules
+        run: npm run test:db
+
+      - name: Type check
+        run: npm run typecheck
+
+      # 서명 키를 한 곳에서만 만들어 캐시에 둠 (판마다 따로 만들면 키가 달라짐)
+      - name: Signing key (cache)
+        id: key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: Make signing key once
+        if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
   apk:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write # main 이면 릴리스에 APK 올림
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ed: ko, file: chang-korean.apk }
+          - { ed: lo, file: chang-lao.apk }
+          - { ed: ja, file: chang-japanese.apk }
+          - { ed: en, file: chang-english.apk }
     steps:
       - uses: actions/checkout@v4
 
@@ -30,25 +88,51 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Check word data
-        run: npm test
+      - name: Signing key (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
 
-      - name: Check database rules
-        run: npm run test:db
+      - name: Signing key (secret — 있으면 이것을 씀)
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        if: env.KEYSTORE != ''
+        run: mkdir -p ~/.android && echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
 
-      - name: Type check
-        run: npm run typecheck
+      - name: Build web app for this edition
+        env:
+          VITE_EDITION: ${{ matrix.ed == 'ko' && '' || matrix.ed }}
+        run: |
+          npx vite build
+          if [ "${{ matrix.ed }}" != "ko" ]; then rm -rf dist && mv "dist-${{ matrix.ed }}" dist; fi
+          node scripts/check-no-secrets.mjs dist
 
-      - name: Build web app and copy into Android project
-        run: npm run build && npx cap sync android
+      - name: App name and ID for this edition
+        run: node scripts/android-edition.mjs ${{ matrix.ed }} ${{ github.run_number }}
 
-      - name: Build debug APK
+      - name: Copy into Android project
+        run: npx cap sync android
+
+      - name: Build APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.file }}
+
       - uses: actions/upload-artifact@v4
         with:
-          name: chang-korean-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish to release 'android' (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Chang 안드로이드 앱 (갤럭시)" \
+            --notes "갤럭시에서 파일을 눌러 설치하세요 (처음 한 번 '출처를 알 수 없는 앱' 허용). main 에 올라갈 때마다 새로 바뀝니다." --latest || true
+          gh release upload android ${{ matrix.file }} --clobber
