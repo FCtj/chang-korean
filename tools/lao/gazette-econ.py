@@ -1,4 +1,4 @@
-# 라오스 관보(laoofficialgazette.gov.la, 법무부)의 현행 경제 법률 → 통역사 코스(경제) 라오어 출처
+# 라오스 관보(laoofficialgazette.gov.la, 법무부)의 현행 경제 법률(+ 약사법) → 통역사 코스(경제 · 의료) 라오어 출처
 # 사용: 저장소 루트에서 python3 tools/lao/gazette-econ.py
 #   필요: curl, poppler-utils(pdftoppm·pdftotext), tesseract-ocr + tesseract-ocr-lao (apt-get install)
 #   결과: tools/_work/sources/laws.json  {코드: {name, lo, year, arts: {조: {title, defs}}}}  (저장소에는 넣지 않음)
@@ -27,6 +27,8 @@ LAWS = {
     'bankrupt': ('라오스 기업회생·파산법', 'ກົດໝາຍວ່າດ້ວຍ ການຟື້ນຟູ ແລະ ການລົ້ມລະລາຍຂອງວິສາຫະກິດ (ສະບັບປັບປຸງ)', 2019, 'kcfinder/upload/files/75ສພຊ2019 new.pdf', 'kcfinder/upload/files/Law Rehabilitation and Bankruptcy of Enterprise_promulgated_updated English version.pdf'),
     'ins': ('라오스 보험법', 'ກົດໝາຍວ່າດ້ວຍ ການປະກັນໄພ (ສະບັບປັບປຸງ)', 2019, 'kcfinder/upload/files/78ສພຊ2019.pdf', None),
     'taxadm': ('라오스 조세관리법', 'ກົດໝາຍວ່າດ້ວຍ ການຄຸ້ມຄອງສ່ວຍສາອາກອນ (ສະບັບປັບປຸງ)', 2019, 'kcfinder/upload/files/ກໝ ຄຸ້ມຄອງສ່ວຍສາອາກອນ ປັບປຸງ.pdf', None),
+    # 보건 (통역사 코스 의료) — 약사법은 tools/lao/gazette-sources.py 의 DRUG:<조> 와 같은 법. 여기서는 조 번호를 순서로 바로잡고 용어 풀이도 뽑음
+    'drug': ('라오스 약사법', 'ກົດໝາຍວ່າດ້ວຍ ຢາ ແລະ ຜະລິດຕະພັນການແພດ (ສະບັບປັບປຸງ)', '2025 개정', 'kcfinder/upload/files/85.25.6.2025.pdf', None),
 }
 LD = str.maketrans('໐໑໒໓໔໕໖໗໘໙', '0123456789')
 os.makedirs(f'{D}/law', exist_ok=True)

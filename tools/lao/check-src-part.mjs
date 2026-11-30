@@ -8,6 +8,8 @@
 //   'DRUG:12'                  라오스 약사법(ຢາ ແລະ ຜະລິດຕະພັນການແພດ, 2025 개정, 관보) 제12조 — 위와 같음 (영어본 없음)
 //   'LAW:bank:3'               라오스 관보 현행 경제 법률(tools/lao/gazette-econ.py → laws.json) 제3조 — 조 제목이나
 //                              그 조의 용어 풀이(「… ໝາຍເຖິງ」)에 그 말이 있어야 하고, 라오스 정부 사전에도 있어야 함
+//   'NUT:p27'                  라오스 「영양 용어 사전」(ຄຳສັບໂພຊະນາການ, 2023, 보건부 국가영양센터 · SUN CSA Laos) 27쪽 — 그 쪽 라오어 줄(글자 인식)에
+//                              그 말이 있어야 하고 라오스 정부 사전에도 있어야 함 (python3 tools/lao/nutrition-sources.py)
 //   'LAW:bank:3|BOK:예금'      출처 둘 — 라오어는 법률, 한국어 용어는 한국은행 700선 (둘 다 맞아야 함)
 // (1994 워싱턴주 법률 용어집 · 2011 Hesperian 낱말 풀이는 오래돼서 뺌 — 2026-11-30)
 // 자료(공개 PDF 에서 뽑은 목록)는 tools/_work/sources/*.json — 저장소에는 넣지 않음 (tools/README.md 참고)
@@ -56,6 +58,7 @@ const BOK = JSON.parse(readFileSync(`${SRC}/bok700.json`, 'utf8'))
 const PENAL = JSON.parse(readFileSync(`${SRC}/penal-pairs.json`, 'utf8'))
 const DRUG = JSON.parse(readFileSync(`${SRC}/drug-titles.json`, 'utf8'))
 const LAWS = existsSync(`${SRC}/laws.json`) ? JSON.parse(readFileSync(`${SRC}/laws.json`, 'utf8')) : {}
+const NUT = existsSync(`${SRC}/nutrition.json`) ? JSON.parse(readFileSync(`${SRC}/nutrition.json`, 'utf8')) : {}
 // 글자 인식(OCR) 오류를 감안한 비교: 헷갈리는 글자를 하나로 · 띄어쓰기 · 성조 부호 빼고, 조 제목 안에서 가장 가까운 부분과의 거리
 const ocrCanon = (x) =>
   N(String(x ?? ''))
@@ -91,6 +94,14 @@ function checkSource(src, term, ko) {
 }
 function checkOne(src, term, ko) {
   let l
+  if ((l = /^NUT:p(\d{1,3})$/.exec(src))) {
+    const pg = NUT[l[1]]
+    if (!pg) return `영양 용어 사전 ${l[1]}쪽이 없음 (python3 tools/lao/nutrition-sources.py)`
+    // 한 줄 안에서 (낱말이 두 줄로 나뉘면 이웃한 두 줄을 이어서)
+    const lines = pg.lo.flatMap((x, i) => [x, x + (pg.lo[i + 1] ?? '')])
+    if (!lines.some((x) => nearIn(term, x))) return `영양 용어 사전 ${l[1]}쪽에 이 말이 없음`
+    return inDict(term) ? '' : '라오어가 라오스 정부 사전에 없음'
+  }
   if ((l = /^LAW:([a-z0-9-]+):(\d{1,3})$/.exec(src))) {
     const law = LAWS[l[1]]
     if (!law) return `법률 코드 ${l[1]} 가 laws.json 에 없음 (python3 tools/lao/gazette-econ.py)`

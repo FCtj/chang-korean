@@ -50,6 +50,7 @@ function srcLabel(src) {
   if ((m = /^EPS([12]):p(\d+)$/.exec(src))) return `고용허가제 한국어 표준교재 라오스어판 ${m[1]}권 ${m[2]}쪽 (고용노동부·한국산업인력공단, 2019)`
   if ((m = /^PENAL:(\d+)$/.exec(src))) return `라오스 형법전 제${m[1]}조 (관보, 2018 시행)`
   if ((m = /^DRUG:(\d+)$/.exec(src))) return `라오스 약사법 제${m[1]}조 (관보, 2025 개정)`
+  if ((m = /^NUT:p(\d+)$/.exec(src))) return `라오스 보건부 「영양 용어집」 ${m[1]}쪽 (국가영양센터, 2023)`
   if ((m = /^BOK:(.+)$/.exec(src))) return `한국은행 경제금융용어 700선 「${m[1]}」 (2020)`
   if ((m = /^LAW:([a-z0-9-]+):(\d+)$/.exec(src))) {
     if (!LAWS[m[1]]) fail(`출처 ${src}: 법률 코드가 ${WORK}/sources/laws.json 에 없음 (python3 tools/lao/gazette-econ.py)`)
