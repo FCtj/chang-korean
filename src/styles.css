@@ -8417,3 +8417,36 @@ body {
 :root[data-edition='lo'] .fcard.big-pron .fcard-face.back .back-divider {
   margin: 4px 0;
 }
+
+/* 이어하기 카드의 '공부하러 가기' — 카드에서 가장 눈에 띄게 (누르면 바로 공부) */
+.continue-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pink-deep);
+  font-family: var(--font-cute);
+  font-size: 1.35rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(200, 70, 120, 0.3);
+}
+.continue:active .continue-go {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(200, 70, 120, 0.3);
+}
+:root[data-theme='carbon'] .continue-go {
+  position: relative;
+  z-index: 1;
+  border-radius: 14px;
+  background: #3e6ae1;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(62, 106, 225, 0.35);
+}
+.continue .continue-title {
+  font-size: 1.35rem;
+}

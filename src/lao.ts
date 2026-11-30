@@ -195,7 +195,8 @@ export function laoRoman(text: string): string {
 }
 
 // ── 한글 ──
-const CHO: Record<string, number> = { k: 1, kh: 15, ng: 11, ch: 13, s: 9, ny: 2, d: 3, t: 4, th: 16, n: 2, b: 7, p: 8, ph: 17, f: 17, m: 6, y: 11, r: 5, l: 5, v: 11, h: 18, '': 11 }
+// s(ສ · ຊ)는 ㅆ — 한국 사람이 듣고 적는 대로 (ສະບາຍດີ 싸바이디 · ບັດໂດຍສານ 밧도이싼 · ສິ້ນ 씬)
+const CHO: Record<string, number> = { k: 1, kh: 15, ng: 11, ch: 13, s: 10, ny: 2, d: 3, t: 4, th: 16, n: 2, b: 7, p: 8, ph: 17, f: 17, m: 6, y: 11, r: 5, l: 5, v: 11, h: 18, '': 11 }
 const JUNG: Record<V, number> = { a: 0, i: 20, ue: 18, u: 13, e: 5, ae: 1, o: 8, or: 4, oe: 4 }
 const JUNG_Y: Partial<Record<V, number>> = { a: 2, e: 7, ae: 3, o: 12, or: 6, u: 17, oe: 6, i: 20, ue: 18 }
 const JUNG_W: Partial<Record<V, number>> = { a: 9, ae: 10, e: 15, i: 16, oe: 14, o: 14, or: 14, u: 13, ue: 16 }
@@ -226,7 +227,7 @@ function hanSyl(p: Syl): string {
   return pre + out.join('')
 }
 
-/** 라오 글자 → 한글 발음 (예: ສະບາຍດີ → 사바이디, ຂອບໃຈ → 콥짜이) */
+/** 라오 글자 → 한글 발음 (예: ສະບາຍດີ → 싸바이디, ຂອບໃຈ → 컵짜이) */
 export function laoHangul(text: string): string {
   return laoNormalize(text)
     .split(/(\s+|[^຀-໿\s]+)/)

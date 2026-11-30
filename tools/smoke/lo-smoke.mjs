@@ -63,7 +63,7 @@ for (const theme of ['candy', 'carbon']) {
   await p.click('.continue')
   await p.waitForTimeout(900)
   const word = (await p.textContent('.card-word').catch(() => '')).trim()
-  const pron = (await p.textContent('.fcard-face.front .ed-pron, .fcard-face.front .pron').catch(() => '')).trim()
+  const pron = (await p.textContent('.fcard-face.front .ed-pron, .fcard-face.front .pron, .fcard-face.front .pron-big').catch(() => '')).trim()
   console.log('card front:', word, '|', pron, '| front pic:', await p.locator('.fcard-face.front .front-pic').count())
   await p.screenshot({ path: `${OUT}/card-front.png` })
   await p.click('.fcard')

@@ -97,35 +97,26 @@ export default function Home() {
         const step = Math.min(stepOf(s, cur.id), sizes.length)
         const done = stepKnownCount(s, cur, step)
         const need = cur.words.length
-        const next5 = cur.words.filter((w) => !isStepKnown(s, w, step)).slice(0, 5)
+        // 이어하기 카드: 무엇을 공부할지(단원) → 얼마나 했는지 → 가장 크게 '공부하러 가기' (카드 어디를 눌러도 시작)
         return (
           <button className="continue" onClick={() => push({ name: 'player', roundId: cur.id, startChunk: -1 })}>
-            <span className="continue-deco" aria-hidden="true">{s.theme === 'carbon' ? '✦ ✦ ✦' : '✦ ♥ ✦'}</span>
             <span className="continue-top">
               <span className="continue-label">
                 {cur.track ? `${findTrack(cur.track)?.title[ui] ?? ''} · ` : cur.pack ? `${t('packsTitle')} · ` : ''}
                 {tf('stepName', step)} · {tf('stepSize', sizes[step - 1])}
               </span>
-              <span className="continue-stamp">
-                {POINTS_ENABLED ? (stampedToday ? `☕ ${t('todayDone')}` : `☕ ${t('todayTodo')}`) : stampedToday ? `✅ ${t('todayDonePlain')}` : `📖 ${t('todayTodoPlain')}`}
-              </span>
+              {stampedToday && <span className="continue-stamp">✅ {t('todayDonePlain')}</span>}
             </span>
             <span className="continue-title">
               {cur.track ? `${cur.pack!.icon} ${tf('unitN', cur.no)} · ${cur.title[ui]}` : cur.pack ? `${cur.pack.icon} ${cur.title[ui]}` : `${tf('roundN', cur.no)} · ${cur.title[ui]}`}
             </span>
-            <span className="continue-row">
-              <span className="continue-emojis" aria-hidden="true">
-                {next5.map((w) => (
-                  <span key={w.id}>{w.emoji}</span>
-                ))}
-              </span>
-              <span className="play-dot" aria-hidden="true">
-                <Icon name="play" size={26} />
-              </span>
-            </span>
             <span className="continue-foot">
               <ProgressBar value={done} max={need} tone="butter" />
               <span className="num">{tf('knownOf', done, need)}</span>
+            </span>
+            <span className="continue-go">
+              <Icon name="play" size={24} />
+              {t('goStudy')}
             </span>
           </button>
         )
