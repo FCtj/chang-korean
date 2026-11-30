@@ -34,6 +34,7 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/test
 - 자료와 뽑은 목록은 tools/_work/sources (저장소 밖). 1994 법률 용어집 · 2011 Hesperian 은 오래돼서 쓰지 않음
 단어 찾기는 `node tools/lao/check-words.mjs <라오어…>` (사전에 있는지 · 영어 뜻 · 한글 읽기). 이미 있는 단원에 단어를 끼워 넣지 말 것 (문장 카드 번호가 밀림) — 새 단원으로.
 상황별 ②(라오스 여행 · 연애·데이트 · 친구·생활)는 사람이 직접 쓴 원본 `tools/lao/situ/daily-4..6.mjs` → `node tools/lao/build-situ.mjs` 가 `src/data/lo/daily-4..6.ts` 를 만듦 (단어 사전 확인 · 예문에 단어 있는지 · 그림/뜻 겹침 검사, 읽기 자동). 새 말을 넣을 때는 원본만 고치고 다시 돌릴 것.
+예문 · 상황 문장의 낱말 색(라오어 낱말 ↔ 한글 발음 같은 색): `node tools/lao/build-seg.mjs` → `src/data/lo/seg.ts` (정부 사전 + 앱 단어로 낱말 나누기). 라오 데이터나 음절 규칙을 바꾸면 다시 돌릴 것 (`npm test` 가 빠진 문장 수를 보여 줌).
 `src/lao.ts` 규칙을 고치면 `node tools/lao/refresh-readings.mjs` — 상황 문장·예문 파일에 박혀 있는 한글 읽기(와 ໆ 가 든 단어의 로마자)를 새 규칙으로 다시 씀 (두 번 돌려도 바뀌는 것 없음).
 
 ## 2. 교육부 기본 어휘 (`tools/moe/`)

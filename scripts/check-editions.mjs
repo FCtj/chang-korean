@@ -31,3 +31,18 @@ for (const [lang, levels] of SETS) {
   })
 }
 if (failed) process.exit(1)
+
+// 라오스어판 예문 · 문장 낱말 색(src/data/lo/seg.ts)이 빠진 문장 수 — 실패는 아님 (사전이 있어야 만들 수 있어서)
+{
+  const { pathToFileURL } = await import('node:url')
+  const root = new URL('..', import.meta.url)
+  const imp = (p) => import(pathToFileURL(new URL(p, root).pathname).href)
+  const [{ LEVELS }, { DAILY }, { SEG }, { ttsKey }, { laoWords }] = await Promise.all([imp('src/data/lo/index.ts'), imp('src/data/lo/daily.ts'), imp('src/data/lo/seg.ts'), imp('src/ttsKey.ts'), imp('src/lao.ts')])
+  let all = 0
+  let miss = 0
+  for (const lv of [...LEVELS, ...DAILY]) {
+    const texts = [...Object.values(lv.EX).map((e) => e.ex), ...lv.UNITS.flatMap((u) => u.phrases.map((r) => r[0]))]
+    for (const t of texts) (all++, laoWords(t, SEG[ttsKey(t)]) || miss++)
+  }
+  console.log(`${miss ? '△' : '✓'} 라오스어판 낱말 색: 문장 ${all - miss}/${all}${miss ? ` — ${miss}개는 색 없이 (node tools/lao/build-seg.mjs 로 다시 만들기)` : ''}`)
+}

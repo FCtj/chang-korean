@@ -13,3 +13,5 @@ export const ED_LEVELS: EdLevel[] = []
 export const ED_DAILY: EdLevel[] = []
 /** 예문 ②③ (판마다, 없으면 빈 것) */
 export const ED_EX_MORE: EdExampleMoreMap = {}
+/** 문장 낱말 나누기 (라오스어판만 — tools/lao/build-seg.mjs) */
+export const ED_SEG: Record<string, string> = {}

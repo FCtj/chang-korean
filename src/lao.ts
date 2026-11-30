@@ -243,6 +243,33 @@ function hanSyl(p: Syl): string {
   return pre + out.join('')
 }
 
+/** 문장 → 낱말 조각 + 낱말마다 한글 발음 (앱이 라오어 낱말과 발음을 같은 색으로 맞춤)
+ *  seg = tools/lao/build-seg.mjs 가 만든 '3211 2' (라오어 덩어리마다 낱말의 음절 수). 없거나 안 맞으면 null */
+export function laoWords(text: string, seg?: string): { t: string; han?: string }[] | null {
+  if (!seg) return null
+  const groups = seg.split(' ')
+  const out: { t: string; han?: string }[] = []
+  let gi = 0
+  for (const part of laoNormalize(text).split(/(\s+|[^຀-໿\s]+)/)) {
+    if (!part) continue
+    if (!/[຀-໿]/.test(part)) {
+      out.push({ t: part })
+      continue
+    }
+    const syl = laoSyllables(part)
+    const g = groups[gi++]
+    if (!g || syl.join('') !== part) return null
+    let i = 0
+    for (const d of g) {
+      const w = syl.slice(i, i + Number(d)).join('')
+      i += Number(d)
+      out.push({ t: w, han: laoHangul(w) })
+    }
+    if (i !== syl.length) return null
+  }
+  return gi === groups.length ? out : null
+}
+
 /** 라오 글자 → 한글 발음 (예: ສະບາຍດີ → 싸바이디, ຂອບໃຈ → 컵짜이) */
 export function laoHangul(text: string): string {
   return laoNormalize(text)

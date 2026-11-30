@@ -5715,6 +5715,49 @@ body {
 :root[data-theme='carbon'] .wh-ex-ko mark {
   background: rgba(62, 106, 225, 0.25);
 }
+/* 라오스어판 예문: 낱말마다 색 — 라오어 낱말과 그 한글 발음이 같은 색 (src/screens/WordHelp.tsx laoExample) */
+.lw-0 {
+  color: #2563c9;
+}
+.lw-1 {
+  color: #d0601a;
+}
+.lw-2 {
+  color: #1a8a4c;
+}
+.lw-3 {
+  color: #8a4fd8;
+}
+.lw-4 {
+  color: #c2337a;
+}
+:root[data-theme='carbon'] .lw-0 {
+  color: #82aaff;
+}
+:root[data-theme='carbon'] .lw-1 {
+  color: #ffae6b;
+}
+:root[data-theme='carbon'] .lw-2 {
+  color: #6fd69a;
+}
+:root[data-theme='carbon'] .lw-3 {
+  color: #c9a6ff;
+}
+:root[data-theme='carbon'] .lw-4 {
+  color: #ff8fc4;
+}
+.lw-line mark {
+  color: inherit;
+}
+/* 발음 줄: 낱말 사이를 살짝 띄우고 조금 크게 */
+.wh-ex-rom.lw-han {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
 
 /* ═════════ v0.18 코스 (내 코스 · 코스 바꾸기 · 다른 코스 · TOPIK 급) ═════════ */
 .course-head {
