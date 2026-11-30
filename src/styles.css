@@ -5749,14 +5749,40 @@ body {
 .lw-line mark {
   color: inherit;
 }
-/* 발음 줄: 낱말 사이를 살짝 띄우고 조금 크게 */
-.wh-ex-rom.lw-han {
+.lw-5 {
+  color: #0f8a8f;
+}
+:root[data-theme='carbon'] .lw-5 {
+  color: #5fd4dc;
+}
+/* 발음 + 뜻 줄: 낱말마다 [발음 / 뜻] 한 칸 (같은 색) */
+.lw-gloss {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.45em;
+  gap: 4px 10px;
+  margin: 2px 0 4px;
+}
+.lw-w {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+.lw-w b {
   font-size: 0.95rem;
+  font-weight: 700;
+}
+.lw-w small {
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1.5;
+  opacity: 0.85;
+}
+/* 번역 속 그 낱말의 뜻 */
+.lw-trw {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 /* ═════════ v0.18 코스 (내 코스 · 코스 바꾸기 · 다른 코스 · TOPIK 급) ═════════ */
@@ -8614,4 +8640,124 @@ body {
   background: var(--surface);
   border: 1px dashed var(--line);
   word-break: keep-all;
+}
+
+/* ═════════ 🔍 단어 찾기 (판) ═════════ */
+.search-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.search-entry-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 32px;
+}
+.search-input {
+  font-size: 1.05rem;
+}
+.search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.search-emoji {
+  font-size: 1.6rem;
+  flex: none;
+}
+.search-main,
+.search-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.search-main {
+  flex: 1.1;
+}
+.search-side {
+  flex: 1;
+  align-items: flex-end;
+  text-align: right;
+}
+.search-word {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.search-pron {
+  font-size: 0.85rem;
+}
+.search-mean {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.search-unit {
+  font-size: 0.72rem;
+}
+.search-q {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lilac-soft);
+  color: var(--lilac-deep);
+  font-weight: 800;
+}
+.search-sents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-sent {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.search-none {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+:root[data-theme='carbon'] :is(.search-entry, .search-row, .search-sent) {
+  background: #1b1e23;
+  border-color: #2b3038;
+  color: #e8eaf0;
 }

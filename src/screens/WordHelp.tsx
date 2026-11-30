@@ -3,15 +3,14 @@ import { IS_KO } from '../edition'
 import { useApp } from '../ctx'
 import { translation, type Word } from '../data/words'
 import { useExample } from '../examples'
-import { ED_SEG, ED_SRC } from '../data/tracks'
-import { laoNormalize, laoWords } from '../lao'
-import { ttsKey } from '../ttsKey'
+import { ED_SRC } from '../data/tracks'
+import { colorTranslation, GlossRow, laoLine, laoTokens } from '../laoSentence'
 import type { ExampleLine } from '../data/example-types'
 import { localPron } from '../pron'
 import { useStore } from '../store'
 import { speakText, speakWord } from '../audio'
 import { Icon, Pron } from '../ui'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import FeedbackSheet from './Feedback'
 
 /** 예문에서 단어(동사·형용사는 '-다' 를 뗀 줄기)를 굵게 */
@@ -28,39 +27,17 @@ function highlight(sentence: string, ko: string) {
   )
 }
 
-/** 라오스어판 예문: 낱말마다 색 — 라오어 낱말과 그 한글 발음이 같은 색 (단어는 노란 칠). 낱말 나누기가 없으면 null */
-function laoExample(ex: string, term: string): { lo: ReactNode[]; han: ReactNode[] } | null {
-  const parts = laoWords(ex, ED_SEG[ttsKey(ex)])
-  if (!parts) return null
-  const s = laoNormalize(ex)
-  const tn = laoNormalize(term)
-  const at = tn ? s.indexOf(tn) : -1
-  let pos = 0
-  let k = 0
-  const lo: ReactNode[] = []
-  const han: ReactNode[] = []
-  parts.forEach((p, i) => {
-    const start = pos
-    pos += p.t.length
-    if (!p.han) {
-      lo.push(p.t)
-      if (/\d/.test(p.t)) han.push(<span key={i}>{p.t.trim()}</span>)
-      return
-    }
-    const c = `lw-${k++ % 5}`
-    const inTerm = at >= 0 && start >= at && pos <= at + tn.length
-    lo.push(
-      <span key={i} className={c}>
-        {inTerm ? <mark>{p.t}</mark> : p.t}
-      </span>,
-    )
-    han.push(
-      <span key={i} className={c}>
-        {p.han}
-      </span>,
-    )
-  })
-  return { lo, han }
+function PhraseParts({ text, tr }: { text: string; tr: string }) {
+  const toks = laoTokens(text)
+  if (!toks) return null
+  return (
+    <div className="wh-ex">
+      <span className="wh-label">🧩 낱말 풀이</span>
+      <p className="wh-ex-ko ko lw-line">{laoLine(text, toks)}</p>
+      <GlossRow toks={toks} />
+      <p className="wh-ex-tr">{colorTranslation(tr, toks)}</p>
+    </div>
+  )
 }
 
 /** 판 단어의 출처 — 단어 id 't-daily-7-vl-01-03' 의 트랙(daily-7)과 말로 찾음 */
@@ -102,6 +79,8 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
         </div>
         {/* 판: 이 말의 출처 (통역사 코스) */}
         {!IS_KO && srcOf(word) && <div className="wh-src">📚 출처: {srcOf(word)}</div>}
+        {/* 라오스어판 상황 문장: 낱말 풀이 (낱말 · 발음 · 뜻 같은 색) */}
+        {word.kind === 'phrase' && !IS_KO && <PhraseParts text={word.ko} tr={translation(word)} />}
         {word.kind !== 'phrase' && (
           <div className="wh-ex">
             <span className="wh-label">💬 {t('exampleLabel')}</span>
@@ -109,18 +88,18 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
               // 예문 ① (+ 있으면 ②③): 문장 · 발음 · 내 언어
               [{ ex: entry.ex, rom: entry.rom, tr: exTr }, ...(entry.more ?? []).map((m) => ({ ex: m.ex, rom: m.rom, tr: lineTr(m) }))].map((x, i) => {
                 // 라오스어판: 낱말마다 색 (라오어 ↔ 한글 발음 같은 색)
-                const lw = IS_KO ? null : laoExample(x.ex, word.ko)
+                const toks = IS_KO ? null : laoTokens(x.ex)
                 return (
                 <div key={i} className={i ? 'wh-ex-item more' : 'wh-ex-item'}>
                   <div className="wh-ex-line">
                     {entry.more?.length ? <span className="wh-ex-no num" aria-hidden="true">{i + 1}</span> : null}
-                    <p className={lw ? 'wh-ex-ko ko lw-line' : 'wh-ex-ko ko'}>{lw ? lw.lo : highlight(x.ex, word.ko)}</p>
+                    <p className={toks ? 'wh-ex-ko ko lw-line' : 'wh-ex-ko ko'}>{toks ? laoLine(x.ex, toks, word.ko) : highlight(x.ex, word.ko)}</p>
                     <button className="round-btn sm" onClick={() => speakText(x.ex, 'ko')} aria-label={t('speak')}>
                       <Icon name="speaker" size={16} />
                     </button>
                   </div>
-                  {IS_KO ? <span className={`wh-ex-rom nf-${n}`}>{localPron(x.ex, n)}</span> : lw ? <span className="wh-ex-rom ed-pron lw-han">{lw.han}</span> : x.rom ? <span className="wh-ex-rom ed-pron">{x.rom}</span> : null}
-                  <p className={`wh-ex-tr nf-${n}`}>{x.tr}</p>
+                  {IS_KO ? <span className={`wh-ex-rom nf-${n}`}>{localPron(x.ex, n)}</span> : toks ? <GlossRow toks={toks} /> : x.rom ? <span className="wh-ex-rom ed-pron">{x.rom}</span> : null}
+                  <p className={`wh-ex-tr nf-${n}`}>{toks ? colorTranslation(x.tr, toks) : x.tr}</p>
                 </div>
                 )
               })

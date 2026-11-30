@@ -22,12 +22,12 @@ const APP_CATS: [FeedbackCategory, CatKey, string][] = [
   ['other', 'fbCatOther', '✏️'],
 ]
 
-export default function FeedbackSheet({ word, onClose }: { word?: Word; onClose: () => void }) {
+export default function FeedbackSheet({ word, preset, onClose }: { word?: Word; /** 처음 채워 둘 글 (단어 찾기의 '물어보기') */ preset?: string; onClose: () => void }) {
   const s = useStore()
   const { t } = useApp()
   const cats = word ? WORD_CATS : APP_CATS
   const [cat, setCat] = useState<FeedbackCategory>(cats[0][0])
-  const [text, setText] = useState('')
+  const [text, setText] = useState(preset ?? '')
   const [busy, setBusy] = useState(false)
   const [state, setState] = useState<'edit' | 'done' | 'too_many' | 'fail'>('edit')
 

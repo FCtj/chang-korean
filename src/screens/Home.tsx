@@ -55,6 +55,13 @@ export default function Home() {
           {s.streak > 0 && <span className="pill pill-peach num">🔥 {tf('streak', s.streak)}</span>}
         </div>
       </header>
+      {/* 판: 단어 찾기 (뜻 · 발음 · 문장 · 물어보기) */}
+      {!IS_KO && (
+        <button className="search-entry" onClick={() => push({ name: 'search' })}>
+          <span aria-hidden="true">🔍</span>
+          <span className="search-entry-text">{EDITION === 'lo' ? '단어 찾기 — 라오어 · 한국어 뜻 · 한글 발음' : '단어 찾기 — 단어 · 한국어 뜻'}</span>
+        </button>
+      )}
       {SIMPLE_MODE && POINTS_ENABLED && <WalletCard />}
 
       {IS_KO && backendReady && auth.status === 'in' && s.profileConsent === null && (

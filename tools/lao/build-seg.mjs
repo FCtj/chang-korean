@@ -19,17 +19,19 @@ if (!existsSync(`${C}/lao-eng-dictionary.csv`)) {
   process.exit(1)
 }
 const dict = new Set()
-const add = (w) => {
+const app = new Set() // 앱 단어장에 있는 말 (한국어 뜻을 보여 줄 수 있음) — 이것으로 나누는 쪽을 더 좋아함
+const add = (w, set = dict) => {
   const c = N(String(w).trim())
-  if (c && /^[຀-໿]+$/.test(c)) dict.add(c)
+  if (c && /^[຀-໿]+$/.test(c)) set.add(c)
 }
 for (const line of readFileSync(`${C}/lao-eng-dictionary.csv`, 'utf8').split('\n').slice(1)) add(line.split(',')[1] ?? '')
 for (const f of ['wiktionary-20210720.txt', 'Lao-Dictionary.txt', 'lo_spellcheck_dict.txt']) for (const w of readFileSync(`${C}/${f}`, 'utf8').split('\n')) add(w)
 const levels = [...LEVELS, ...DAILY]
-for (const lv of levels) for (const u of lv.UNITS) for (const r of u.words) add(r[0])
+for (const lv of levels) for (const u of lv.UNITS) for (const r of u.words) (add(r[0]), add(r[0], app))
 
 const MAXW = 8 // 낱말 하나 최대 음절 수
-/** 음절 배열 → 낱말마다 음절 수 (사전에 있는 말 1점, 없는 한 음절 2.2점 — 가장 적은 점수) */
+/** 음절 배열 → 낱말마다 음절 수 (앱 단어 1점 · 사전에만 있는 말 2.05점 · 없는 한 음절 2.2점 — 가장 적은 점수)
+ *  사전에만 있는 긴 말은 앱 단어 둘로 나뉘면 나눔 (낱말마다 한국어 뜻을 보여 주려고: ຂອງຂ້ອຍ → ຂອງ | ຂ້ອຍ) */
 function cut(syl) {
   const n = syl.length
   const best = new Array(n + 1).fill(Infinity)
@@ -38,7 +40,7 @@ function cut(syl) {
   for (let i = 1; i <= n; i++)
     for (let j = Math.max(0, i - MAXW); j < i; j++) {
       const w = syl.slice(j, i).join('')
-      const cost = dict.has(w) ? 1 : i - j === 1 ? 2.2 : Infinity
+      const cost = app.has(w) ? 1 : dict.has(w) ? 2.05 : i - j === 1 ? 2.2 : Infinity
       if (best[j] + cost < best[i]) (best[i] = best[j] + cost), (from[i] = j)
     }
   const lens = []
