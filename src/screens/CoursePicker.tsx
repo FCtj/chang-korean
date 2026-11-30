@@ -18,7 +18,7 @@ export function courseProgress(s: State, id: CourseId): { done: number; total: n
 /** 라오스어판: 상황별을 한 칸으로 묶지 않고 상황마다 한 칸 (ED_INFO.daily.spread) */
 const SPREAD = !IS_KO && !!ED_INFO.daily.spread
 
-export default function CoursePicker({ current, recommend, onPick }: { current: CourseId | null; recommend?: CourseId; onPick: (id: CourseId, sub?: string) => void }) {
+export default function CoursePicker({ current, recommend, recommendTrack, onPick }: { current: CourseId | null; recommend?: CourseId; recommendTrack?: string; onPick: (id: CourseId, sub?: string) => void }) {
   const s = useStore()
   const { t, tf, ui } = useApp()
   return (
@@ -33,7 +33,7 @@ export default function CoursePicker({ current, recommend, onPick }: { current: 
           const tr = JOB_TRACKS.find((x) => x.id === track)!
           const done = tr.units.filter((u) => unitPassed(s, u.id)).length
           const on = current === 'job' && currentJobTrack(s) === track
-          const rec = !on && recommend === 'job' && !!c.first
+          const rec = !on && recommend === 'job' && (recommendTrack ? recommendTrack === track : !!c.first)
           return (
             <button key={track} role="listitem" className={on || rec ? 'course-card on' : 'course-card'} aria-current={on || undefined} onClick={() => onPick('job', track)}>
               {on && <span className="pack-badge">{t('nowStudying')}</span>}

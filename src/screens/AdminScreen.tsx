@@ -239,8 +239,10 @@ const PURPOSE_LABEL: Record<string, string> = {
   school: '🎓 학교·시험',
   kpop: '🎤 K-POP·드라마',
   family: '👨‍👩‍👧 가족·친구와 대화',
+  life: '🏠 (라오스어판) 라오스에서 생활',
+  interpret: '🗣️ (라오스어판) 통역·전문',
 }
-const PURPOSE_SHORT: Record<string, string> = { work: '💼 일', parttime: '🍜 알바', citizen: '🇰🇷 국적', travel: '✈️ 여행', school: '🎓 학교', kpop: '🎤 K-POP', family: '👨‍👩‍👧 가족' }
+const PURPOSE_SHORT: Record<string, string> = { work: '💼 일', parttime: '🍜 알바', citizen: '🇰🇷 국적', travel: '✈️ 여행', school: '🎓 학교', kpop: '🎤 K-POP', family: '👨‍👩‍👧 가족', life: '🏠 생활', interpret: '🗣️ 통역' }
 const purposeIcon = (k: string) => PURPOSE_SHORT[k] ?? k
 /** 코스 글자(basic · topik:2 · job:massage · citizen) → 이름 */
 const coursePretty = (k: string) => {

@@ -1,15 +1,16 @@
-// 처음 시작: 한국어 실력 테스트 8문제 (쉬운 단어 → TOPIK 1~6급, 점점 어려워짐)
-// 표지 → 문제 (문제 번호 · 진행 막대 · 20초 · 몰라요) → 결과 (점수 · 내 수준 · 정답 확인 · 추천 코스)
-// → 환영 선물 → 포인트 교환소 미리보기 → 코스 고르기 (추천 코스 표시)
+// 처음 시작: 실력 테스트 — 쉬운 단계부터, 맞히면 더 어려운 단계로 (실력에 맞게 3~16문제)
+// (라오스어판: 먼저 '어디에 쓰실 거예요?' → 목적에 맞는 상황 코스를 함께 추천)
+// 표지(처음이면 테스트 없이 시작) → 문제 (단계 표시 · 20초 · 몰라요) → 결과 (어느 단계에서 시작할지 · 정답 확인 · 추천 코스)
+// → (한국어판) 환영 선물 → 포인트 교환소 미리보기 → 코스 고르기 / (판) 추천 코스로 바로 시작 · 다른 코스 고르기
 // 포인트(맞힌 문제 × 10 + 환영 선물)는 끝까지 마쳤을 때 한 번에 들어감
-import { ED_INFO, EDITION, IS_KO, levelLabel, levelName } from '../edition'
+import { ED_INFO, EDITION, IS_KO, LEVELS, levelLabel, levelName } from '../edition'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../ctx'
-import { PACKS, ROUNDS, translation, type Word } from '../data/words'
+import { PACKS, ROUNDS, translation, type Purpose, type Word } from '../data/words'
 import { SHOP } from '../data/shop'
-import { TOPIK_TRACKS, findCourse, topikTrack, type CourseId } from '../data/courses'
+import { JOB_TRACKS, TOPIK_TRACKS, findCourse, topikTrack, type CourseId } from '../data/courses'
 import { POINTS_ENABLED, WELCOME_POINTS } from '../config'
-import { finishIntro, setCourse, useStore, MIN_ANSWER_MS } from '../store'
+import { finishIntro, setCourse, update, useStore, MIN_ANSWER_MS } from '../store'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { burstFrom, fireworks, floatFrom, sparkleRain } from '../fx'
 import { backendReady, FB_LOGIN_ON, signInPreferred, useAuth, useProviders } from '../backend'
@@ -21,63 +22,107 @@ import { logoUri } from '../logos'
 
 const PER_RIGHT = 10
 const SECONDS = 20
-const PER_LEVEL = 2 // 난이도마다 2문제 → 8문제
+// 단계마다 최대 4문제: 3개 맞히면 다음 단계(더 어려운 단어), 2개 틀리면 거기서 끝 ('몰라요' · 시간 초과도 틀림)
+// → 찍어서 넘어갈 확률이 낮고, 처음 배우는 사람은 어려운 문제를 오래 보지 않음
+const PER_STAGE = 4
+const PASS = 3
+const FAIL = 2
 
 type Kind = 'meaning' | 'korean'
 interface Q {
   word: Word
   kind: Kind
   options: Word[]
+  stage: number
 }
 type Answer = Word | 'idk' | 'timeout'
+const isOk = (a: Answer | undefined, q: Q | undefined) => !!q && a !== undefined && a !== 'idk' && a !== 'timeout' && a.id === q.word.id
 
 const plain = (ws: Word[]) => ws.filter((w) => w.kind !== 'phrase' && w.ko.length <= (EDITION === 'en' ? 14 : EDITION === 'lo' ? 10 : 7) && !/[?!.。？]/.test(w.ko))
 const topikWords = (...lv: number[]) => plain(lv.flatMap((n) => topikTrack(n)?.units.flatMap((u) => u.words) ?? []))
 
-/** 난이도 4단계 × 2문제. 홀수 번째는 '뜻 고르기', 짝수 번째는 '한국어 고르기' */
-function makeTest(): Q[] {
-  const levels: Word[][] = IS_KO
-    ? [plain([...PACKS[0].words, ...ROUNDS.filter((r) => r.tier === 1).flatMap((r) => r.words)]), topikWords(1, 2), topikWords(3, 4), topikWords(5, 6)]
-    : [topikWords(1), topikWords(2), topikWords(3), topikWords(4, 5)]
-  const out: Q[] = []
-  levels.forEach((pool, li) => {
-    if (pool.length < 8) return
-    const picks = shuffle(pool).slice(0, PER_LEVEL)
-    picks.forEach((word, k) => {
-      const kind: Kind = (li * PER_LEVEL + k) % 2 === 0 ? 'meaning' : 'korean'
-      const seen = new Set([translation(word), word.emoji, word.ko])
-      const opts: Word[] = []
-      for (const w of shuffle(pool)) {
-        if (opts.length === 3) break
-        if (seen.has(translation(w)) || seen.has(w.emoji) || seen.has(w.ko)) continue
-        seen.add(translation(w))
-        seen.add(w.emoji)
-        seen.add(w.ko)
-        opts.push(w)
-      }
-      out.push({ word, kind, options: shuffle([word, ...opts]) })
-    })
-  })
-  return out
+interface Stage {
+  pool: Word[]
+  icon: string
+  label: string | null // null = '왕초보'
+  levels: number[] // 판: 이 단계에 든 레벨 번호
+}
+/** 난이도 단계 (쉬운 것 → 어려운 것) · 단어가 8개 안 되는 단계는 뺌 */
+function makeStages(): Stage[] {
+  const icons = ['🌱', '📘', '📗', '📕']
+  if (IS_KO) {
+    const ko: Stage[] = [
+      { pool: plain([...PACKS[0].words, ...ROUNDS.filter((r) => r.tier === 1).flatMap((r) => r.words)]), icon: icons[0], label: null, levels: [] },
+      { pool: topikWords(1, 2), icon: icons[1], label: 'TOPIK 1–2', levels: [1, 2] },
+      { pool: topikWords(3, 4), icon: icons[2], label: 'TOPIK 3–4', levels: [3, 4] },
+      { pool: topikWords(5, 6), icon: icons[3], label: 'TOPIK 5–6', levels: [5, 6] },
+    ]
+    return ko.filter((st) => st.pool.length >= 8)
+  }
+  const L = LEVELS.length
+  const groups = L <= 4 ? LEVELS.map((n) => [n]) : [[1], [2], [3], LEVELS.slice(3)]
+  return groups
+    .map((g, i) => ({ pool: topikWords(...g), icon: icons[i] ?? '📕', label: g.length > 1 ? `${levelLabel(g[0])}·${levelLabel(g[g.length - 1])}` : levelLabel(g[0]), levels: g }))
+    .filter((st) => st.pool.length >= 8)
 }
 
-/** 맞힌 개수 → 수준 · 추천 코스 */
-function levelOf(right: number, total: number): { key: 'lvBeginner' | 'lvElementary' | 'lvIntermediate' | 'lvAdvanced'; course: CourseId; topik?: number } {
-  const r = (right / Math.max(1, total)) * 8
-  if (!IS_KO) return r <= 2 ? { key: 'lvBeginner', course: 'topik', topik: 1 } : r <= 4 ? { key: 'lvElementary', course: 'topik', topik: 2 } : r <= 6 ? { key: 'lvIntermediate', course: 'topik', topik: 3 } : { key: 'lvAdvanced', course: 'topik', topik: 4 }
-  if (r <= 2) return { key: 'lvBeginner', course: 'basic' }
-  if (r <= 4) return { key: 'lvElementary', course: 'topik', topik: 1 }
-  if (r <= 6) return { key: 'lvIntermediate', course: 'topik', topik: 3 }
-  return { key: 'lvAdvanced', course: 'topik', topik: 5 }
+/** 한 단계의 문제 4개 — 홀수 번째는 '뜻 고르기', 짝수 번째는 '말 고르기' · 이미 나온 단어는 빼고 · 보기는 같은 단계 단어 */
+function makeStageQs(stages: Stage[], si: number, used: Set<string>): Q[] {
+  const pool = stages[si]?.pool ?? []
+  const picks = shuffle(pool.filter((w) => !used.has(w.id))).slice(0, PER_STAGE)
+  return picks.map((word, k) => {
+    used.add(word.id)
+    const kind: Kind = k % 2 === 0 ? 'meaning' : 'korean'
+    const seen = new Set([translation(word), word.emoji, word.ko])
+    const opts: Word[] = []
+    for (const w of shuffle(pool)) {
+      if (opts.length === 3) break
+      if (seen.has(translation(w)) || seen.has(w.emoji) || seen.has(w.ko)) continue
+      seen.add(translation(w))
+      seen.add(w.emoji)
+      seen.add(w.ko)
+      opts.push(w)
+    }
+    return { word, kind, options: shuffle([word, ...opts]), stage: si }
+  })
 }
+
+type LvKey = 'lvBeginner' | 'lvElementary' | 'lvIntermediate' | 'lvAdvanced'
+/** 넘은 단계 수 → 수준 · 추천 코스 (처음 못 넘은 단계에서 시작) */
+function levelOf(passed: number, stages: Stage[]): { key: LvKey; course: CourseId; topik?: number } {
+  const n = Math.max(1, stages.length)
+  // 수준 이름은 시작할 단계와 맞춤 (판: 절반까지 넘으면 초급 — 라오스어 2단계를 넘으면 '초급'에서 시작하니까 '초급')
+  const key: LvKey = IS_KO
+    ? (['lvBeginner', 'lvElementary', 'lvIntermediate', 'lvAdvanced', 'lvAdvanced'] as const)[Math.min(passed, 4)]
+    : passed === 0
+      ? 'lvBeginner'
+      : passed <= n / 2
+        ? 'lvElementary'
+        : passed < n
+          ? 'lvIntermediate'
+          : 'lvAdvanced'
+  if (!IS_KO) {
+    const last = stages[stages.length - 1]?.levels ?? [1]
+    return { key, course: 'topik', topik: passed < stages.length ? (stages[passed]?.levels[0] ?? 1) : last[last.length - 1] }
+  }
+  return passed === 0 ? { key, course: 'basic' } : { key, course: 'topik', topik: [1, 3, 5, 6][passed - 1] ?? 6 }
+}
+
+/** 라오스어판: 어디에 쓸지 → 맞는 상황 코스 */
+const PURPOSES = (!IS_KO && ED_INFO.purposes) || []
 
 export default function Intro() {
   const s = useStore()
   const auth = useAuth()
   const providers = useProviders()
   const { t, tf, ui } = useApp()
-  const test = useMemo(makeTest, [])
-  const [stage, setStage] = useState<'cover' | 'test' | 'result' | 'gift' | 'shop' | 'course'>('cover')
+  const stages = useMemo(makeStages, [])
+  const used = useRef(new Set<string>())
+  const [qs, setQs] = useState<Q[]>(() => makeStageQs(stages, 0, used.current))
+  const [passed, setPassed] = useState(0)
+  const [purpose, setPurpose] = useState<(typeof PURPOSES)[number] | null>(null)
+  const firstStage = PURPOSES.length ? 'purpose' : 'cover'
+  const [stage, setStage] = useState<'purpose' | 'cover' | 'test' | 'result' | 'gift' | 'shop' | 'course'>(firstStage)
   // 일본어·영어판: 맨 처음 회원가입(로그인) 화면 → '로그인 없이 시작하기'를 누르면 건너뜀
   const [skipSignup, setSkipSignup] = useState(false)
   const [qi, setQi] = useState(0)
@@ -88,11 +133,13 @@ export default function Intro() {
   const shownAt = useRef(Date.now())
   const optRefs = useRef<(HTMLButtonElement | null)[]>([])
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const q = test[qi]
-  const right = answers.filter((a, i) => a !== 'idk' && a !== 'timeout' && a.id === test[i].word.id).length
+  const q = qs[qi]
+  const asked = qs.slice(0, answers.length)
+  const right = answers.filter((a, i) => isOk(a, qs[i])).length
   const earned = paid.filter(Boolean).length * PER_RIGHT
   const total = s.totalPoints + earned + WELCOME_POINTS
-  const lv = levelOf(right, test.length)
+  const lv = levelOf(passed, stages)
+  const purposeTrack = purpose?.track ? JOB_TRACKS.find((tr) => tr.id === purpose.track) : undefined
 
   // 문제가 바뀌면: '뜻 고르기' 는 발음을 들려주고, 20초 시계 시작
   useEffect(() => {
@@ -131,18 +178,37 @@ export default function Intro() {
     } else sfx.wrong()
     setTimeout(
       () => {
-        setAnswers((xs) => [...xs, a])
+        const next = [...answers, a]
+        setAnswers(next)
         setPaid((xs) => [...xs, pay])
         setPicked(null)
-        if (qi + 1 < test.length) setQi(qi + 1)
-        else setStage('result')
+        // 이 단계에서 맞힌 수 · 틀린 수
+        const si = q.stage
+        let r = 0
+        let w = 0
+        next.forEach((x, i) => {
+          if (qs[i]?.stage !== si) return
+          if (isOk(x, qs[i])) r++
+          else w++
+        })
+        if (r >= PASS) {
+          // 다음 단계로 (이 단계의 남은 문제는 건너뜀) — 마지막 단계까지 넘으면 끝
+          setPassed(si + 1)
+          const more = si + 1 < stages.length ? makeStageQs(stages, si + 1, used.current) : []
+          setQs([...qs.slice(0, next.length), ...more])
+          if (more.length) setQi(next.length)
+          else setStage('result')
+        } else if (w >= FAIL || qi + 1 >= qs.length) {
+          setQs(qs.slice(0, next.length))
+          setStage('result')
+        } else setQi(qi + 1)
       },
       ok ? 900 : 1500,
     )
   }
 
-  /** 일본어·영어판 체험 끝: 추천 레벨(단어가 있는 레벨까지)에서 시작 */
-  function finishEd() {
+  /** 판 체험 끝: 추천 레벨(단어가 있는 레벨까지)을 기억하고, track 을 주면 그 상황 코스로 시작 */
+  function finishEd(track?: string) {
     const lvls = TOPIK_TRACKS.map((t) => t.units.length > 0)
     const want = Math.max(1, lv.topik ?? 1)
     // 추천 레벨에 아직 단어가 없으면 그 아래에서 단어가 있는 가장 가까운 레벨, 그래도 없으면 단어가 있는 첫 레벨
@@ -150,11 +216,12 @@ export default function Intro() {
     while (n > 1 && !lvls[n - 1]) n--
     if (!lvls[n - 1]) n = Math.max(1, lvls.indexOf(true) + 1)
     setCourse('topik', n)
+    if (track) setCourse('job', track)
     finishIntro(earned + WELCOME_POINTS)
   }
 
   // ───────── 회원가입 (일본어·영어판, 맨 처음) — 로그인하고 돌아오면 실력 테스트, 기록이 있던 사람은 바로 홈 ─────────
-  if (!IS_KO && backendReady && auth.status !== 'in' && !skipSignup && stage === 'cover') {
+  if (!IS_KO && backendReady && auth.status !== 'in' && !skipSignup && stage === firstStage) {
     return (
       <div className="app">
         <main className="intro intro-signup">
@@ -190,6 +257,42 @@ export default function Intro() {
     )
   }
 
+  // ───────── 라오스어판: 어디에 쓰실 거예요? ─────────
+  if (stage === 'purpose') {
+    return (
+      <div className="app">
+        <main className="intro test-cover">
+          <Elephant size={96} acc="grad" mood="happy" className="float" />
+          <h1 className="h1 center">{ED_INFO.lang}, 어디에 쓰실 거예요?</h1>
+          <p className="note center">고른 것에 맞는 코스를 추천해 드려요. 나중에 언제든 바꿀 수 있어요.</p>
+          <div className="purpose-list" role="list">
+            {PURPOSES.map((p) => (
+              <button
+                key={p.id}
+                role="listitem"
+                className="purpose-btn"
+                onClick={() => {
+                  sfx.pop()
+                  setPurpose(p)
+                  update((st) => ({ ...st, purposes: [p.id as Purpose] }))
+                  setStage('cover')
+                }}
+              >
+                <span className="purpose-icon" aria-hidden="true">
+                  {p.icon}
+                </span>
+                <span className="purpose-text">
+                  <b>{p.label}</b>
+                  {p.desc && <small>{p.desc}</small>}
+                </span>
+              </button>
+            ))}
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   // ───────── 표지 ─────────
   if (stage === 'cover') {
     return (
@@ -199,17 +302,29 @@ export default function Intro() {
           <span className="chip chip-butter">📝 TEST</span>
           <h1 className="h1 center">{t('testCover')}</h1>
           <p className="test-cover-sub">{t(POINTS_ENABLED ? 'testCoverSub' : 'testCoverSubPlain')}</p>
-          <ol className="test-steps" aria-hidden="true">
-            {['🌱', '📘', '📗', '📕'].map((icon, i) => (
+          <ol className="test-steps" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${stages.length || 1}, minmax(0, 1fr))` }}>
+            {stages.map((st, i) => (
               <li key={i}>
-                <span className="test-step-icon">{icon}</span>
-                <span className="test-step-label">{!IS_KO ? (i < 3 ? levelLabel(i + 1) : `${levelLabel(4)}·${levelLabel(5)}`) : i === 0 ? t('lvBeginner') : `TOPIK ${i * 2 - 1}–${i * 2}`}</span>
+                <span className="test-step-icon">{st.icon}</span>
+                <span className="test-step-label">{st.label ?? t('lvBeginner')}</span>
               </li>
             ))}
           </ol>
           <p className="note center">{t('testCoverNote')}</p>
-          <button className="btn btn-pink btn-block btn-big" onClick={() => (!IS_KO && test.length === 0 ? finishEd() : setStage('test'))}>
+          <button className="btn btn-pink btn-block btn-big" onClick={() => (!IS_KO && qs.length === 0 ? finishEd(purpose?.track) : setStage('test'))}>
             ▶ {t('testStart')}
+          </button>
+          {/* 처음 배우는 사람: 테스트 없이 맨 처음부터 */}
+          <button
+            className="link-btn center test-skip"
+            onClick={() => {
+              sfx.pop()
+              setPassed(0)
+              if (!IS_KO) finishEd(purpose?.track)
+              else setStage(POINTS_ENABLED ? 'gift' : 'course')
+            }}
+          >
+            🌱 {t('testSkip')}
           </button>
         </main>
       </div>
@@ -222,16 +337,25 @@ export default function Intro() {
     return (
       <div className="app">
         <main className="intro test-page">
+          {/* 지금 단계 (넘은 단계는 ✓) */}
+          <ol className="test-steps test-steps-live" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${stages.length || 1}, minmax(0, 1fr))` }}>
+            {stages.map((st, i) => (
+              <li key={i} className={i < q.stage ? 'passed' : i === q.stage ? 'now' : ''}>
+                <span className="test-step-icon">{i < q.stage ? '✅' : st.icon}</span>
+                <span className="test-step-label">{st.label ?? t('lvBeginner')}</span>
+              </li>
+            ))}
+          </ol>
           <div className="test-head">
-            <span className="test-qn num">{tf('qN', qi + 1, test.length)}</span>
+            <span className="test-qn num">{tf('qN', qs.filter((x, i) => x.stage === q.stage && i <= qi).length, PER_STAGE)}</span>
             {POINTS_ENABLED && <span className="pill pill-butter num">💰 {tf('pointsN', earned)}</span>}
           </div>
           <div className="q-dots" aria-hidden="true">
-            {test.map((_, i) => {
+            {qs.map((x, i) => {
+              if (x.stage !== q.stage) return null
               const a = answers[i]
               const done = a !== undefined
-              const ok = done && a !== 'idk' && a !== 'timeout' && a.id === test[i].word.id
-              return <span key={i} className={done ? (ok ? 'qd done' : 'qd miss') : i === qi ? 'qd now' : 'qd'} />
+              return <span key={i} className={done ? (isOk(a, x) ? 'qd done' : 'qd miss') : i === qi ? 'qd now' : 'qd'} />
             })}
           </div>
           <div className="q-time" aria-hidden="true">
@@ -302,10 +426,25 @@ export default function Intro() {
             <span className="eyebrow">{t('testResult')}</span>
             <div className="test-score num">
               {right}
-              <span>/{test.length}</span>
+              <span>/{asked.length}</span>
             </div>
-            <p className="test-score-line">{tf('scoreN', right, test.length)}</p>
+            <p className="test-score-line">{tf('scoreN', right, asked.length)}</p>
           </div>
+          {/* 어느 단계에서 시작하는지 */}
+          <ol className="test-ladder">
+            {stages.map((st, i) => {
+              const here = i === Math.min(passed, stages.length - 1)
+              return (
+                <li key={i} className={`${i < passed ? 'ok' : ''} ${here ? 'here' : ''}`}>
+                  <span className="tl-icon" aria-hidden="true">
+                    {i < passed ? '✅' : st.icon}
+                  </span>
+                  <span className="tl-label">{st.label ?? t('lvBeginner')}</span>
+                  {here && <span className="tl-here">👈 {t('startHere')}</span>}
+                </li>
+              )
+            })}
+          </ol>
           <div className="test-cards">
             <div className="test-card">
               <span className="test-card-label">{t('myLevel')}</span>
@@ -317,13 +456,20 @@ export default function Intro() {
                 {course.icon} {lv.topik ? (IS_KO ? `TOPIK ${tf('topikLevel', lv.topik)}` : levelName(lv.topik)) : course.title[ui]}
               </span>
             </div>
+            {purposeTrack && (
+              <div className="test-card test-card-wide">
+                <span className="test-card-label">🎯 {purpose!.label}에 맞는 코스</span>
+                <span className="test-card-value">
+                  {purposeTrack.icon} {purposeTrack.title[ui]}
+                </span>
+              </div>
+            )}
           </div>
           <section className="panel test-answers">
             <h2 className="h3">✅ {t('answersTitle')}</h2>
             <ol>
-              {test.map((tq, i) => {
-                const a = answers[i]
-                const ok = a !== undefined && a !== 'idk' && a !== 'timeout' && a.id === tq.word.id
+              {asked.map((tq, i) => {
+                const ok = isOk(answers[i], tq)
                 return (
                   <li key={i} className={ok ? 'ok' : 'no'}>
                     <span className="ta-mark" aria-hidden="true">
@@ -340,20 +486,38 @@ export default function Intro() {
             </ol>
           </section>
           {POINTS_ENABLED && earned > 0 && <p className="center chip chip-butter num test-earned">⭐ {tf('plusP', earned)}</p>}
-          <button
-            className="btn btn-pink btn-block btn-big"
-            onClick={() => {
-              // 일본어·영어판: 코스가 하나 → 추천 레벨에서 바로 시작 (회원가입은 맨 처음에)
-              if (!IS_KO) {
-                sfx.pop()
-                finishEd()
-                return
-              }
-              setStage(POINTS_ENABLED ? 'gift' : 'course')
-            }}
-          >
-            {t('nextLabel')} →
-          </button>
+          {!IS_KO ? (
+            <>
+              {/* 판: 추천 코스로 바로 시작 (목적에 맞는 상황 코스가 있으면 그것 · 레벨은 기억해 둠) */}
+              <button
+                className="btn btn-pink btn-block btn-big"
+                onClick={() => {
+                  sfx.pop()
+                  finishEd(purposeTrack?.id)
+                }}
+              >
+                ▶ {purposeTrack ? `${purposeTrack.icon} ${purposeTrack.title[ui]}` : levelName(lv.topik ?? 1)} 시작하기
+              </button>
+              {purposeTrack && (
+                <button
+                  className="btn btn-soft btn-block"
+                  onClick={() => {
+                    sfx.pop()
+                    finishEd()
+                  }}
+                >
+                  {course.icon} {levelName(lv.topik ?? 1)}부터 시작하기
+                </button>
+              )}
+              <button className="link-btn center" onClick={() => setStage('course')}>
+                다른 코스 고르기
+              </button>
+            </>
+          ) : (
+            <button className="btn btn-pink btn-block btn-big" onClick={() => setStage(POINTS_ENABLED ? 'gift' : 'course')}>
+              {t('nextLabel')} →
+            </button>
+          )}
         </main>
       </div>
     )
@@ -390,9 +554,11 @@ export default function Intro() {
           </div>
           <CoursePicker
             current={null}
-            recommend={lv.course}
+            recommend={purposeTrack ? 'job' : lv.course}
+            recommendTrack={purposeTrack?.id}
             onPick={(id, track) => {
               sfx.pop()
+              if (!IS_KO && lv.topik) setCourse('topik', lv.topik) // 레벨은 기억 (상황 코스를 골라도)
               setCourse(id, id === 'topik' ? (lv.topik ?? 1) : track)
               finishIntro(earned + WELCOME_POINTS)
             }}

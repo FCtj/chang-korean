@@ -54,7 +54,8 @@ export interface Round {
   track?: string
 }
 
-export type Purpose = 'work' | 'parttime' | 'citizen' | 'travel' | 'school' | 'kpop' | 'family'
+// life · interpret: 라오스어판 (처음 '어디에 쓰실 거예요?')
+export type Purpose = 'work' | 'parttime' | 'citizen' | 'travel' | 'school' | 'kpop' | 'family' | 'life' | 'interpret'
 
 export interface Tier {
   no: number

@@ -31,6 +31,8 @@ interface EdInfo {
   /** 두 번째 코스: 생활·학교 (일본어 생활 회화 · 영어 중·고 수준) */
   // levels 순서 = 파일 순서(트랙 id daily-1, daily-2 … 진도가 여기에 묶임). 화면에 보이는 순서는 order (작은 것 먼저)
   // spread: 코스 고르기에서 '상황별' 한 칸으로 묶지 않고 상황(트랙)마다 한 칸씩 바로 보여 줌
+  // purposes: 처음 시작할 때 '어디에 쓰실 거예요?' — 고르면 그 상황 코스(track)를 함께 추천 (라오스어판)
+  purposes?: { id: string; icon: string; label: string; desc?: string; track?: string }[]
   daily: { title: string; desc: string; icon: string; spread?: boolean; levels: { title: string; desc: string; icon: string; order?: number }[] }
 }
 
@@ -139,6 +141,13 @@ export const ED: Record<Edition, EdInfo> = {
       '읽기: 라오 글자 음절 나누기(LaoNLP, Apache-2.0)와 앱의 한글 발음 규칙 — 성조는 표시하지 않음',
       '예문·상황 문장: 앱에서 새로 씀 (초안 · 원어민 검수 중)',
       '상황별 라오스 여행 · 연애·데이트 · 친구·생활: 한국 사람이 라오스에서 쓰는 말을 앱에서 새로 씀 — 단어는 라오스 정부 사전에 있는 말만, 문장·예문은 초안',
+    ],
+    purposes: [
+      { id: 'travel', icon: '✈️', label: '라오스 여행', desc: '뚝뚝 흥정 · 숙소 · 음식 주문', track: 'daily-4' },
+      { id: 'family', icon: '💕', label: '연애·결혼·가족', desc: '라오스 여자친구 · 가족과 대화', track: 'daily-5' },
+      { id: 'life', icon: '🏠', label: '라오스에서 생활', desc: '친구 · 집 구하기 · 오토바이', track: 'daily-6' },
+      { id: 'work', icon: '💼', label: '일·사업', desc: '현지 직원 · 거래처와 대화' },
+      { id: 'school', icon: '📚', label: '기초부터 차근차근', desc: '입문 → 초급 → 중급 단어' },
     ],
     daily: {
       title: '상황별 라오스어',

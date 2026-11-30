@@ -8450,3 +8450,114 @@ body {
 .continue .continue-title {
   font-size: 1.35rem;
 }
+
+/* ── 처음 실력 테스트 ── */
+/* 라오스어판: 어디에 쓰실 거예요? */
+.purpose-list {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.purpose-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: var(--pop);
+}
+.purpose-btn:active {
+  transform: translateY(2px);
+}
+.purpose-icon {
+  font-family: var(--font-emoji);
+  font-size: 1.9rem;
+  flex: none;
+}
+.purpose-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.purpose-text b {
+  font-size: 1.12rem;
+}
+.purpose-text small {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.test-skip {
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+/* 문제 화면 위: 지금 단계 */
+.test-steps-live li {
+  padding: 6px 2px;
+  opacity: 0.55;
+}
+.test-steps-live li.now {
+  opacity: 1;
+  border-color: var(--pink);
+  background: var(--pink-soft);
+}
+.test-steps-live li.passed {
+  opacity: 0.9;
+}
+/* 결과: 어느 단계에서 시작하는지 */
+.test-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.test-ladder li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  color: var(--muted);
+}
+.test-ladder li.ok {
+  color: var(--ink);
+}
+.test-ladder li.here {
+  border-color: var(--pink);
+  background: var(--pink-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.tl-icon {
+  font-family: var(--font-emoji);
+  font-size: 1.3rem;
+}
+.tl-label {
+  flex: 1;
+}
+.tl-here {
+  font-size: 0.9rem;
+  color: var(--pink-deep);
+}
+.test-card-wide {
+  grid-column: 1 / -1;
+}
+:root[data-theme='carbon'] .test-ladder li.here,
+:root[data-theme='carbon'] .test-steps-live li.now {
+  border-color: #3e6ae1;
+  background: rgba(62, 106, 225, 0.16);
+}
+:root[data-theme='carbon'] .tl-here {
+  color: #8fb0ff;
+}
+:root[dir='rtl'] .purpose-btn {
+  text-align: right;
+}
