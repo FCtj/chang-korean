@@ -32,6 +32,8 @@ jobs:
           get eps-lao-2 "https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/ebook_pdf/7.%20Laos%20Book%202.pdf"
           # Where There Is No Doctor 라오어판 찾아보기 (Hesperian, 2011)
           get hesperian-lo-index "https://hesperian.org/wp-content/uploads/pdf/lo_wtnd_2011/lo_wtnd_2011_indx.pdf"
+          # Lao–English Nutrition Glossary (라오스 보건부 영양센터 · ANRCB, 2023)
+          get nutrition-lo-2023 "https://ag.purdue.edu/department/ipia/anrcb/_docs/resources/anrcb-nutrtion-glossary-508-compliant.pdf"
           # 경제금융용어 700선 (한국은행, 2020)
           get bok-700 "https://files-scs.pstatic.net/2023/01/14/9Fo5VoHBh7/2020_%EA%B2%BD%EC%A0%9C%EA%B8%88%EC%9C%B5%EC%9A%A9%EC%96%B4%20700%EC%84%A0.pdf"
           rm -f *.pdf
