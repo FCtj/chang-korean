@@ -6,6 +6,9 @@
 //   'PENAL:224'                라오스 형법전(2017 제정 · 2018 시행, 관보) 제224조 — 라오어 원문(스캔 → 글자 인식) 조 제목에
 //                              그 말이 들어 있어야 하고(인식 오류 감안), 라오스 정부 사전에도 있어야 함. 뜻은 정부 영어본(2020) 조 제목 참고
 //   'DRUG:12'                  라오스 약사법(ຢາ ແລະ ຜະລິດຕະພັນການແພດ, 2025 개정, 관보) 제12조 — 위와 같음 (영어본 없음)
+//   'LAW:bank:3'               라오스 관보 현행 경제 법률(tools/lao/gazette-econ.py → laws.json) 제3조 — 조 제목이나
+//                              그 조의 용어 풀이(「… ໝາຍເຖິງ」)에 그 말이 있어야 하고, 라오스 정부 사전에도 있어야 함
+//   'LAW:bank:3|BOK:예금'      출처 둘 — 라오어는 법률, 한국어 용어는 한국은행 700선 (둘 다 맞아야 함)
 // (1994 워싱턴주 법률 용어집 · 2011 Hesperian 낱말 풀이는 오래돼서 뺌 — 2026-11-30)
 // 자료(공개 PDF 에서 뽑은 목록)는 tools/_work/sources/*.json — 저장소에는 넣지 않음 (tools/README.md 참고)
 import { readFileSync, existsSync } from 'node:fs'
@@ -52,6 +55,7 @@ const EPS = JSON.parse(readFileSync(`${SRC}/eps-index.json`, 'utf8'))
 const BOK = JSON.parse(readFileSync(`${SRC}/bok700.json`, 'utf8'))
 const PENAL = JSON.parse(readFileSync(`${SRC}/penal-pairs.json`, 'utf8'))
 const DRUG = JSON.parse(readFileSync(`${SRC}/drug-titles.json`, 'utf8'))
+const LAWS = existsSync(`${SRC}/laws.json`) ? JSON.parse(readFileSync(`${SRC}/laws.json`, 'utf8')) : {}
 // 글자 인식(OCR) 오류를 감안한 비교: 헷갈리는 글자를 하나로 · 띄어쓰기 · 성조 부호 빼고, 조 제목 안에서 가장 가까운 부분과의 거리
 const ocrCanon = (x) =>
   N(String(x ?? ''))
@@ -76,8 +80,27 @@ function nearIn(term, text) {
   return Math.min(...prev) <= Math.max(1, Math.floor(a.length * 0.2))
 }
 
-/** 출처가 맞는지 → 문제 문장 또는 '' */
+/** 출처가 맞는지 → 문제 문장 또는 '' ('|' 로 둘 이상이면 모두 맞아야 함) */
 function checkSource(src, term, ko) {
+  const parts = String(src ?? '').split('|')
+  for (const p of parts) {
+    const bad = checkOne(p.trim(), term, ko)
+    if (bad) return bad
+  }
+  return ''
+}
+function checkOne(src, term, ko) {
+  let l
+  if ((l = /^LAW:([a-z0-9-]+):(\d{1,3})$/.exec(src))) {
+    const law = LAWS[l[1]]
+    if (!law) return `법률 코드 ${l[1]} 가 laws.json 에 없음 (python3 tools/lao/gazette-econ.py)`
+    const art = law.arts[l[2]]
+    if (!art) return `${law.name} 제${l[2]}조가 없음`
+    const inTitle = nearIn(term, art.title)
+    const inDefs = (art.defs ?? []).some((d) => nearIn(term, d))
+    if (!inTitle && !inDefs) return `${law.name} 제${l[2]}조 제목·용어 풀이에 이 말이 없음 (제목: ${art.title}${art.en ? ` / ${art.en}` : ''}${art.defs ? ` · 용어 ${art.defs.length}개` : ''})`
+    return inDict(term) ? '' : '라오어가 라오스 정부 사전에 없음'
+  }
   const m = /^(EPS[12]):p(\d{1,3})$|^(BOK|PENAL|DRUG):(.+)$/.exec(src ?? '')
   if (!m) return `출처 형식이 아님 → ${src}`
   if (m[1]) {

@@ -42,14 +42,19 @@ const inDict = (w) => {
   return (m && dict.has(m[2])) || splits(c, 3)
 }
 
-/** 출처 열(통역사 코스) → 사람이 읽는 출처 (앱 '?' 창 · SOURCES) */
+/** 출처 열(통역사 코스) → 사람이 읽는 출처 (앱 '?' 창 · SOURCES) — 'LAW:bank:3|BOK:예금' 처럼 둘이면 '라오어 … · 한국어 …' */
 function srcLabel(src) {
+  const parts = String(src).split('|')
+  if (parts.length > 1) return parts.map((p, i) => (i === 0 ? '라오어: ' : '한국어 용어: ') + srcLabel(p.trim())).join(' · ')
   let m
   if ((m = /^EPS([12]):p(\d+)$/.exec(src))) return `고용허가제 한국어 표준교재 라오스어판 ${m[1]}권 ${m[2]}쪽 (고용노동부·한국산업인력공단, 2019)`
   if ((m = /^PENAL:(\d+)$/.exec(src))) return `라오스 형법전 제${m[1]}조 (관보, 2018 시행)`
   if ((m = /^DRUG:(\d+)$/.exec(src))) return `라오스 약사법 제${m[1]}조 (관보, 2025 개정)`
   if ((m = /^BOK:(.+)$/.exec(src))) return `한국은행 경제금융용어 700선 「${m[1]}」 (2020)`
-  if ((m = /^LAW:([a-z0-9-]+):(\d+)$/.exec(src))) return `${LAWS[m[1]]?.name ?? m[1]} 제${m[2]}조 (관보${LAWS[m[1]]?.year ? `, ${LAWS[m[1]].year}` : ''})`
+  if ((m = /^LAW:([a-z0-9-]+):(\d+)$/.exec(src))) {
+    if (!LAWS[m[1]]) fail(`출처 ${src}: 법률 코드가 ${WORK}/sources/laws.json 에 없음 (python3 tools/lao/gazette-econ.py)`)
+    return `${LAWS[m[1]]?.name ?? m[1]} 제${m[2]}조 (관보, ${LAWS[m[1]]?.year ?? '?'})`
+  }
   return src
 }
 // 관보 법령 이름 (LAW:<코드>:<조>) — tools/_work/sources/laws.json 이 있으면 거기서

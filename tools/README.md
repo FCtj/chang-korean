@@ -27,11 +27,12 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatrain10k/10
 curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/testsegsent_1000.txt
 ```
 라오 글자 → 로마자·한글 읽기는 앱 코드 `src/lao.ts` (음절 나누기는 LaoNLP 정규식을 옮긴 것).
-**통역사 코스 출처 기반 재작성 (tools/lao/situ/interp2, 진행 중)** — 단어마다 출처 열이 있고 `node tools/lao/check-src-part.mjs <파일>` 가 실제 자료에 있는지 검사:
+**통역사 분야별 단어(daily-7) — 출처 기반 (tools/lao/situ/interp2/{legal,medical,economy,work}.mjs)** — 단어마다 6번째 칸에 출처가 있고 `node tools/lao/check-src-part.mjs <파일>` 가 실제 자료에 있는지 검사, `daily-7.mjs` 가 분야 파일을 합침 → `node tools/lao/build-situ.mjs` (출처는 앱 '?' 창에 보임):
 - 고용허가제 한국어 표준교재 라오스어판 1·2권 (2019) 어휘 색인 · 한국은행 경제금융용어 700선 (2020): `bash tools/lao/fetch-sources.sh && python3 tools/lao/extract-sources.py`
 - 라오스 관보 현행 법령 — 형법전(2018 시행, 라오어 원문 + 정부 영어본 2020) · 약사법(2025 개정): `python3 tools/lao/gazette-sources.py` (라오어 원문은 스캔이라 `apt-get install tesseract-ocr tesseract-ocr-lao` 로 글자 인식)
+- 라오스 관보 현행 경제 법률 15개(소득세 2025 · 부가세 · 중앙은행 · 투자진흥 · 독립감사 2024 · 회계 · 결제제도 · 상업은행 2023 · 기업 · 외환관리 2022 · 관세 2020 · 증권 · 기업회생·파산 · 보험 · 조세관리 2019): `python3 tools/lao/gazette-econ.py` → `laws.json` (조 제목 + '용어 풀이' 조의 낱말, 영어본이 있으면 영어 제목) — 출처 칸 `LAW:<코드>:<조>` (한국어 용어가 한국은행 700선에 있으면 `LAW:bank:3|BOK:예금`)
 - 자료와 뽑은 목록은 tools/_work/sources (저장소 밖). 1994 법률 용어집 · 2011 Hesperian 은 오래돼서 쓰지 않음
-통역사 분야별 단어(daily-7)는 `tools/lao/situ/daily-7-base.mjs`(기본 12단원) + `tools/lao/situ/interp/*.mjs`(분야별 추가 단원)를 `daily-7.mjs` 가 합침 (보이는 순서는 그 안의 ORDER). 추가 단원 파일은 하나씩 `node tools/lao/check-part.mjs <파일>` 로 검사, 단어 찾기는 `node tools/lao/check-words.mjs <라오어…>` (사전에 있는지 · 영어 뜻 · 한글 읽기). 이미 있는 단원에 단어를 끼워 넣지 말 것 (문장 카드 번호가 밀림) — 새 단원으로.
+단어 찾기는 `node tools/lao/check-words.mjs <라오어…>` (사전에 있는지 · 영어 뜻 · 한글 읽기). 이미 있는 단원에 단어를 끼워 넣지 말 것 (문장 카드 번호가 밀림) — 새 단원으로.
 상황별 ②(라오스 여행 · 연애·데이트 · 친구·생활)는 사람이 직접 쓴 원본 `tools/lao/situ/daily-4..6.mjs` → `node tools/lao/build-situ.mjs` 가 `src/data/lo/daily-4..6.ts` 를 만듦 (단어 사전 확인 · 예문에 단어 있는지 · 그림/뜻 겹침 검사, 읽기 자동). 새 말을 넣을 때는 원본만 고치고 다시 돌릴 것.
 `src/lao.ts` 규칙을 고치면 `node tools/lao/refresh-readings.mjs` — 상황 문장·예문 파일에 박혀 있는 한글 읽기(와 ໆ 가 든 단어의 로마자)를 새 규칙으로 다시 씀 (두 번 돌려도 바뀌는 것 없음).
 
