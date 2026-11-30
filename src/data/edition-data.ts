@@ -5,6 +5,8 @@ import type { EdUnit, EdExampleMap, EdExampleMoreMap } from './edition-types'
 export interface EdLevel {
   UNITS: EdUnit[]
   EX: EdExampleMap
+  /** 단어 → 출처 (라오스어판 통역사 코스처럼 단어마다 출처가 있는 레벨만) */
+  SRC?: Record<string, string>
 }
 export const ED_LEVELS: EdLevel[] = []
 /** 두 번째 코스(생활·학교) 레벨 */

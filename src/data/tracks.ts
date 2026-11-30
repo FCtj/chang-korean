@@ -211,6 +211,10 @@ const ED_DAILY_TRACKS = (): Track[] =>
 export const TRACKS: Track[] = IS_KO ? KO_TRACKS() : [...ED_TRACKS(), ...ED_DAILY_TRACKS()]
 /** 일본어·영어판: 말 → 읽기 (가나 · IPA) */
 export const ED_READING: Record<string, string> = Object.fromEntries([...ED_LEVELS, ...ED_DAILY].flatMap((lv) => lv.UNITS.flatMap((u) => [...u.words, ...u.phrases].map((r) => [r[0], r[1]]))))
+/** 판: 단어 → 출처 (라오스어판 통역사 코스 — 단어 도움말 '?' 창에 보임). 키 = 트랙 id + 말 */
+export const ED_SRC: Record<string, string> = Object.fromEntries(
+  ED_DAILY.flatMap((lv, i) => Object.entries(lv.SRC ?? {}).map(([term, src]) => [`daily-${i + 1}|${term}`, src])),
+)
 /** 일본어·영어판: 문장 카드 */
 export const ED_PHRASES = new Set([...ED_LEVELS, ...ED_DAILY].flatMap((lv) => lv.UNITS.flatMap((u) => u.phrases.map((r) => r[0]))))
 const edLine = (e: { ex: string; rom: string; ko: string }) => ({ ex: e.ex, rom: e.rom, lo: e.ko, th: e.ko, vi: e.ko, mn: e.ko, ar: e.ko })

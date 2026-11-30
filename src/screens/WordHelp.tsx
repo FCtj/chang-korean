@@ -3,6 +3,7 @@ import { IS_KO } from '../edition'
 import { useApp } from '../ctx'
 import { translation, type Word } from '../data/words'
 import { useExample } from '../examples'
+import { ED_SRC } from '../data/tracks'
 import type { ExampleLine } from '../data/example-types'
 import { localPron } from '../pron'
 import { useStore } from '../store'
@@ -23,6 +24,12 @@ function highlight(sentence: string, ko: string) {
       {sentence.slice(at + stem.length)}
     </>
   )
+}
+
+/** 판 단어의 출처 — 단어 id 't-daily-7-vl-01-03' 의 트랙(daily-7)과 말로 찾음 */
+const srcOf = (w: Word): string | undefined => {
+  const m = /^t-(daily-\d+)-/.exec(w.roundId ?? '')
+  return m ? ED_SRC[`${m[1]}|${w.ko}`] : undefined
 }
 
 export default function WordHelp({ word, onClose }: { word: Word; onClose: () => void }) {
@@ -56,6 +63,8 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
           <span className="wh-label">{t('meaningLabel')}</span>
           <span className={`wh-meaning nf-${n}`}>{translation(word)}</span>
         </div>
+        {/* 판: 이 말의 출처 (통역사 코스) */}
+        {!IS_KO && srcOf(word) && <div className="wh-src">📚 출처: {srcOf(word)}</div>}
         {word.kind !== 'phrase' && (
           <div className="wh-ex">
             <span className="wh-label">💬 {t('exampleLabel')}</span>

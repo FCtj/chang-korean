@@ -8561,3 +8561,14 @@ body {
 :root[dir='rtl'] .purpose-btn {
   text-align: right;
 }
+
+/* 단어 도움말: 출처 (라오스어판 통역사 코스) */
+.wh-src {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  word-break: keep-all;
+}
