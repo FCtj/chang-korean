@@ -391,9 +391,9 @@ export default function Intro() {
           <CoursePicker
             current={null}
             recommend={lv.course}
-            onPick={(id) => {
+            onPick={(id, track) => {
               sfx.pop()
-              setCourse(id, id === 'topik' ? (lv.topik ?? 1) : undefined)
+              setCourse(id, id === 'topik' ? (lv.topik ?? 1) : track)
               finishIntro(earned + WELCOME_POINTS)
             }}
           />

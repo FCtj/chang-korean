@@ -88,8 +88,9 @@ for (const theme of ['candy', 'carbon']) {
 }
 {
   const { ctx, p } = await open({ ...base, theme: 'candy', introDone: true, placementDone: true, course: 'job' })
-  await openSub(p)
-  console.log('daily tabs:', (await p.$$eval('.job-tr-name', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
+  await p.click('.course-change').catch(() => {})
+  await p.waitForTimeout(400)
+  console.log('courses:', (await p.$$eval('.course-card .course-title', (els) => els.map((e) => e.textContent.trim()))).join(' | '))
   await p.screenshot({ path: `${OUT}/daily.png` })
   await ctx.close()
 }

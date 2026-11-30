@@ -15,12 +15,40 @@ export function courseProgress(s: State, id: CourseId): { done: number; total: n
   return { done, total: units.length }
 }
 
-export default function CoursePicker({ current, recommend, onPick }: { current: CourseId | null; recommend?: CourseId; onPick: (id: CourseId) => void }) {
+/** 라오스어판: 상황별을 한 칸으로 묶지 않고 상황마다 한 칸 (ED_INFO.daily.spread) */
+const SPREAD = !IS_KO && !!ED_INFO.daily.spread
+
+export default function CoursePicker({ current, recommend, onPick }: { current: CourseId | null; recommend?: CourseId; onPick: (id: CourseId, sub?: string) => void }) {
   const s = useStore()
   const { t, tf, ui } = useApp()
   return (
     <div className="course-list" role="list">
-      {COURSES.map((c) => {
+      {COURSES.flatMap((c): Array<typeof c & { track?: string; first?: boolean }> => {
+        if (!(SPREAD && c.id === 'job')) return [c]
+        // 상황(트랙)마다 한 칸
+        return JOB_TRACKS.map((tr, i) => ({ id: c.id, icon: tr.icon, title: tr.title, desc: tr.desc, track: tr.id, first: i === 0 }))
+      }).map((c) => {
+        const track = c.track
+        if (track) {
+          const tr = JOB_TRACKS.find((x) => x.id === track)!
+          const done = tr.units.filter((u) => unitPassed(s, u.id)).length
+          const on = current === 'job' && currentJobTrack(s) === track
+          const rec = !on && recommend === 'job' && !!c.first
+          return (
+            <button key={track} role="listitem" className={on || rec ? 'course-card on' : 'course-card'} aria-current={on || undefined} onClick={() => onPick('job', track)}>
+              {on && <span className="pack-badge">{t('nowStudying')}</span>}
+              {rec && <span className="pack-badge">⭐ {t('recommended')}</span>}
+              <span className="course-icon" aria-hidden="true">
+                {c.icon}
+              </span>
+              <span className="course-body">
+                <span className="course-title">{c.title[ui]}</span>
+                <span className="course-desc">{c.desc[ui]}</span>
+                <span className="course-meta num">{tf('unitsDone', done, tr.units.length)}</span>
+              </span>
+            </button>
+          )
+        }
         const { done, total } = courseProgress(s, c.id)
         const on = c.id === current
         const rec = !on && c.id === recommend
@@ -54,7 +82,8 @@ export function CourseSheet({ onClose }: { onClose: () => void }) {
     onClose()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const pick = (id: CourseId) => {
+  const pick = (id: CourseId, track?: string) => {
+    if (track) return done(id, track) // 상황 한 칸을 바로 고름
     // 안에 고를 것이 여러 개인 코스는 다음 단계로
     if ((id === 'job' && JOB_TRACKS.length > 1) || (id === 'topik' && TOPIK_LEVELS.length > 1)) {
       sfx.pop()

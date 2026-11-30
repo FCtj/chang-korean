@@ -1,7 +1,7 @@
 // 코스 = 홈에서 '지금 공부하는 것' 한 가지
 // 기초(단어팩 + 1~5계급) · TOPIK(1~6급) · 일·알바(EPS 단어집 · 일자리 · 식당 · 편의점·카페 · 호텔 · 마사지샵 · 가이드) · 국적·영주
 // 'work'·'restaurant' 는 예전 코스 값 (불러올 때 'job' + 그 트랙으로 바꿈)
-import { ED_INFO, IS_KO, LEVELS, levelLabel } from '../edition.ts'
+import { ED_INFO, EDITION, IS_KO, LEVELS, levelLabel } from '../edition.ts'
 import { TRACKS, findTrack, type Track } from './tracks.ts'
 import type { TitleL10n } from './track-types.ts'
 import { withMn } from './tr-mn.ts'
@@ -58,7 +58,13 @@ const EXAM: Course = {
   id: 'topik',
   icon: ED_INFO.icon,
   title: L1(`${ED_INFO.exam} ${levelLabel(1)}~${levelLabel(LEVELS.length)}`),
-  desc: L1(ED_INFO.lang === '일본어' ? '일본어능력시험 레벨별 핵심 단어 · 레벨마다 300단어 + 상황 문장' : '토익 목표 점수대별 핵심 단어 · 레벨마다 300단어 + 실전 문장'),
+  desc: L1(
+    ED_INFO.lang === '일본어'
+      ? '일본어능력시험 레벨별 핵심 단어 · 레벨마다 300단어 + 상황 문장'
+      : EDITION === 'lo'
+        ? '입문 → 초급 → 중급 주제별 단어 + 자주 쓰는 말(필수 ①②)'
+        : '토익 목표 점수대별 핵심 단어 · 레벨마다 300단어 + 실전 문장',
+  ),
 }
 /** 일본어·영어판 두 번째 코스: 생활 일본어 · 일상·학교 영어 (일·알바 자리) */
 const DAILY: Course = { id: 'job', icon: ED_INFO.daily.icon || '💬', title: L1(ED_INFO.daily.title), desc: L1(ED_INFO.daily.desc) }

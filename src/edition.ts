@@ -30,7 +30,8 @@ interface EdInfo {
   sources: string[]
   /** 두 번째 코스: 생활·학교 (일본어 생활 회화 · 영어 중·고 수준) */
   // levels 순서 = 파일 순서(트랙 id daily-1, daily-2 … 진도가 여기에 묶임). 화면에 보이는 순서는 order (작은 것 먼저)
-  daily: { title: string; desc: string; icon: string; levels: { title: string; desc: string; icon: string; order?: number }[] }
+  // spread: 코스 고르기에서 '상황별' 한 칸으로 묶지 않고 상황(트랙)마다 한 칸씩 바로 보여 줌
+  daily: { title: string; desc: string; icon: string; spread?: boolean; levels: { title: string; desc: string; icon: string; order?: number }[] }
 }
 
 const TOEIC_SCORE = ['450', '600', '700', '800', '900+']
@@ -143,6 +144,7 @@ export const ED: Record<Edition, EdInfo> = {
       title: '상황별 라오스어',
       desc: '여행 · 연애 · 생활에서 바로 쓰는 말',
       icon: '🧳',
+      spread: true,
       levels: [
         // 1~3: 한국어판 일터 단원(가이드·호텔·식당·공장)에서 온 말 — 라오스에서 일할 때
         { title: '가이드·호텔 일', desc: '관광 안내 · 호텔 손님 맞이', icon: '🧳', order: 4 },

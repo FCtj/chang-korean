@@ -172,16 +172,18 @@ function CourseHead({ onChange }: { onChange: () => void }) {
   const c = findCourse(id)
   const lv = id === 'topik' ? topikTrack(s.topikLevel) : id === 'job' ? jobTrack(currentJobTrack(s)) : undefined
   const { done, total } = lv ? { done: lv.units.filter((u) => unitPassed(s, u.id)).length, total: lv.units.length } : courseProgress(s, id)
+  // 라오스어판: 상황별은 상황 하나가 곧 코스 (💕 연애·데이트) — '상황별 라오스어' 묶음 이름은 안 보임
+  const spreadJob = !IS_KO && !!ED_INFO.daily.spread && id === 'job' && !!lv
   return (
     <section className="course-head">
       <span className="course-head-icon" aria-hidden="true">
-        {id === 'basic' ? MASCOT_EMOJI[mascotOf(s.country)] : c.icon}
+        {id === 'basic' ? MASCOT_EMOJI[mascotOf(s.country)] : spreadJob ? lv!.icon : c.icon}
       </span>
       <span className="course-head-body">
         <span className="course-head-label">{t('myCourse')}</span>
-        <span className="course-head-title">{c.title[ui]}</span>
+        <span className="course-head-title">{spreadJob ? lv!.title[ui] : c.title[ui]}</span>
         {/* 지금 고른 일 종류 · 급 (한 줄) → 진행 (한 줄) */}
-        {(id === 'topik' || (id === 'job' && lv)) && <span className="course-head-sub">{id === 'topik' ? `📘 ${tf('topikLevel', s.topikLevel)}` : `${lv!.icon} ${lv!.title[ui]}`}</span>}
+        {(id === 'topik' || (id === 'job' && lv && !spreadJob)) && <span className="course-head-sub">{id === 'topik' ? `📘 ${tf('topikLevel', s.topikLevel)}` : `${lv!.icon} ${lv!.title[ui]}`}</span>}
         <span className="course-head-meta num">{total ? tf('unitsDone', done, total) : t('comingSoon')}</span>
         <span className="pack-bar" aria-hidden="true">
           <span style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />

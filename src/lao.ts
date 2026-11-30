@@ -222,6 +222,8 @@ function hanSyl(p: Syl): string {
     if (first && (init === 'ny' || init === 'y')) jung = JUNG_Y[v] ?? jung
     if (first && (p.glide === 'w' || init === 'v')) jung = JUNG_W[v] ?? jung
     if (first && init === 'ng') cho = 11
+    // 끝소리 없이 끝나는 ia(ເ◌ຍ)는 '이야' — ເບຍລາວ 비야라오 · ເມຍ 미야 (받침이 있으면 그대로: ວຽງຈັນ 위앙짠 · ຮຽນ 히안)
+    if (!first && last && v === 'a' && p.vowels[k - 1] === 'i' && !p.fin) jung = JUNG_Y.a!
     out.push(hangul(cho, jung, last ? (JONG[p.fin] ?? 0) : 0))
   })
   return pre + out.join('')
