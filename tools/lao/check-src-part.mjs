@@ -2,9 +2,11 @@
 // 사용: node tools/lao/check-src-part.mjs tools/lao/situ/interp2/<파일>.mjs [--read]
 // 단어 줄 [라오, 뜻, 그림, 예문 라오, 예문 뜻, 출처] — 출처는 아래 넷 중 하나이고 실제 자료에 있어야 함
 //   'EPS1:p153' / 'EPS2:p358'  고용허가제 한국어 표준교재 라오스어판 1·2권 어휘 색인 (그 쪽에 라오어 또는 한국어가 같은 항목)
-//   'WTND:Antibiotic'          Where There Is No Doctor 라오어판(Hesperian) 낱말 풀이 — 영어 항목의 라오어와 같아야 함
 //   'BOK:경제성장률'            한국은행 경제금융용어 700선 찾아보기 항목 — 라오어는 라오스 정부 사전에 있어야 함
-//   'WA:arraignment'           English–Lao Legal Glossary (Washington State AOC, 1994) 영어 항목(스캔 글자 그대로) — 라오어는 사전에 있어야 함
+//   'PENAL:224'                라오스 형법전(2017 제정 · 2018 시행, 관보) 제224조 — 라오어 원문(스캔 → 글자 인식) 조 제목에
+//                              그 말이 들어 있어야 하고(인식 오류 감안), 라오스 정부 사전에도 있어야 함. 뜻은 정부 영어본(2020) 조 제목 참고
+//   'DRUG:12'                  라오스 약사법(ຢາ ແລະ ຜະລິດຕະພັນການແພດ, 2025 개정, 관보) 제12조 — 위와 같음 (영어본 없음)
+// (1994 워싱턴주 법률 용어집 · 2011 Hesperian 낱말 풀이는 오래돼서 뺌 — 2026-11-30)
 // 자료(공개 PDF 에서 뽑은 목록)는 tools/_work/sources/*.json — 저장소에는 넣지 않음 (tools/README.md 참고)
 import { readFileSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -17,7 +19,7 @@ if (!file) {
   process.exit(2)
 }
 const { laoNormalize: N, laoSyllables, laoHangul } = await import(pathToFileURL(`${ROOT}src/lao.ts`).href)
-for (const f of ['eps-index.json', 'hesperian.json', 'bok700.json', 'wa-legal.json']) if (!existsSync(`${SRC}/${f}`)) (console.error(`자료 없음: ${SRC}/${f}`), process.exit(2))
+for (const f of ['eps-index.json', 'bok700.json', 'penal-pairs.json', 'drug-titles.json']) if (!existsSync(`${SRC}/${f}`)) (console.error(`자료 없음: ${SRC}/${f}`), process.exit(2))
 const C = `${ROOT}tools/_work/lao/dl/whl/laonlp/corpus`
 const dict = new Set()
 for (const line of readFileSync(`${C}/lao-eng-dictionary.csv`, 'utf8').split('\n').slice(1)) {
@@ -47,13 +49,36 @@ const inDict = (w) => {
 const nos = (s) => N(String(s ?? '')).replace(/[\s​]/g, '')
 const koBare = (s) => String(s ?? '').replace(/\([^)]*\)/g, '').replace(/\s/g, '')
 const EPS = JSON.parse(readFileSync(`${SRC}/eps-index.json`, 'utf8'))
-const WTND = JSON.parse(readFileSync(`${SRC}/hesperian.json`, 'utf8'))
 const BOK = JSON.parse(readFileSync(`${SRC}/bok700.json`, 'utf8'))
-const WA = JSON.parse(readFileSync(`${SRC}/wa-legal.json`, 'utf8'))
+const PENAL = JSON.parse(readFileSync(`${SRC}/penal-pairs.json`, 'utf8'))
+const DRUG = JSON.parse(readFileSync(`${SRC}/drug-titles.json`, 'utf8'))
+// 글자 인식(OCR) 오류를 감안한 비교: 헷갈리는 글자를 하나로 · 띄어쓰기 · 성조 부호 빼고, 조 제목 안에서 가장 가까운 부분과의 거리
+const ocrCanon = (x) =>
+  N(String(x ?? ''))
+    .replace(/[\s\u200b]/g, '')
+    .replace(/າໍ|ໍາ/g, 'ຳ')
+    .replace(/[່້໊໋]/g, '')
+    .replace(/[ຫທ]/g, 'ທ')
+    .replace(/[ຄລດ]/g, 'ລ')
+    .replace(/[ໃໂ]/g, 'ໂ')
+    .replace(/[ບປ]/g, 'ບ')
+function nearIn(term, text) {
+  const a = ocrCanon(term)
+  const b = ocrCanon(text)
+  if (!a || !b) return false
+  // 근사 부분 문자열 거리 (Sellers)
+  let prev = new Array(b.length + 1).fill(0)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return Math.min(...prev) <= Math.max(1, Math.floor(a.length * 0.2))
+}
 
 /** 출처가 맞는지 → 문제 문장 또는 '' */
 function checkSource(src, term, ko) {
-  const m = /^(EPS[12]):p(\d{1,3})$|^(WTND|BOK|WA):(.+)$/.exec(src ?? '')
+  const m = /^(EPS[12]):p(\d{1,3})$|^(BOK|PENAL|DRUG):(.+)$/.exec(src ?? '')
   if (!m) return `출처 형식이 아님 → ${src}`
   if (m[1]) {
     const book = m[1].slice(3)
@@ -64,17 +89,15 @@ function checkSource(src, term, ko) {
     return ok ? '' : `교재 ${book}권 ${page}쪽 색인에 이 라오어·한국어가 없음 (그 쪽: ${hits.map((e) => `${e.ko}=${e.lo}`).join(' / ').slice(0, 120)})`
   }
   const key = m[4].trim()
-  if (m[3] === 'WTND') {
-    const hits = WTND.filter((e) => e.en.toLowerCase() === key.toLowerCase())
-    if (!hits.length) return `Hesperian 낱말 풀이에 "${key}" 없음`
-    return hits.some((e) => nos(e.lo) === nos(term)) ? '' : `Hesperian "${key}" 의 라오어는 ${hits.map((e) => e.lo).join(' / ')}`
+  if (m[3] === 'PENAL' || m[3] === 'DRUG') {
+    const art = (m[3] === 'PENAL' ? PENAL : DRUG)[key]
+    const lo = art?.lo_ocr
+    if (!lo) return `${m[3] === 'PENAL' ? '형법전' : '약사법'} 제${key}조 제목이 없음`
+    if (!nearIn(term, lo)) return `제${key}조 라오어 제목에 이 말이 없음 (제목: ${lo}${art.en ? ` / ${art.en}` : ''})`
+    return inDict(term) ? '' : '라오어가 라오스 정부 사전에 없음'
   }
   if (m[3] === 'BOK') {
     if (!BOK.some((e) => e.ko.split('/').some((x) => koBare(x) === koBare(key)) || koBare(e.ko).includes(koBare(key)))) return `한국은행 700선 찾아보기에 "${key}" 없음`
-    return inDict(term) ? '' : '라오어가 라오스 정부 사전에 없음'
-  }
-  if (m[3] === 'WA') {
-    if (!WA.some((e) => e.en.toLowerCase() === key.toLowerCase())) return `법률 용어집 목록에 "${key}" 없음 (스캔 글자 그대로 쓸 것)`
     return inDict(term) ? '' : '라오어가 라오스 정부 사전에 없음'
   }
   return '알 수 없는 출처'
