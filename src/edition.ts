@@ -165,7 +165,7 @@ export const ED: Record<Edition, EdInfo> = {
         { title: '연애·데이트', desc: '첫 만남 · 메신저 · 데이트 · 여자친구 가족', icon: '💕', order: 2 },
         { title: '친구·생활', desc: '술자리 · 잡담 · 집 구하기 · 오토바이 · 축제', icon: '🍻', order: 3 },
         // 7: 통역사가 분야마다 공부할 용어 (tools/lao/situ/daily-7.mjs)
-        { title: '통역사 분야별 단어', desc: '통역 기본 · 의료 · 법률 · 비즈니스·무역 · ODA · 건설 · 노동 · 시사', icon: '🗣️', order: 4 },
+        { title: '통역사 분야별 단어', desc: '32단원 · 의료 · 법률·행정 · 비즈니스·금융 · 숫자·통계 · 교육·농업·산업·IT · 의전·재난·교통 · 계절근로 · 시사', icon: '🗣️', order: 4 },
       ],
     },
   },
