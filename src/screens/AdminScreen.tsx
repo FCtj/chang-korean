@@ -9,7 +9,7 @@ import { COURSES } from '../data/courses'
 import { maskName } from '../privacy'
 import { findTrack } from '../data/tracks'
 import AdminReview from './AdminReview'
-import type { Edition } from '../edition'
+import { ED, type Edition } from '../edition'
 import {
   checkActivityLogging,
   lastActivityReport,
@@ -269,6 +269,31 @@ const PURPOSE_LABEL: Record<string, string> = {
 }
 const PURPOSE_SHORT: Record<string, string> = { work: '💼 일', parttime: '🍜 알바', citizen: '🇰🇷 국적', travel: '✈️ 여행', school: '🎓 학교', kpop: '🎤 K-POP', family: '👨‍👩‍👧 가족', life: '🏠 생활', interpret: '🗣️ 통역' }
 const purposeIcon = (k: string) => PURPOSE_SHORT[k] ?? k
+type PApp = 'ko' | 'ja' | 'en' | 'lo'
+/** 판(라오스어 · 일본어 · 영어)의 목적 이름 — 그 판의 '어디에 쓰실 거예요?' 고르기 (src/edition.ts) */
+const purposeLabelOf = (app: PApp) => (k: string) => {
+  if (app === 'ko') return PURPOSE_LABEL[k] ?? k
+  const p = ED[app].purposes?.find((x) => x.id === k)
+  return p ? `${p.icon} ${p.label}` : k
+}
+const purposeIconOf = (app: PApp) => (k: string) => {
+  if (app === 'ko') return purposeIcon(k)
+  const p = ED[app].purposes?.find((x) => x.id === k)
+  return p ? `${p.icon} ${p.label.split(/[·\s]/)[0]}` : k
+}
+/** 판 코스 글자(job:daily-7 · topik:2) → 그 판의 코스 이름 */
+const coursePrettyOf = (app: PApp) => (k: string) => {
+  if (app === 'ko') return coursePretty(k)
+  const [c, sub] = k.split(':')
+  const info = ED[app]
+  if (c === 'job') {
+    const n = Number(/daily-(\d+)/.exec(sub ?? '')?.[1] ?? 0)
+    const lv = n ? info.daily.levels[n - 1] : undefined
+    return lv ? `${lv.icon} ${lv.title}` : `${info.daily.title || '코스'} (${sub ?? ''})`
+  }
+  if (c === 'topik') return `📘 ${info.exam} ${info.levelLabel(Number(sub) || 1)}`
+  return k
+}
 /** 코스 글자(basic · topik:2 · job:massage · citizen) → 이름 */
 const coursePretty = (k: string) => {
   const [c, sub] = k.split(':')
@@ -279,25 +304,36 @@ const coursePretty = (k: string) => {
   }
   return courseLabel(c)
 }
-function PurposePanel({ days }: { days: string }) {
+function PurposePanel({ days, app = 'ko' }: { days: string; app?: PApp }) {
   const [o, setO] = useState<PurposeOverview | null>(null)
   const [err, setErr] = useState('')
   useEffect(() => {
     let alive = true
     setErr('')
-    adminPurposeOverview(Number(days)).then(
+    setO(null)
+    adminPurposeOverview(Number(days), app).then(
       (x) => alive && setO(x),
       (e) => alive && (setO(null), setErr(String((e as Error).message ?? e))),
     )
     return () => {
       alive = false
     }
-  }, [days])
+  }, [days, app])
+  const appName = { ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }[app]
+  const PURPOSE_LABEL = purposeLabelOf(app)
+  const purposeIcon = purposeIconOf(app)
+  const coursePretty = coursePrettyOf(app)
   if (err)
     return (
       <section className="panel adm-purpose">
-        <h3 className="adm-h">🎯 배우는 목적</h3>
-        <p className="adm-flag">{/admin_purpose_overview|function|schema cache/i.test(err) ? '서버에 목적 분석 SQL 을 아직 실행하지 않았어요 (20261129010000_purpose_stats.sql)' : err}</p>
+        <h3 className="adm-h">🎯 배우는 목적 · {appName}</h3>
+        <p className="adm-flag">
+          {/admin_purpose_overview|function|schema cache|p_app/i.test(err)
+            ? app === 'ko'
+              ? '서버에 목적 분석 SQL 을 아직 실행하지 않았어요 (20261129010000_purpose_stats.sql)'
+              : '판별 목적은 Supabase SQL 편집기에서 20261130010000_purpose_all_apps.sql 을 실행해야 보여요'
+            : err}
+        </p>
       </section>
     )
   if (!o) return null
@@ -308,10 +344,10 @@ function PurposePanel({ days }: { days: string }) {
   return (
     <section className="panel adm-purpose">
       <h3 className="adm-h">
-        🎯 배우는 목적 <small className="note">· 최근 {days}일 · {fmtNum(o.people)}명 중 목적을 고른 사람 {fmtNum(o.with_purpose)}명 (로그인 안 한 기기 포함)</small>
+        🎯 배우는 목적 · {appName} <small className="note">· 최근 {days}일 · {fmtNum(o.people)}명 중 목적을 고른 사람 {fmtNum(o.with_purpose)}명 (로그인 안 한 기기 포함)</small>
       </h3>
       <div className="adm-breaks">
-        <Breakdown title="목적별 (여러 개 고를 수 있음)" counts={o.purposes} label={(k) => PURPOSE_LABEL[k] ?? k} />
+        <Breakdown title="목적별 (여러 개 고를 수 있음)" counts={o.purposes} label={PURPOSE_LABEL} />
         <Breakdown title="지금 공부하는 코스" counts={o.courses} label={coursePretty} />
       </div>
       <div className="adm-purpose-grid">
@@ -349,7 +385,7 @@ function PurposePanel({ days }: { days: string }) {
             .sort((a, b) => (o.purposes[b[0]] ?? 0) - (o.purposes[a[0]] ?? 0))
             .map(([p, m]) => (
               <div key={p} className="adm-purpose-row">
-                <span className="adm-purpose-key">{PURPOSE_LABEL[p] ?? p}</span>
+                <span className="adm-purpose-key">{PURPOSE_LABEL(p)}</span>
                 <span className="adm-purpose-vals">
                   {Object.entries(m)
                     .sort((a, b) => b[1] - a[1])
@@ -1133,13 +1169,14 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                   <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
                   {(!appSel || appSel === 'ko') && <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />}
                 </div>
-                {!appSel || appSel === 'ko' ? (
-                  <PurposePanel days={days} />
+                {/* 목적: 판마다 고르는 목록이 달라서 따로 — 전체면 한국어판 · 라오스어판 둘 다 */}
+                {appSel ? (
+                  <PurposePanel days={days} app={appSel} />
                 ) : (
-                  <section className="panel adm-purpose">
-                    <h3 className="adm-h">🎯 배우는 목적</h3>
-                    <p className="note">목적 분석은 지금 한국어판 기록만 모아요 — 전체 또는 🇰🇷 한국어를 고르면 보여요</p>
-                  </section>
+                  <>
+                    <PurposePanel days={days} app="ko" />
+                    <PurposePanel days={days} app="lo" />
+                  </>
                 )}
                 {places && (
                   <div className="adm-breaks">

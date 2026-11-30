@@ -402,9 +402,10 @@ export type PurposeOverview = {
   courses: Record<string, number>
   course_by_purpose: Record<string, Record<string, number>>
 }
-export async function adminPurposeOverview(days = 30): Promise<PurposeOverview> {
+export async function adminPurposeOverview(days = 30, app: 'ko' | 'ja' | 'en' | 'lo' = 'ko'): Promise<PurposeOverview> {
   if (!supabase) throw new Error('no_backend')
-  const { data, error } = await supabase.rpc('admin_purpose_overview', { p_days: days })
+  // 한국어판은 p_app 없이 (새 SQL 실행 전에도 됨)
+  const { data, error } = await supabase.rpc('admin_purpose_overview', app === 'ko' ? { p_days: days } : { p_days: days, p_app: app })
   if (error) throw new Error(error.message)
   return data as PurposeOverview
 }
@@ -743,7 +744,8 @@ function sendDevice(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'r
       p_country: IS_KO && /^[A-Z]{2}$/.test(st.country) && st.country !== 'ZZ' ? st.country : null,
       p_native: IS_KO ? st.native : null,
       // 배우는 목적 · 지금 코스 (관리자 🎯 분석용, 이름·연락처 없음)
-      p_purposes: IS_KO && st.purposes.length ? st.purposes.join(',') : null,
+      // 목적: 모든 판 (라오스어판도 '어디에 쓰실 거예요?' 답을 모음 — 20261130010000_purpose_all_apps.sql)
+      p_purposes: st.purposes.length ? st.purposes.join(',') : null,
       p_course: courseKey(st),
     })
     .then(

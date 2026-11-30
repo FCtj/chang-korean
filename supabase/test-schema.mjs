@@ -1231,6 +1231,25 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
     e = String(x.message)
   }
   check('purpose: anon cannot read overview', e !== '')
+
+  // 라오스어판 목적 (앱마다 따로): 기기 기록 + 로그인한 계정의 edition_progress
+  const d3 = 'bbbbbbbb-0000-4000-8000-000000000003'
+  await asAnon(() => q(`select log_device_activity($1, 'lo', $2::date, 90, 8, 0, 1, null, null, 'interpret', 'job:daily-7')`, [d3, utc]))
+  await q(`insert into edition_progress (user_id, app, data) values ($1, 'lo', '{"purposes":["travel"],"course":"job","jobTrack":"daily-4"}') on conflict (user_id, app) do update set data = excluded.data`, [U.keo])
+  await q(`insert into edition_activity (user_id, app, day, study_seconds) values ($1, 'lo', (now() at time zone 'Asia/Vientiane')::date, 60) on conflict do nothing`, [U.keo])
+  const lo = (await as(U.ploy, () => q(`select admin_purpose_overview(30, 'lo') as o`))).rows[0].o
+  check('purpose: lo app counts its own purposes', lo.purposes.interpret >= 1 && lo.purposes.travel >= 1 && !lo.purposes.citizen && !lo.purposes.parttime, JSON.stringify(lo.purposes))
+  check('purpose: lo courses', lo.courses['job:daily-7'] >= 1 && lo.courses['job:daily-4'] >= 1, JSON.stringify(lo.courses))
+  const ko2 = (await as(U.ploy, () => q('select admin_purpose_overview(30) as o'))).rows[0].o
+  check('purpose: default is still ko only', !ko2.purposes.interpret && ko2.purposes.citizen >= 1, JSON.stringify(ko2.purposes))
+  let e2 = ''
+  try {
+    await as(U.ploy, () => q(`select admin_purpose_overview(30, 'xx')`))
+  } catch (x) {
+    e2 = String(x.message)
+  }
+  check('purpose: bad app refused', /bad_app/.test(e2), e2)
+  check('purpose: one function only', (await q(`select count(*)::int as n from pg_proc where proname = 'admin_purpose_overview'`)).rows[0].n === 1)
 }
 
 // ───────── 관리자 현황판 앱별 보기 (p_app: null 전체 · ko · ja · en · lo) ─────────
