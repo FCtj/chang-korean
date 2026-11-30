@@ -32,7 +32,7 @@ const BASIC = `(?:(?:${[re1, re2, re3, re4, re5, re6, re7, re8, re9, re10, re11,
 const LOOK = `(?:${[re6, re7, re8, re9, re10, re11, re12, re13, re14, `${NUM}+`].join('|')})`
 const SYL = new RegExp(`${BASIC}(?=[ເແໂໄໃຫ]|\\s|[^\\u0E80-\\u0EFF]|$|${LOOK})`, 'g')
 
-/** 옛 철자·입력 순서 차이를 맞춤: ຫນ→ໜ, ຫມ→ໝ, ໍາ→ຳ, 성조 부호 뒤로 */
+/** 옛 철자·입력 순서 차이를 맞춤: ຫນ→ໜ, ຫມ→ໝ, ໍາ→ຳ (ໍ້າ→້ຳ 도), 성조 부호 뒤로 */
 export function laoNormalize(s: string): string {
   return s
     .normalize('NFC')
@@ -40,6 +40,7 @@ export function laoNormalize(s: string): string {
     .replace(/ຫນ/g, 'ໜ')
     .replace(/ຫມ/g, 'ໝ')
     .replace(/ໍາ/g, 'ຳ')
+    .replace(new RegExp(`ໍ([${TONE}])າ`, 'g'), '$1ຳ') // ນໍ້າ(ໍ + 성조 + າ) → ນ້ຳ
     .replace(new RegExp(`([${CONS}])([${TONE}])([ັິ-ູົໍ])`, 'g'), '$1$3$2')
 }
 
