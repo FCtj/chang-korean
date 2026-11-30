@@ -14,6 +14,8 @@ const SETS = [
   ['lo', ['daily-1', 'daily-2', 'daily-3']],
   // 라오스어판 상황별 ② (한국 사람이 라오스에서) — 위 상황별 ① 과 겹치는 단어가 있어도 됨
   ['lo', ['daily-4', 'daily-5', 'daily-6']],
+  // 라오스어판 통역사 분야별 단어 — 생활 코스와 겹치는 단어가 있어도 됨
+  ['lo', ['daily-7']],
 ]
 let failed = false
 for (const [lang, levels] of SETS) {

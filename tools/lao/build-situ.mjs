@@ -1,4 +1,4 @@
-// 라오스어판 상황별 ② — 한국 사람이 라오스에서 바로 쓰는 말 (여행 · 연애 · 생활)
+// 라오스어판 상황별 ② — 한국 사람이 라오스에서 바로 쓰는 말 (여행 · 연애 · 생활) · 통역사 분야별 단어
 // 원본: tools/lao/situ/daily-N.mjs (사람이 직접 쓴 단어 · 문장 · 예문)
 //   단어 줄  [라오, 뜻, 그림, 예문 라오, 예문 뜻]
 //   문장 줄  [라오, 뜻, 그림]
@@ -43,14 +43,17 @@ const inDict = (w) => {
 }
 
 const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
-const FILES = [4, 5, 6]
-const seen = new Map()
+// 묶음마다 같은 단어가 두 번 나오면 안 됨 (4~6 생활 코스 · 7 통역사 단어는 따로 — 통역에도 '병원' 같은 말이 필요)
+const FILES = [4, 5, 6, 7]
+const GROUP = { 4: 'life', 5: 'life', 6: 'life', 7: 'interpret' }
+const seenBy = {}
 let errors = 0
 const fail = (m) => (errors++, console.error('✗ ' + m))
 const out = []
 for (const n of FILES) {
   const src = `${ROOT}/tools/lao/situ/daily-${n}.mjs`
   const { default: C } = await import(pathToFileURL(src).href)
+  const seen = (seenBy[GROUP[n]] ??= new Map())
   const units = []
   const ex = []
   for (const u of C.units) {

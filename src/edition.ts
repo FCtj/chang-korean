@@ -140,13 +140,14 @@ export const ED: Record<Edition, EdInfo> = {
       '필수 ①②: HVULao_NLP 라오어 말뭉치(11,000문장, Hung Vuong University) 빈도순 · 라오스 정부 사전에 있는 말만 · 한국어 뜻은 사전 영어 뜻과 말뭉치 문장을 보고 옮김',
       '읽기: 라오 글자 음절 나누기(LaoNLP, Apache-2.0)와 앱의 한글 발음 규칙 — 성조는 표시하지 않음',
       '예문·상황 문장: 앱에서 새로 씀 (초안 · 원어민 검수 중)',
-      '상황별 라오스 여행 · 연애·데이트 · 친구·생활: 한국 사람이 라오스에서 쓰는 말을 앱에서 새로 씀 — 단어는 라오스 정부 사전에 있는 말만, 문장·예문은 초안',
+      '상황별 라오스 여행 · 연애·데이트 · 친구·생활 · 통역사 분야별 단어: 앱에서 새로 씀 — 단어는 라오스 정부 사전에 있는 말만, 문장·예문은 초안',
     ],
     purposes: [
       { id: 'travel', icon: '✈️', label: '라오스 여행', desc: '뚝뚝 흥정 · 숙소 · 음식 주문', track: 'daily-4' },
       { id: 'family', icon: '💕', label: '연애·결혼·가족', desc: '라오스 여자친구 · 가족과 대화', track: 'daily-5' },
       { id: 'life', icon: '🏠', label: '라오스에서 생활', desc: '친구 · 집 구하기 · 오토바이', track: 'daily-6' },
-      { id: 'work', icon: '💼', label: '일·사업', desc: '현지 직원 · 거래처와 대화' },
+      { id: 'work', icon: '💼', label: '일·사업', desc: '회의 · 계약 · 무역 · 거래처와 대화', track: 'daily-7' },
+      { id: 'interpret', icon: '🗣️', label: '통역·전문 공부', desc: '의료 · 법률 · 비즈니스 · ODA 분야 용어', track: 'daily-7' },
       { id: 'school', icon: '📚', label: '기초부터 차근차근', desc: '입문 → 초급 → 중급 단어' },
     ],
     daily: {
@@ -156,13 +157,15 @@ export const ED: Record<Edition, EdInfo> = {
       spread: true,
       levels: [
         // 1~3: 한국어판 일터 단원(가이드·호텔·식당·공장)에서 온 말 — 라오스에서 일할 때
-        { title: '가이드·호텔 일', desc: '관광 안내 · 호텔 손님 맞이', icon: '🧳', order: 4 },
-        { title: '식당·가게 일', desc: '주문 받기 · 계산 · 가게', icon: '🍜', order: 5 },
-        { title: '공장·일터', desc: '작업 · 안전 · 몸·건강 · 계약', icon: '🏭', order: 6 },
+        { title: '가이드·호텔 일', desc: '관광 안내 · 호텔 손님 맞이', icon: '🧳', order: 5 },
+        { title: '식당·가게 일', desc: '주문 받기 · 계산 · 가게', icon: '🍜', order: 6 },
+        { title: '공장·일터', desc: '작업 · 안전 · 몸·건강 · 계약', icon: '🏭', order: 7 },
         // 4~6: 한국 사람이 라오스에서 바로 쓰는 말 (tools/lao/situ)
         { title: '라오스 여행', desc: '도착 · 뚝뚝 흥정 · 숙소 · 음식 · 시장 · 사원', icon: '🎒', order: 1 },
         { title: '연애·데이트', desc: '첫 만남 · 메신저 · 데이트 · 여자친구 가족', icon: '💕', order: 2 },
         { title: '친구·생활', desc: '술자리 · 잡담 · 집 구하기 · 오토바이 · 축제', icon: '🍻', order: 3 },
+        // 7: 통역사가 분야마다 공부할 용어 (tools/lao/situ/daily-7.mjs)
+        { title: '통역사 분야별 단어', desc: '통역 기본 · 의료 · 법률 · 비즈니스·무역 · ODA · 건설 · 노동 · 시사', icon: '🗣️', order: 4 },
       ],
     },
   },
