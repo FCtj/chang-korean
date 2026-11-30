@@ -30,8 +30,6 @@ jobs:
           # 고용허가제 한국어 표준교재 라오스어판 1·2권 (한국산업인력공단)
           get eps-lao-1 "https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/ebook_pdf/7.%20Laos%20Book%201.pdf"
           get eps-lao-2 "https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/ebook_pdf/7.%20Laos%20Book%202.pdf"
-          # English–Lao Legal Glossary (Washington State Administrative Office of the Courts, 1994)
-          get legal-wa-1994 "https://www.masslegalservices.org/system/files/library/JLW_Laotian_glossary.pdf"
           # Where There Is No Doctor 라오어판 찾아보기 (Hesperian, 2011)
           get hesperian-lo-index "https://hesperian.org/wp-content/uploads/pdf/lo_wtnd_2011/lo_wtnd_2011_indx.pdf"
           # 경제금융용어 700선 (한국은행, 2020)
