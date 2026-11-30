@@ -79,8 +79,9 @@ const FIN: Record<string, string> = { ກ: 'k', ງ: 'ng', ດ: 't', ນ: 'n', �
 const SONORANT = 'ງຍນມລວຣ'
 
 function parse(syl: string): Syl | null {
-  // 성조 부호가 ຫ 위에 있으면(ຫ່ວງ · ຫ້ວຍ) ຫ 가 첫소리 h 이고 뒤 ວ 는 모음 ua — ຫວ 겹자음(ຫວ່າງ = vang, 부호는 ວ 위)이 아님
-  const hInit = new RegExp(`^[ເແໂໄໃ]?ຫ[${TONE}]ວ`).test(syl)
+  // 성조 부호가 ຫ 위에 있으면 ຫ 가 첫소리 h — 뒤 울림소리는 겹자음이 아니라 모음·끝소리
+  // (ຫ່ວງ 후앙 · ຫ້ວຍ · ແຫ້ງ 행). 겹자음(ຫວ່າງ 왕 · ຫງ…)이면 부호는 둘째 자음 위에 옴
+  const hInit = new RegExp(`^[ເແໂໄໃ]?ຫ[${TONE}][${SONORANT}]`).test(syl)
   let s = syl.replace(new RegExp(`[${TONE}]`, 'g'), '').replace(/[^຀-໿]/g, '')
   s = s.replace(/[ຈສຊພຟລ]໌/g, '') // 외래어 끝소리(취소 부호) 생략
   s = s.replace(/[ຯໆ]/g, '')
