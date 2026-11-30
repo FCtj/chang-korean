@@ -27,6 +27,7 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatrain10k/10
 curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/testsegsent_1000.txt
 ```
 라오 글자 → 로마자·한글 읽기는 앱 코드 `src/lao.ts` (음절 나누기는 LaoNLP 정규식을 옮긴 것).
+통역사 분야별 단어(daily-7)는 `tools/lao/situ/daily-7-base.mjs`(기본 12단원) + `tools/lao/situ/interp/*.mjs`(분야별 추가 단원)를 `daily-7.mjs` 가 합침 (보이는 순서는 그 안의 ORDER). 추가 단원 파일은 하나씩 `node tools/lao/check-part.mjs <파일>` 로 검사, 단어 찾기는 `node tools/lao/check-words.mjs <라오어…>` (사전에 있는지 · 영어 뜻 · 한글 읽기). 이미 있는 단원에 단어를 끼워 넣지 말 것 (문장 카드 번호가 밀림) — 새 단원으로.
 상황별 ②(라오스 여행 · 연애·데이트 · 친구·생활)는 사람이 직접 쓴 원본 `tools/lao/situ/daily-4..6.mjs` → `node tools/lao/build-situ.mjs` 가 `src/data/lo/daily-4..6.ts` 를 만듦 (단어 사전 확인 · 예문에 단어 있는지 · 그림/뜻 겹침 검사, 읽기 자동). 새 말을 넣을 때는 원본만 고치고 다시 돌릴 것.
 `src/lao.ts` 규칙을 고치면 `node tools/lao/refresh-readings.mjs` — 상황 문장·예문 파일에 박혀 있는 한글 읽기(와 ໆ 가 든 단어의 로마자)를 새 규칙으로 다시 씀 (두 번 돌려도 바뀌는 것 없음).
 
