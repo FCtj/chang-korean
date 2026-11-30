@@ -206,6 +206,8 @@ export default function Leaderboard() {
         </ol>
       )}
       {myRankView && <p className="note center">{tf('rankOf', myRankView.rank, myRankView.total)}</p>}
+      {/* 판(한국인 학습자): 점수 얻는 법 */}
+      {!IS_KO && backendReady && <p className="note center">⭐ 카드에서 처음 외운 단어 1점 · 문제를 첫 번에 맞히면 1점 · 단원 시험 첫 통과 30점 (로그인한 동안만 쌓여요)</p>}
       {!backendReady && <p className="note">{t('demoNote')}</p>}
 
       {ceremony && (

@@ -976,10 +976,28 @@ function sendPoint(p: Pt): PromiseLike<'ok' | 'drop' | 'retry'> {
     (e) => (retryable(errText(e)) ? 'retry' : 'drop'),
   )
 }
+// 카드 공부(1점씩)는 3초 모아서 한 번에 보냄 (서버 호출을 줄임)
+let studyBatch = 0
+let studyTimer: ReturnType<typeof setTimeout> | null = null
 function reportPoints(kind: 'study' | 'exam' | 'promo', ref: string | null, points: number) {
   if (!supabase || auth.status !== 'in' || !auth.me) return
   // 일본어·영어·라오스어판: 판마다 따로 쌓는 점수 (승급 보너스 없음). 서버가 한 번에 10점 · 하루 400점 등 상한
   if (!IS_KO && kind === 'promo') return
+  if (kind === 'study' && !ref && points < 10) {
+    studyBatch += points
+    if (!studyTimer)
+      studyTimer = setTimeout(() => {
+        const n = studyBatch
+        studyBatch = 0
+        studyTimer = null
+        if (n > 0) sendPoints('study', null, n)
+      }, 3000)
+    return
+  }
+  sendPoints(kind, ref, points)
+}
+function sendPoints(kind: 'study' | 'exam' | 'promo', ref: string | null, points: number) {
+  if (!supabase || auth.status !== 'in' || !auth.me) return
   const uid = auth.me.id
   const parts: Pt[] = (kind === 'study' ? Array.from({ length: Math.ceil(points / 10) }, (_, i) => Math.min(10, points - i * 10)) : [points]).map((n) => ({ kind, ref, points: n }))
   for (const p of parts)

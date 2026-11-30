@@ -132,6 +132,7 @@ export const PROMO_BONUS = 100 // 승급시험: 계급마다 처음 통과 한 �
 export const PRACTICE_POINT = 1 // 연습 문제 첫 번 정답
 export const PRACTICE_UNIT_DAY = 10 // 같은 단원 연습 문제는 하루 최대 (반복 파밍 막기)
 export const DAILY_DONE_BONUS = 5 // 오늘 공부 완료 (문제 한 세트를 끝내면, 하루 한 번)
+export const CARD_POINT = 1 // 카드에서 단어를 처음 '외웠어요' (단계마다 한 번 · 하루/1시간 상한 안에서) — 랭킹에 공부가 보이게
 export const MIN_ANSWER_MS = 1000 // 이보다 빨리 누른 답은 포인트 없음
 export const MOCK_PASS = 60 // 모의 평가: 60점 이상일 때만, 하루 한 번
 export const STAMPS_PER_TICKET = 10
@@ -495,9 +496,10 @@ export function setStepKnown(w: Word, step: number, on: boolean): { points: numb
     }
     return { ...s, stepKnown: { ...s.stepKnown, [key]: m }, known, steps, quizOpen }
   })
-  // 카드에서 '외웠어요' 는 포인트 없음 (진도만). 공부한 날로는 기록
-  if (first) update((s) => markStudyDay(s))
-  return { points: 0, stepDone }
+  // 카드에서 처음 '외웠어요' = 1점 (랭킹에 공부가 보이게 · 상한은 addCapped). 공부한 날로도 기록
+  const points = first ? addCapped(CARD_POINT) : 0
+  if (first && !points) update((s) => markStudyDay(s))
+  return { points, stepDone }
 }
 
 /** 4지선다 문제·졸업시험이 보이는지: 처음엔 숨김, STEP 1~3을 모두 끝내면 열림 */
