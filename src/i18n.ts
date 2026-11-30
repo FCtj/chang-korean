@@ -366,7 +366,7 @@ const S = {
   reviewSend: { ko: '보내기', lo: 'ສົ່ງ' },
   reviewPh: { ko: '더 자연스러운 뜻을 적어 주세요', lo: 'ຂຽນຄວາມໝາຍທີ່ເປັນທຳມະຊາດກວ່າ' },
   reviewDone: { ko: '이 단원 검수 끝! 고마워요 🙏', lo: 'ກວດບົດນີ້ແລ້ວ! ຂອບໃຈ 🙏' },
-  reviewLogin: { ko: '검수는 Facebook으로 로그인하면 할 수 있어요', lo: 'ເຂົ້າສູ່ລະບົບດ້ວຍ Facebook ເພື່ອຊ່ວຍກວດ' },
+  reviewLogin: { ko: '검수는 로그인하면 할 수 있어요', lo: 'ເຂົ້າສູ່ລະບົບເພື່ອຊ່ວຍກວດ' },
   reviewCurrent: { ko: '지금 뜻', lo: 'ຄວາມໝາຍຕອນນີ້' },
   tabPoints: { ko: '포인트', lo: 'ຄະແນນ' },
   myPoints: { ko: '내 포인트', lo: 'ຄະແນນຂອງຂ້ອຍ' },

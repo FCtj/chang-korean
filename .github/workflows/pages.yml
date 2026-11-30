@@ -41,6 +41,17 @@ jobs:
           else
             echo "아직 lao-audio 브랜치 없음 — 기기 음성으로 읽음"
           fi
+      # 한국어판 자연스러운 소리 (ko-tts.yml 이 'ko-audio' 브랜치에 만들어 둔 mp3, 있으면)
+      - name: 한국어 소리 넣기
+        run: |
+          if git ls-remote --exit-code --heads origin ko-audio >/dev/null; then
+            git fetch --depth 1 origin ko-audio
+            mkdir -p dist-web/audio-ko
+            git archive FETCH_HEAD | tar -x -C dist-web/audio-ko
+            echo "한국어 소리 $(ls dist-web/audio-ko/*.mp3 2>/dev/null | wc -l)개"
+          else
+            echo "아직 ko-audio 브랜치 없음 — 기기 음성으로 읽음"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

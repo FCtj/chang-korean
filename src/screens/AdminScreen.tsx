@@ -2,13 +2,14 @@
 // 들어오는 길: 설정의 '관리자' 버튼(관리자 계정만 보임) 또는 주소 끝에 #admin
 // 서버 함수(admin_*)가 관리자만 허용하므로, 화면을 열어도 관리자가 아니면 숫자는 하나도 안 보임
 // 운영자 화면이라 한국어만. 이름·사진은 기본으로 가림(화면 공유용) — 사용자가 직접 가린 이름은 원래 가려져 있음
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Avatar, Icon, Segmented, Toggle } from '../ui'
 import { NATIVE_INFO } from '../i18n'
 import { COURSES } from '../data/courses'
 import { maskName } from '../privacy'
 import { findTrack } from '../data/tracks'
 import AdminReview from './AdminReview'
+import type { Edition } from '../edition'
 import {
   checkActivityLogging,
   lastActivityReport,
@@ -33,10 +34,13 @@ import {
   adminOverview,
   adminUserDetail,
   adminUsers,
+  isAppFilterMissing,
   checkAdmin,
   COUNTRIES,
   signInWithEmail,
+  FB_LOGIN_ON,
   signInWithFacebook,
+  signInWithKakao,
   signOut,
   useAuth,
   type AdminOrder,
@@ -66,6 +70,27 @@ const readTab = (): AdmTab => {
     return 'requests'
   }
 }
+// 앱별 보기: 전체 · 한국어판 · 일본어판 · 영어판 · 라오스어판 — 📊 현황 · 📱 앱·로그인 · 👥 사람 · 📮 요청 탭에서 (탭처럼 이 기기에 기억)
+type AppFilter = 'all' | Edition
+const APP_FILTERS: { id: AppFilter; label: string }[] = [
+  { id: 'all', label: '전체' },
+  { id: 'ko', label: '🇰🇷 한국어' },
+  { id: 'ja', label: '🇯🇵 일본어' },
+  { id: 'en', label: '💼 영어' },
+  { id: 'lo', label: '🇱🇦 라오스어' },
+]
+const APP_FILTER_TABS: AdmTab[] = ['overview', 'apps', 'users', 'requests']
+const APP_KEY = 'chang-korean:admin-app'
+const readApp = (): AppFilter => {
+  try {
+    const a = localStorage.getItem(APP_KEY) as AppFilter | null
+    return a && APP_FILTERS.some((x) => x.id === a) ? a : 'all'
+  } catch {
+    return 'all'
+  }
+}
+/** 앱을 골랐는데 서버에 앱별 함수가 아직 없을 때 (SQL 실행 전) */
+const APP_SQL_NOTE = '앱별 보기는 Supabase SQL 편집기에서 20261130000000_admin_app_filter.sql 을 실행해야 보여요'
 const readMask = () => {
   try {
     return localStorage.getItem(MASK_KEY) === 'on'
@@ -577,7 +602,7 @@ function parseDone(text: string): { id: number; status: 'done' | 'skip'; note: s
   return out
 }
 
-function FeedbackPanel({ mask }: { mask: boolean }) {
+function FeedbackPanel({ mask, app }: { mask: boolean; app: Edition | null }) {
   const [tab, setTab] = useState<FbTab>('new')
   const [rows, setRows] = useState<AdminFeedback[] | null>(null)
   const [counts, setCounts] = useState<FeedbackCounts | null>(null)
@@ -589,12 +614,24 @@ function FeedbackPanel({ mask }: { mask: boolean }) {
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
   const load = useCallback(() => {
-    adminFeedback(tab, 200).then(setRows, (e) => {
+    const fail = (e: unknown) => {
       setErr(String((e as Error).message ?? e))
       setRows([])
-    })
-    adminFeedbackCounts().then(setCounts, () => setCounts(null))
-  }, [tab])
+    }
+    if (!app) {
+      adminFeedback(tab, 200).then(setRows, fail)
+      adminFeedbackCounts().then(setCounts, () => setCounts(null))
+      return
+    }
+    // 앱별 보기: 모든 상태를 한 번에 받아 그 앱 요청만 골라 세고 보여 줌 (서버 순서 = 새 요청 → 맡김 → 나머지, 최신 순)
+    adminFeedback(null, 500).then((all) => {
+      const mine = all.filter((r) => r.app === app)
+      const c: FeedbackCounts = { new: 0, todo: 0, done: 0, skip: 0 }
+      for (const r of mine) c[r.status] = (c[r.status] ?? 0) + 1
+      setCounts(c)
+      setRows(mine.filter((r) => (tab === 'closed' ? r.status === 'done' || r.status === 'skip' : r.status === tab)))
+    }, fail)
+  }, [tab, app])
   useEffect(() => {
     setRows(null)
     setBrief('')
@@ -658,7 +695,7 @@ function FeedbackPanel({ mask }: { mask: boolean }) {
         📮 수정 요청 · 제안{' '}
         {counts && (
           <small className="note">
-            · 새 {n('new')} · 맡김 {n('todo')} · 처리 {n('done') + n('skip')}
+            {app ? `· ${FB_APP[app] ?? app} ` : ''}· 새 {n('new')} · 맡김 {n('todo')} · 처리 {n('done') + n('skip')}
           </small>
         )}
       </h3>
@@ -701,7 +738,12 @@ function FeedbackPanel({ mask }: { mask: boolean }) {
             </div>
           )}
           {rows === null && <p className="note">…</p>}
-          {rows && rows.length === 0 && <p className="note">{tab === 'new' ? '새 요청이 없어요 👍' : tab === 'todo' ? '맡긴 요청이 없어요' : '아직 처리한 요청이 없어요'}</p>}
+          {rows && rows.length === 0 && (
+            <p className="note">
+              {app ? `${FB_APP[app] ?? app} — ` : ''}
+              {tab === 'new' ? '새 요청이 없어요 👍' : tab === 'todo' ? '맡긴 요청이 없어요' : '아직 처리한 요청이 없어요'}
+            </p>
+          )}
           <ul className="adm-list">
             {rows?.map((r) => (
               <li key={r.id} className={`adm-report fb-row fb-st-${r.status}`}>
@@ -805,7 +847,7 @@ function FeedbackPanel({ mask }: { mask: boolean }) {
 const STAGE: Record<string, string> = { start: '▶️ 시작', success: '✅ 성공', error: '❌ 오류', abandoned: '↩️ 그만둠' }
 
 /** 🔑 로그인 시도: 앱·로그인 방법별 시도·성공·오류·그만둠 + 실제로 생긴 계정 + 서버에 남은 끝나지 않은 로그인 + 최근 기록 */
-function LoginPanel() {
+function LoginPanel({ app }: { app: Edition | null }) {
   const [days, setDays] = useState<'1' | '7' | '30'>('7')
   const [d, setD] = useState<LoginOverview | null>(null)
   const [err, setErr] = useState('')
@@ -822,9 +864,12 @@ function LoginPanel() {
       </section>
     )
   const fmtAt = (t: string) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  // 앱별 보기: 시도·최근 기록은 그 앱만 (생긴 계정·끝나지 않은 로그인은 서버에 앱 구분이 없어 모든 앱)
+  const by = (d?.by ?? []).filter((r) => !app || r.app === app)
+  const recent = (d?.recent ?? []).filter((r) => !app || r.app === app)
   return (
     <section className="panel adm-logins">
-      <h3 className="adm-h">🔑 로그인 시도</h3>
+      <h3 className="adm-h">🔑 로그인 시도{app && <small className="note"> · {APP_LABEL[app]}</small>}</h3>
       <Segmented<'1' | '7' | '30'>
         name="기간"
         value={days}
@@ -839,9 +884,9 @@ function LoginPanel() {
       {!d && !err && <p className="note">…</p>}
       {d && (
         <>
-          {d.by.length === 0 && <p className="note">아직 로그인 버튼을 누른 기록이 없어요 (이 기능을 배포한 뒤부터 쌓여요)</p>}
+          {by.length === 0 && <p className="note">{app ? `${APP_LABEL[app]}에서 로그인 버튼을 누른 기록이 없어요` : '아직 로그인 버튼을 누른 기록이 없어요 (이 기능을 배포한 뒤부터 쌓여요)'}</p>}
           <ul className="adm-list">
-            {d.by.map((r) => (
+            {by.map((r) => (
               <li key={r.app + r.provider} className="adm-login-row">
                 <b>
                   {APP_LABEL[r.app] ?? r.app} · {PROVIDER[r.provider] ?? r.provider}
@@ -854,7 +899,7 @@ function LoginPanel() {
             ))}
           </ul>
           <p className="note">
-            실제로 생긴 계정: {d.signups.length ? d.signups.map((x) => `${PROVIDER[x.provider] ?? x.provider} ${x.n}`).join(' · ') : '없음'}
+            실제로 생긴 계정{app ? ' (모든 앱)' : ''}: {d.signups.length ? d.signups.map((x) => `${PROVIDER[x.provider] ?? x.provider} ${x.n}`).join(' · ') : '없음'}
             {d.server_pending.length > 0 && (
               <>
                 <br />
@@ -862,9 +907,9 @@ function LoginPanel() {
               </>
             )}
           </p>
-          {d.recent.length > 0 && (
+          {recent.length > 0 && (
             <ul className="adm-list adm-login-recent">
-              {d.recent.map((r, i) => (
+              {recent.map((r, i) => (
                 <li key={i} className={`adm-login-item st-${r.stage}`}>
                   <span className="note">{fmtAt(r.at)}</span> {STAGE[r.stage] ?? r.stage} · {APP_LABEL[r.app] ?? r.app} · {PROVIDER[r.provider] ?? r.provider}
                   {r.browser && <span className="note"> · {r.browser}</span>}
@@ -900,6 +945,12 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
   const [devs, setDevs] = useState<Partial<Record<'ko' | 'ja' | 'en' | 'lo', DeviceStats>> | null>(null)
   const [tab, setTabState] = useState<AdmTab>(readTab)
   const [fbNew, setFbNew] = useState<number | null>(null)
+  const [app, setAppState] = useState<AppFilter>(readApp)
+  /** 고른 앱 (전체면 null) — 서버 함수에는 앱을 골랐을 때만 p_app 을 보냄 */
+  const appSel: Edition | null = app === 'all' ? null : app
+  /** 앱을 골랐는데 서버에 앱별 함수가 없음 (20261130000000_admin_app_filter.sql 실행 전) */
+  const [needSql, setNeedSql] = useState(false)
+  const reqId = useRef(0)
   const setTab = (t: AdmTab) => {
     setTabState(t)
     window.scrollTo(0, 0)
@@ -909,35 +960,56 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
       /* 기억 못 해도 괜찮음 */
     }
   }
+  const setApp = (a: AppFilter) => {
+    setAppState(a)
+    try {
+      localStorage.setItem(APP_KEY, a)
+    } catch {
+      /* 기억 못 해도 괜찮음 */
+    }
+  }
 
   const load = useCallback(async () => {
+    // 앱·기간을 빨리 바꿔도 마지막에 고른 것만 화면에 (먼저 보낸 요청이 늦게 와도 덮어쓰지 않게)
+    const id = ++reqId.current
+    const live = () => id === reqId.current
     setLoading(true)
     setErr('')
-    try {
-      const [o, u] = await Promise.all([adminOverview(Number(days)), adminUsers(q, order, 50, 0)])
-      setOv(o)
-      setUsers(u)
-      // 접속 위치는 서버에 새 함수가 없으면(SQL 실행 전) 조용히 건너뜀
-      adminAccessPlaces(Number(days)).then(setPlaces, () => setPlaces(null))
-      // 일본어판·영어판 현황도 SQL 실행 전이면 조용히 건너뜀
-      adminEditionOverview(Number(days)).then(setEds, () => setEds(null))
-      // 로그인 안 한 사용(기기 기준)도 SQL 실행 전이면 조용히 건너뜀
-      adminDeviceOverview(Number(days)).then(setDevs, () => setDevs(null))
-      // 탭 배지: 새 수정 요청 + 맡김
-      adminFeedbackCounts().then((c) => setFbNew((c.new ?? 0) + (c.todo ?? 0)), () => setFbNew(null))
-    } catch (e) {
-      setErr(String((e as Error).message ?? e))
-    } finally {
-      setLoading(false)
+    setNeedSql(false)
+    const fail = (e: unknown) => {
+      if (!live()) return
+      if (appSel && isAppFilterMissing(e)) setNeedSql(true)
+      else setErr(String((e as Error).message ?? e))
     }
-  }, [days, q, order])
+    const [o, u] = await Promise.allSettled([adminOverview(Number(days), appSel), adminUsers(q, order, 50, 0, appSel)])
+    if (!live()) return
+    if (o.status === 'fulfilled') setOv(o.value)
+    else {
+      setOv(null)
+      fail(o.reason)
+    }
+    if (u.status === 'fulfilled') setUsers(u.value)
+    else {
+      setUsers([])
+      fail(u.reason)
+    }
+    setLoading(false)
+    // 접속 위치는 서버에 새 함수가 없으면(SQL 실행 전) 조용히 건너뜀
+    adminAccessPlaces(Number(days), appSel).then((x) => live() && setPlaces(x), () => live() && setPlaces(null))
+    // 일본어판·영어판 현황도 SQL 실행 전이면 조용히 건너뜀 (앱별 보기는 화면에서 고름)
+    adminEditionOverview(Number(days)).then((x) => live() && setEds(x), () => live() && setEds(null))
+    // 로그인 안 한 사용(기기 기준)도 SQL 실행 전이면 조용히 건너뜀
+    adminDeviceOverview(Number(days)).then((x) => live() && setDevs(x), () => live() && setDevs(null))
+    // 탭 배지: 새 수정 요청 + 맡김 (모든 앱)
+    adminFeedbackCounts().then((c) => live() && setFbNew((c.new ?? 0) + (c.todo ?? 0)), () => live() && setFbNew(null))
+  }, [days, q, order, appSel])
   useEffect(() => {
     load()
   }, [load])
 
   const more = async () => {
     try {
-      const next = await adminUsers(q, order, 50, users.length)
+      const next = await adminUsers(q, order, 50, users.length, appSel)
       setUsers((u) => [...u, ...next])
     } catch (e) {
       setErr(String((e as Error).message ?? e))
@@ -965,7 +1037,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
         )}
         <div className="topbar-title">
           <div className="topbar-main">🛠️ 관리자 · 사용 현황</div>
-          <div className="topbar-sub">{ov ? `기준일 ${ov.today} (라오스 시간)` : '불러오는 중…'}</div>
+          <div className="topbar-sub">{appSel ? `${APP_LABEL[appSel]} · ` : ''}{ov ? `기준일 ${ov.today} (라오스 시간)` : loading ? '불러오는 중…' : ''}</div>
         </div>
         <button className="bubble-btn" onClick={() => load()} aria-label="새로 고침" disabled={loading}>
           <Icon name="repeat" />
@@ -985,6 +1057,15 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
             </button>
           ))}
         </nav>
+        {APP_FILTER_TABS.includes(tab) && (
+          <div className="adm-chips" role="radiogroup" aria-label="앱">
+            {APP_FILTERS.map((x) => (
+              <button key={x.id} role="radio" aria-checked={app === x.id} className={app === x.id ? 'cchip on' : 'cchip'} onClick={() => setApp(x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+        )}
         {(tab === 'overview' || tab === 'apps') && (
           <div className="adm-controls">
             <Segmented<'7' | '30' | '90'>
@@ -1005,11 +1086,12 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
           </div>
         )}
         {err && <p className="adm-flag">불러오지 못했어요: {err}</p>}
+        {needSql && (tab === 'overview' || tab === 'users') && <p className="adm-flag">{APP_SQL_NOTE}</p>}
 
         {tab === 'requests' && (
           <>
             {/* 📮 수정 요청 · 신고 */}
-            <FeedbackPanel mask={mask} />
+            <FeedbackPanel mask={mask} app={appSel} />
             <Reports mask={mask} />
           </>
         )}
@@ -1021,8 +1103,13 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
           <>
             {ov && (
               <>
+                {appSel && (
+                  <p className="note">
+                    {APP_LABEL[appSel]}만 센 숫자예요. 가입자 = 이 앱에 기록이 있는 계정 (여러 앱을 쓰면 앱마다 셈)
+                  </p>
+                )}
                 <div className="adm-tiles">
-                  <Tile label="전체 가입자" value={fmtNum(ov.users)} sub={`30일 신규 ${fmtNum(ov.new_30d)}`} />
+                  <Tile label={appSel ? '이 앱 가입자' : '전체 가입자'} value={fmtNum(ov.users)} sub={`30일 신규 ${fmtNum(ov.new_30d)}`} />
                   <Tile label="오늘 신규" value={fmtNum(ov.new_today)} sub={`7일 ${fmtNum(ov.new_7d)}`} />
                   <Tile
                     label="오늘 공부한 사람"
@@ -1044,9 +1131,16 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                 <div className="adm-breaks">
                   <Breakdown title="나라별 가입자" counts={ov.countries} label={countryLabel} />
                   <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
-                  <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />
+                  {(!appSel || appSel === 'ko') && <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />}
                 </div>
-                <PurposePanel days={days} />
+                {!appSel || appSel === 'ko' ? (
+                  <PurposePanel days={days} />
+                ) : (
+                  <section className="panel adm-purpose">
+                    <h3 className="adm-h">🎯 배우는 목적</h3>
+                    <p className="note">목적 분석은 지금 한국어판 기록만 모아요 — 전체 또는 🇰🇷 한국어를 고르면 보여요</p>
+                  </section>
+                )}
                 {places && (
                   <div className="adm-breaks">
                     <Breakdown
@@ -1076,10 +1170,11 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
 
         {tab === 'apps' && (
           <>
-            {eds && (
+            {eds && appSel !== 'ko' && (
               <section className="panel adm-editions">
-                <h3 className="adm-h">🇯🇵 일본어판 · 💼 영어판 · 🇱🇦 라오스어판 (한국인 학습자)</h3>
-                {(['ja', 'en', 'lo'] as const).map((k) => {
+                <h3 className="adm-h">{appSel ? APP_LABEL[appSel] : '🇯🇵 일본어판 · 💼 영어판 · 🇱🇦 라오스어판'} (한국인 학습자)</h3>
+                {appSel && !eds[appSel] && <p className="note">아직 기록 없음</p>}
+                {(['ja', 'en', 'lo'] as const).filter((k) => !appSel || k === appSel).map((k) => {
                   const e = eds[k]
                   if (!e) return null
                   return (
@@ -1101,7 +1196,8 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                 <p className="note">
                   기기마다 임의 번호로 센 숫자예요 (앱을 열기만 해도 셈). 한 번이라도 그 기기에서 로그인했으면 그 뒤로 로그아웃해도 '로그인함'으로 셉니다 — 실제 공부 시간은 위 '날짜별 공부 시간'을 보세요.
                 </p>
-                {(['ko', 'ja', 'en', 'lo'] as const).map((k) => {
+                {appSel && !devs[appSel]?.devices_30d && <p className="note">{APP_LABEL[appSel]} — 최근 30일 기기 기록 없음</p>}
+                {(['ko', 'ja', 'en', 'lo'] as const).filter((k) => !appSel || k === appSel).map((k) => {
                   const e = devs[k]
                   if (!e || !e.devices_30d) return null
                   const countries = Object.entries(e.countries_7d ?? {}).sort((a, b) => b[1] - a[1])
@@ -1122,14 +1218,17 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                 })}
               </section>
             )}
-            <LoginPanel />
+            <LoginPanel app={appSel} />
             <LoggingCheck />
           </>
         )}
 
         {tab === 'users' && (
           <section className="panel adm-users">
-            <h3 className="adm-h">사용자별 사용 현황 {total ? <small className="note">· {fmtNum(total)}명</small> : null}</h3>
+            <h3 className="adm-h">
+              사용자별 사용 현황 {total ? <small className="note">· {fmtNum(total)}명</small> : null}
+              {appSel && <small className="note"> · {APP_LABEL[appSel]}을 쓰는 사람</small>}
+            </h3>
             <form
               className="adm-search"
               onSubmit={(e) => {
@@ -1180,7 +1279,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                         </span>
                         <span className="adm-row-sub">
                           가입 {fmtDay(u.created_at)} · 로그인 {ago(u.last_sign_in)} · 공부 {ago(u.last_seen)}
-                          {(u.apps ?? '').includes('ko') && <> · {courseLabel(u.course, u.topik_level)}</>}
+                          {appSel && appSel !== 'ko' ? <> · {courseLabelAll(`${appSel}:${u.course}`)}</> : (u.apps ?? '').includes('ko') && <> · {courseLabel(u.course, u.topik_level)}</>}
                         </span>
                         <span className="adm-row-sub">📍 {placeLabel(u.geo_country, u.geo_city)}
                         </span>
@@ -1193,14 +1292,16 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
                   </li>
                 )
               })}
-              {!loading && users.length === 0 && <li className="note">아직 로그인한 사용자가 없어요</li>}
+              {!loading && !needSql && users.length === 0 && <li className="note">{appSel ? `${APP_LABEL[appSel]}을 쓰는 로그인 사용자가 없어요` : '아직 로그인한 사용자가 없어요'}</li>}
             </ul>
             {users.length < total && (
               <button className="btn btn-soft btn-block" onClick={more}>
                 더 보기 ({users.length}/{total})
               </button>
             )}
-            <p className="note">로그인(카카오·Facebook)한 사람의 원래 이름·로그인 방법이에요 (관리자만 봄). 활동·점수는 네 앱을 합친 값이에요. 로그인 없이 쓰는 사람은 📱 앱·로그인 탭에 기기 기준으로 나와요.</p>
+            <p className="note">
+              로그인(카카오·Facebook)한 사람의 원래 이름·로그인 방법이에요 (관리자만 봄). {appSel ? `활동·점수·코스는 ${APP_LABEL[appSel]} 기록만이에요 (앱 표시는 그 사람이 쓰는 모든 앱).` : '활동·점수는 네 앱을 합친 값이에요.'} 로그인 없이 쓰는 사람은 📱 앱·로그인 탭에 기기 기준으로 나와요.
+            </p>
           </section>
         )}
       </div>
@@ -1290,12 +1391,19 @@ export default function AdminScreen({ onClose }: { onClose?: () => void }) {
                 로그인
               </button>
             </form>
-            <button className="fb-btn" onClick={() => signInWithFacebook()}>
-              <span className="fb-logo" aria-hidden="true">
-                f
-              </span>{' '}
-              Facebook으로 로그인
-            </button>
+            {/* Facebook 로그인은 Meta 앱 심사 끝날 때까지 끔 (config FACEBOOK_LOGIN) */}
+            {FB_LOGIN_ON ? (
+              <button className="fb-btn" onClick={() => signInWithFacebook()}>
+                <span className="fb-logo" aria-hidden="true">
+                  f
+                </span>{' '}
+                Facebook으로 로그인
+              </button>
+            ) : (
+              <button className="btn btn-soft btn-block" onClick={() => signInWithKakao()}>
+                💬 카카오로 로그인
+              </button>
+            )}
             <p className="note">관리자 계정은 Supabase → Authentication → Users → Add user 로 만들고, SQL 한 줄로 관리자로 지정해요.</p>
           </section>
         )}

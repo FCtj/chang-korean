@@ -1,6 +1,7 @@
 // 발음 소리 + 효과음
 // 1순위: 녹음 파일(public/audio/<id>.mp3, AUDIO_READY 목록)
 //        라오스어판: 미리 만든 원어민 소리 audio-lo/<ttsKey>.mp3 (audio-lo/index.json 목록, tools/tts/gen-lao.mjs)
+//        한국어판: 미리 만든 자연스러운 한국어 소리 audio-ko/<ttsKey>.mp3 (tools/tts/gen-ko.mjs — Azure 신경망 음성)
 // 2순위: 안드로이드 앱 → 기기 TTS 엔진 (@capacitor-community/text-to-speech)
 //        웹 → 브라우저 음성 합성 (speechSynthesis)
 import { ED_INFO, EDITION, IS_KO } from './edition'
@@ -67,9 +68,10 @@ export function stopSpeaking() {
   }
 }
 
-// ───────── 라오스어판: 미리 만든 원어민 소리 (폰에 라오어 음성이 거의 없어서) ─────────
-// 갤럭시 앱(APK)에는 소리 파일을 넣지 않음 → 웹 사이트의 것을 씀 (인터넷이 없으면 기기 음성)
-const LO_AUDIO = native ? 'https://fctj.github.io/chang-korean/lo/audio-lo/' : 'audio-lo/'
+// ───────── 미리 만든 소리: 라오스어판(폰에 라오어 음성이 거의 없어서) · 한국어판(기기 음성보다 자연스럽게) ─────────
+// 갤럭시 앱(APK)에는 소리 파일을 넣지 않음 → 웹 사이트의 것을 씀 (인터넷이 없거나 아직 없는 말은 기기 음성)
+const PRE_DIR = EDITION === 'lo' ? 'lo/audio-lo/' : IS_KO ? 'audio-ko/' : ''
+const LO_AUDIO = !PRE_DIR ? '' : native ? `https://fctj.github.io/chang-korean/${PRE_DIR}` : PRE_DIR.replace(/^lo\//, '')
 let loIndex: Promise<Set<string>> | null = null
 function loAudioIndex(): Promise<Set<string>> {
   loIndex ??= fetch(`${LO_AUDIO}index.json`, { cache: 'no-cache' })
@@ -112,7 +114,7 @@ function audioFor(url: string): HTMLAudioElement {
 /** 곧 보여 줄 단어들의 소리를 미리 받아 둠 (녹음 파일 · 라오스어 원어민 소리가 있는 것만) */
 export async function preloadWords(words: Word[]): Promise<void> {
   for (const w of words) if (AUDIO_READY.has(w.id)) preloadUrl(`audio/${w.id}.mp3`)
-  if (EDITION !== 'lo') return
+  if (!LO_AUDIO) return
   const keys = await loAudioIndex()
   for (const w of words) {
     const key = ttsKey(speechOf(w))
@@ -144,7 +146,8 @@ let speakSeq = 0
 /** 텍스트를 읽어줌. 말이 끝나면(또는 최대 4초 후) resolve */
 export async function speakText(text: string, lang: Lang, rate = 0.9): Promise<void> {
   const my = ++speakSeq
-  if (EDITION === 'lo' && lang === 'ko') {
+  // 미리 만든 소리 (라오스어판 라오어 · 한국어판 한국어 — 두 판 모두 lang 'ko' 가 배우는 말)
+  if (LO_AUDIO && lang === 'ko') {
     stopSpeaking()
     if (await playLoAudio(text, rate, my)) return
     if (my !== speakSeq) return

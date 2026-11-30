@@ -359,7 +359,7 @@ export const S_AR: Record<StrKey, string> = {
   reviewSend: 'إرسال',
   reviewPh: 'اكتب معنى أكثر طبيعية',
   reviewDone: 'انتهت مراجعة هذه الوحدة! شكرًا 🙏',
-  reviewLogin: 'سجّل الدخول باستخدام Facebook للمساعدة في المراجعة',
+  reviewLogin: 'سجّل الدخول للمساعدة في المراجعة',
   reviewCurrent: 'المعنى الحالي',
   tabPoints: 'النقاط',
   myPoints: 'نقاطي',

@@ -1233,5 +1233,95 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('purpose: anon cannot read overview', e !== '')
 }
 
+// ───────── 관리자 현황판 앱별 보기 (p_app: null 전체 · ko · ja · en · lo) ─────────
+{
+  const err = async (fn) => {
+    try {
+      await fn()
+      return ''
+    } catch (e) {
+      return String(e.message ?? e)
+    }
+  }
+  const asAnon = async (fn) => {
+    await db.exec(`set role anon; select set_config('request.jwt.claim.sub', '', false);`)
+    try {
+      return await fn()
+    } finally {
+      await db.exec('reset role;')
+    }
+  }
+  const ov = async (app) => (await as(U.ploy, () => q('select admin_overview(30, $1) as o', [app]))).rows[0].o
+  const users = async (app) => (await as(U.ploy, () => q(`select * from admin_users(null, 'recent', 200, 0, $1)`, [app]))).rows
+  const fns = (await q(`select proname, count(*)::int n from pg_proc where pronamespace = 'public'::regnamespace and proname in ('admin_overview', 'admin_users', 'admin_access_places') group by proname order by proname`)).rows
+  check('app filter: one function per name (no overload left for supabase.rpc)', fns.length === 3 && fns.every((r) => r.n === 1), JSON.stringify(fns))
+  const priv = (await q(`select has_function_privilege('anon', 'public.admin_overview(int,text)', 'execute') a1, has_function_privilege('authenticated', 'public.admin_overview(int,text)', 'execute') a2,
+    has_function_privilege('anon', 'public.admin_users(text,text,int,int,text)', 'execute') u1, has_function_privilege('anon', 'public.admin_access_places(int,text)', 'execute') p1`)).rows[0]
+  check('app filter: anon cannot execute, authenticated can', !priv.a1 && priv.a2 && !priv.u1 && !priv.p1, JSON.stringify(priv))
+  const before = { all: await ov(null), ko: await ov('ko'), ja: await ov('ja'), lo: await ov('lo') }
+  check('app filter: null = same as before (no p_app)', JSON.stringify(before.all) === JSON.stringify((await as(U.ploy, () => q('select admin_overview(30) as o'))).rows[0].o))
+  // 한국어판 + 라오스어판을 함께 쓰는 새 사람
+  const L = 'ab000000-0000-4000-8000-0000000000a1'
+  await q(`insert into auth.users (id, raw_user_meta_data, raw_app_meta_data) values ($1, '{"name":"라오킴"}', '{"provider":"kakao"}')`, [L])
+  await as(L, () => q(`insert into edition_progress (user_id, app, data) values ($1, 'lo', '{"course":"daily"}')`, [L]))
+  await as(L, () => q(`select log_edition_activity('lo', (now() at time zone 'Asia/Seoul')::date, 120, 7, 1, 1)`))
+  await as(L, () => q(`select award_edition_points('lo', 'study', null, 10)`))
+  await q(`insert into daily_activity (user_id, day, study_seconds, words_seen, questions, sessions) values ($1, (now() at time zone 'Asia/Vientiane')::date, 60, 3, 0, 1)`, [L])
+  // 로그인 안 한 라오스어판 기기
+  const dev = 'ab000000-0000-4000-8000-0000000000d1'
+  await asAnon(() => q(`select log_device_activity($1, 'lo', (now() at time zone 'UTC')::date, 90, 4, 0, 1)`, [dev]))
+  const after = { all: await ov(null), ko: await ov('ko'), ja: await ov('ja'), lo: await ov('lo') }
+  const dd = (k, f) => after[k][f] - before[k][f]
+  check(
+    'app filter overview: new person counted in all · ko · lo, not ja',
+    dd('all', 'users') === 1 && dd('ko', 'users') === 1 && dd('lo', 'users') === 1 && dd('ja', 'users') === 0 && dd('lo', 'new_7d') === 1 && dd('ja', 'new_7d') === 0,
+    JSON.stringify({ all: dd('all', 'users'), ko: dd('ko', 'users'), ja: dd('ja', 'users'), lo: dd('lo', 'users') }),
+  )
+  check(
+    'app filter overview: study time / points only from that app',
+    dd('lo', 'seconds_7d') === 120 && dd('ko', 'seconds_7d') === 60 && dd('all', 'seconds_7d') === 180 && dd('ja', 'seconds_7d') === 0 && dd('lo', 'points_7d') === 10 && dd('ko', 'points_7d') === 0 && dd('all', 'points_7d') === 10,
+    JSON.stringify({ lo: [dd('lo', 'seconds_7d'), dd('lo', 'points_7d')], ko: [dd('ko', 'seconds_7d'), dd('ko', 'points_7d')] }),
+  )
+  check(
+    'app filter overview: devices not logged in only from that app',
+    dd('lo', 'anon_seconds_7d') === 90 && dd('ko', 'anon_seconds_7d') === 0 && dd('all', 'anon_seconds_7d') === 90 && dd('lo', 'anon_7d') === 1,
+    JSON.stringify({ lo: dd('lo', 'anon_seconds_7d'), ko: dd('ko', 'anon_seconds_7d') }),
+  )
+  check(
+    'app filter overview: courses of that app only',
+    Object.keys(after.lo.courses).length > 0 && Object.keys(after.lo.courses).every((k) => k.startsWith('lo:')) && after.lo.courses['lo:daily'] === 1 && Object.keys(after.ko.courses).every((k) => !k.includes(':')) && after.lo.app === 'lo',
+    JSON.stringify({ lo: after.lo.courses, ko: after.ko.courses }),
+  )
+  check('app filter overview: countries add up to users', Object.values(after.lo.countries).reduce((a, b) => a + b, 0) === after.lo.users, JSON.stringify(after.lo.countries))
+  // 사용자 목록
+  const lo = await users('lo')
+  const me = lo.find((r) => r.user_id === L)
+  check(
+    'app filter users: only people using that app, total matches overview',
+    lo.length > 0 && lo.every((r) => (r.apps ?? '').split(',').includes('lo')) && Number(lo[0].total) === lo.length && lo.length === after.lo.users,
+    JSON.stringify({ n: lo.length, total: lo[0]?.total, users: after.lo.users }),
+  )
+  check(
+    'app filter users: activity · points · course from that app only',
+    me && me.apps === 'ko,lo' && Number(me.study_seconds) === 120 && Number(me.words) === 7 && Number(me.points) === 10 && me.course === 'daily',
+    JSON.stringify(me),
+  )
+  const koMe = (await users('ko')).find((r) => r.user_id === L)
+  const allMe = (await users(null)).find((r) => r.user_id === L)
+  check('app filter users: ko shows Korean app numbers, all adds them up', koMe && Number(koMe.study_seconds) === 60 && Number(koMe.points) === 0 && allMe && Number(allMe.study_seconds) === 180 && Number(allMe.points) === 10, JSON.stringify({ ko: koMe?.study_seconds, all: allMe?.study_seconds }))
+  const ja = await users('ja')
+  check('app filter users: ja list has no lo-only people and counts match', !ja.some((r) => r.user_id === L) && ja.every((r) => (r.apps ?? '').includes('ja')) && ja.length === after.ja.users, JSON.stringify({ n: ja.length, users: after.ja.users }))
+  // 접속 위치
+  const today = (await q(`select (now() at time zone 'Asia/Vientiane')::date::text as d`)).rows[0].d
+  await asAnon(() => q(`select log_device_geo($1, 'lo', $2::date, 'LA', 'Pakse')`, [dev, today]))
+  const plo = (await as(U.ploy, () => q(`select admin_access_places(30, 'lo') as p`))).rows[0].p
+  const pja = (await as(U.ploy, () => q(`select admin_access_places(30, 'ja') as p`))).rows[0].p
+  check('app filter places: only that app', Object.keys(plo.by_app).every((k) => k === 'lo') && plo.cities.some((c) => c.city === 'Pakse') && !pja.cities.some((c) => c.city === 'Pakse'), JSON.stringify({ lo: plo.by_app, ja: pja.by_app }))
+  // 잘못된 앱 · 관리자 아님
+  check('app filter: bad app refused', (await err(() => as(U.ploy, () => q(`select admin_overview(30, 'xx')`)))).includes('bad_app'))
+  check('app filter: bad app refused (users)', (await err(() => as(U.ploy, () => q(`select * from admin_users(null, 'recent', 5, 0, 'xx')`)))).includes('bad_app'))
+  check('app filter: non-admin refused', (await err(() => as(L, () => q(`select admin_overview(30, 'lo')`)))).includes('not_admin'))
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
 process.exit(fails ? 1 : 0)

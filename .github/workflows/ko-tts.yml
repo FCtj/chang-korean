@@ -1,0 +1,86 @@
+# 한국어판 소리 만들기 (Microsoft Azure 신경망 음성 ko-KR-SunHiNeural) — 기기 음성 대신 자연스러운 소리
+# lao-tts.yml 과 같은 방식 · 같은 비밀값 (무료 요금제는 한 달 50만 자 — 한국어판 전체 약 10만 자)
+# - 저장소 Settings → Secrets and variables → Actions 에 AZURE_SPEECH_KEY (필수) · AZURE_SPEECH_REGION (선택, 예: koreacentral)
+# - 만든 mp3 는 'ko-audio' 브랜치에만 쌓음 (main 기록이 무거워지지 않게) → Pages 배포가 dist-web/audio-ko/ 로 넣음
+# - 이미 만든 소리는 건너뛰고 새 단어만 만듦. 무료 요금제는 1분에 20개 정도라 한 번에 다 못 만들면 다음 실행(매일)에 이어서
+# - 키는 이 작업 안에서만 씀 — 파일·로그에 남기지 않음
+name: Korean voice (Azure TTS)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 13 * * *' # 매일 (라오스 시간 밤 8시 47분쯤 — 라오어 소리 만들기와 겹치지 않게) — 남은 소리 이어서 · 새 단어
+  push:
+    branches: [main]
+    paths: ['src/data/*.ts', 'tools/tts/gen-ko.mjs', 'src/ttsKey.ts']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ko-tts
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 지금까지 만든 소리 (ko-audio 브랜치)
+        run: |
+          mkdir -p audio-ko
+          if git ls-remote --exit-code --heads origin ko-audio >/dev/null; then
+            git fetch --depth 1 origin ko-audio
+            git archive FETCH_HEAD | tar -x -C audio-ko
+          fi
+          ls audio-ko | wc -l
+      # 50분씩 만들고 그때마다 ko-audio 브랜치에 올리고 웹 다시 배포 → 자연스러운 소리가 조금씩 바로 들어감
+      - name: 새 소리 만들기 · 올리기 (50분마다)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GH_TOKEN: ${{ github.token }}
+          MAX_MINUTES: '50'
+        run: |
+          push() {
+            ( cd audio-ko
+              rm -rf .git
+              git init -q -b ko-audio
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+              # 브랜치가 있으면 그 위에 새 파일만 더함 (없으면 처음 만듦)
+              if git ls-remote --exit-code --heads origin ko-audio >/dev/null; then
+                git fetch -q --depth 1 origin ko-audio
+                git reset -q --soft FETCH_HEAD
+              fi
+              git add -A
+              if git diff --cached --quiet; then
+                echo "바뀐 소리 없음"
+                exit 1
+              fi
+              git commit -q -m "한국어 소리 $(ls *.mp3 2>/dev/null | wc -l)개"
+              git push -q origin ko-audio
+              rm -rf .git
+            ) && gh workflow run pages.yml --ref main && echo "올리고 웹 다시 배포함"
+          }
+          if [ -z "$AZURE_SPEECH_KEY" ]; then
+            echo "AZURE_SPEECH_KEY 비밀값이 없어요 — 목록만 다시 만듦"
+            node tools/tts/gen-ko.mjs audio-ko --index-only
+            push || true
+            exit 0
+          fi
+          for round in 1 2 3 4 5 6; do
+            echo "── $round 번째 50분 ──"
+            node tools/tts/gen-ko.mjs audio-ko 2>&1 | tee gen.log || true
+            push || true
+            # 다 만들었으면 끝 · 키·지역 문제면 실패로 표시 · 시간 제한으로 멈춘 게 아니면 끝
+            if grep -q "만들 것 0" gen.log; then break; fi
+            if grep -qE "키가 거절|지역을 찾지 못했|AZURE_SPEECH_KEY 가 없어요" gen.log; then exit 1; fi
+            if ! grep -q "시간 제한" gen.log; then break; fi
+          done

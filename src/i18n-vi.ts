@@ -353,7 +353,7 @@ export const S_VI: Record<StrKey, string> = {
   reviewSend: 'Gửi',
   reviewPh: 'Viết nghĩa tự nhiên hơn',
   reviewDone: 'Xong bài này! Cảm ơn bạn 🙏',
-  reviewLogin: 'Đăng nhập Facebook để kiểm tra',
+  reviewLogin: 'Đăng nhập để kiểm tra',
   reviewCurrent: 'Nghĩa hiện tại',
   tabPoints: 'Điểm',
   myPoints: 'Điểm của bạn',

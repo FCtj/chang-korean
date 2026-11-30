@@ -1,7 +1,7 @@
 // 서버 연결 (Supabase): Facebook 로그인 · 프로필 · 학습 기록 동기화 · 점수 · 랭킹(실시간)
 // 빌드할 때 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY 가 없으면 서버 없이(예시 랭킹) 동작합니다.
 // 설정 방법: docs/backend-setup.md
-import { EDITION, IS_KO } from './edition'
+import { EDITION, IS_KO, type Edition } from './edition'
 import { useSyncExternalStore } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { Capacitor } from '@capacitor/core'
@@ -80,17 +80,15 @@ export function useAuth(): AuthState {
 export type LoginProvider = 'facebook' | 'kakao'
 const SCOPES: Record<LoginProvider, string> = { facebook: 'public_profile', kakao: 'profile_nickname profile_image' }
 
-/** Facebook 로그인 버튼을 보일지: config FACEBOOK_LOGIN, 또는 주소에 ?fb=1 (이 기기에 기억, ?fb=0 으로 끔) */
+/** Facebook 로그인 버튼을 보일지: config FACEBOOK_LOGIN 만 (Meta 앱 심사 끝날 때까지 모든 판에서 끔 — 2026-11-30)
+ *  예전의 주소 ?fb=1 시험 스위치도 없앰 (기기에 남아 있던 기억도 지움) */
 export const FB_LOGIN_ON: boolean = (() => {
-  if (FACEBOOK_LOGIN) return true
   try {
-    const q = new URLSearchParams(window.location.search).get('fb')
-    if (q === '1') localStorage.setItem('chang-fb', '1')
-    if (q === '0') localStorage.removeItem('chang-fb')
-    return localStorage.getItem('chang-fb') === '1'
+    localStorage.removeItem('chang-fb')
   } catch {
-    return false
+    /* 무시 */
   }
+  return FACEBOOK_LOGIN
 })()
 
 /** 서버(Supabase)에 켜져 있는 로그인 방법 — 카카오는 대시보드에서 켜야 버튼이 보임, Facebook 은 FB_LOGIN_ON 일 때만 */
@@ -256,6 +254,8 @@ export async function syncPublicProfile() {
 // ───────── 관리자 · 사용 현황 (admin_* 함수는 서버에서 관리자만 허용) ─────────
 export interface AdminOverview {
   today: string
+  /** 앱별 보기로 부른 앱 (20261130000000_admin_app_filter.sql 부터, 전체면 null) */
+  app?: Edition | null
   users: number
   new_today: number
   new_7d: number
@@ -313,16 +313,20 @@ export interface AdminUserDetail {
   streak: number | null
 }
 export type AdminOrder = 'recent' | 'new' | 'points' | 'time' | 'suspect'
+/** 관리자 현황판 앱별 보기: null = 전체. p_app 은 앱을 골랐을 때만 보냄 → 새 SQL(20261130000000_admin_app_filter.sql) 실행 전에도 '전체'는 그대로 됨 */
+const appArg = (app?: Edition | null) => (app ? { p_app: app } : {})
+/** 앱별 보기 함수가 서버에 아직 없을 때의 오류 (SQL 실행 전) */
+export const isAppFilterMissing = (e: unknown) => /p_app|schema cache|could not find the function/i.test(String((e as Error)?.message ?? e))
 
-export async function adminOverview(days = 30): Promise<AdminOverview> {
+export async function adminOverview(days = 30, app: Edition | null = null): Promise<AdminOverview> {
   if (!supabase) throw new Error('no_backend')
-  const { data, error } = await supabase.rpc('admin_overview', { p_days: days })
+  const { data, error } = await supabase.rpc('admin_overview', { p_days: days, ...appArg(app) })
   if (error) throw new Error(error.message)
   return data as AdminOverview
 }
-export async function adminUsers(search: string, order: AdminOrder, limit = 50, offset = 0): Promise<AdminUser[]> {
+export async function adminUsers(search: string, order: AdminOrder, limit = 50, offset = 0, app: Edition | null = null): Promise<AdminUser[]> {
   if (!supabase) throw new Error('no_backend')
-  const { data, error } = await supabase.rpc('admin_users', { p_search: search || null, p_order: order, p_limit: limit, p_offset: offset })
+  const { data, error } = await supabase.rpc('admin_users', { p_search: search || null, p_order: order, p_limit: limit, p_offset: offset, ...appArg(app) })
   if (error) throw new Error(error.message)
   const num = (v: unknown) => Number(v ?? 0)
   return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
@@ -381,9 +385,9 @@ export type AccessPlaces = {
   people?: number
   anon_devices?: number
 }
-export async function adminAccessPlaces(days = 30): Promise<AccessPlaces> {
+export async function adminAccessPlaces(days = 30, app: Edition | null = null): Promise<AccessPlaces> {
   if (!supabase) throw new Error('no_backend')
-  const { data, error } = await supabase.rpc('admin_access_places', { p_days: days })
+  const { data, error } = await supabase.rpc('admin_access_places', { p_days: days, ...appArg(app) })
   if (error) throw new Error(error.message)
   return data as AccessPlaces
 }

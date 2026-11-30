@@ -352,7 +352,7 @@ export const S_TH: Record<StrKey, string> = {
   reviewSend: 'ส่ง',
   reviewPh: 'เขียนความหมายที่เป็นธรรมชาติกว่า',
   reviewDone: 'ตรวจบทนี้เสร็จแล้ว! ขอบคุณ 🙏',
-  reviewLogin: 'เข้าสู่ระบบด้วย Facebook เพื่อช่วยตรวจ',
+  reviewLogin: 'เข้าสู่ระบบเพื่อช่วยตรวจ',
   reviewCurrent: 'ความหมายตอนนี้',
   tabPoints: 'พอยต์',
   myPoints: 'พอยต์ของฉัน',

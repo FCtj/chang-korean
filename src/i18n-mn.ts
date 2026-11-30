@@ -353,7 +353,7 @@ export const S_MN: Record<StrKey, string> = {
   reviewSend: 'Илгээх',
   reviewPh: 'Илүү байгалийн утгыг бичнэ үү',
   reviewDone: 'Энэ хичээлийг шалгаж дууслаа! Баярлалаа 🙏',
-  reviewLogin: 'Шалгахын тулд Facebook-ээр нэвтэрнэ үү',
+  reviewLogin: 'Шалгахын тулд нэвтэрнэ үү',
   reviewCurrent: 'Одоогийн утга',
   tabPoints: 'Оноо',
   myPoints: 'Миний оноо',
