@@ -1,11 +1,12 @@
 // '?' 설명 창: 단어 · 발음 · 뜻 + 예문(한국어 · 발음 · 내 언어) + 사용 팁
 import { IS_KO } from '../edition'
 import { useApp } from '../ctx'
-import { translation, type Word } from '../data/words'
+import { translation, type Native, type Word } from '../data/words'
 import { useExample } from '../examples'
 import { ED_LALA, ED_LALA_LAWS, ED_SRC } from '../data/tracks'
 import { laoNormalize } from '../lao'
 import { colorTranslation, GlossRow, laoLine, laoTokens } from '../laoSentence'
+import { koAlign, koAlignLine, koAlignTr, KoAlignRow, PosLegend } from '../koSentence'
 import type { ExampleLine } from '../data/example-types'
 import { localPron } from '../pron'
 import { useStore } from '../store'
@@ -92,6 +93,22 @@ function PhraseParts({ text, tr }: { text: string; tr: string }) {
   )
 }
 
+/** 한국어판 상황 문장: 어절마다 품사 색 · 번호 ↔ 내 언어 번역 속 같은 뜻 (src/data/ko-align.ts) */
+function KoPhraseParts({ text, tr, n }: { text: string; tr: string; n: Native }) {
+  const { t } = useApp()
+  const toks = koAlign(text, n)
+  if (!toks) return null
+  return (
+    <div className="wh-ex ka-box">
+      <span className="wh-label">{t('partsTitle')}</span>
+      <p className="wh-ex-ko ko ka-line">{koAlignLine(text, toks)}</p>
+      <KoAlignRow toks={toks} n={n} />
+      <p className={`wh-ex-tr ka-line nf-${n}`}>{koAlignTr(tr, toks)}</p>
+      <PosLegend toks={toks} t={t} />
+    </div>
+  )
+}
+
 /** 판 단어의 출처 — 단어 id 't-daily-7-vl-01-03' 의 트랙(daily-7)과 말로 찾음 */
 const srcOf = (w: Word): string | undefined => {
   const m = /^t-(daily-\d+)-/.exec(w.roundId ?? '')
@@ -135,6 +152,8 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
         {!IS_KO && <LalaBox term={word.ko} />}
         {/* 라오스어판 상황 문장: 낱말 풀이 (낱말 · 발음 · 뜻 같은 색) */}
         {word.kind === 'phrase' && !IS_KO && <PhraseParts text={word.ko} tr={translation(word)} />}
+        {/* 한국어판 상황 문장: 낱말 풀이 (품사 색 · 번호 = 번역 속 같은 뜻) */}
+        {word.kind === 'phrase' && IS_KO && <KoPhraseParts text={word.ko} tr={translation(word)} n={n} />}
         {word.kind !== 'phrase' && (
           <div className="wh-ex">
             <span className="wh-label">💬 {t('exampleLabel')}</span>

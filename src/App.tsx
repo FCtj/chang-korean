@@ -4,7 +4,7 @@ import { ED_INFO, EDITION, IS_KO } from './edition'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { makeT } from './i18n'
-import { update, useStore } from './store'
+import { initRankSeen, update, useStore } from './store'
 import { applyUpdate, useUpdateReady } from './update'
 import { NEWS, NEWS_ID } from './data/news'
 import { personalizeCountry } from './data/country-words'
@@ -50,6 +50,7 @@ export default function App() {
   // 관리자가 '제외'한 카드 목록 받기 (다음에 열 때 단원에서 빠짐)
   // 앱을 열 때: 관리자가 '제외'한 카드 목록 받기 · 접속 위치(대략, 하루 한 번)
   useEffect(() => {
+    initRankSeen()
     refreshExcluded()
     reportGeo().catch(() => {})
   }, [])

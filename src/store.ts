@@ -123,6 +123,8 @@ export interface State {
   totalPoints: number
   /** 오늘의 미션: 오늘 센 것 (카드 · 외웠어요 · 맞힌 문제 · 공부 초) + 오늘 고른 미션 + 끝낸 미션 id */
   today: TodayCount
+  /** 축하한 계급 (계급이 오르면 한 번 축하) — 0 = 아직 기억 안 함 */
+  rankSeen: number
 }
 
 // ───────── 포인트 규칙 (docs/points-plan: 공부를 '증명'했을 때만) ─────────
@@ -223,6 +225,7 @@ function initial(): State {
     cheat: { correct: 0, fast: 0, hourCaps: 0 },
     totalPoints: 0,
     today: { day: '', cards: 0, marks: 0, correct: 0, sec: 0, missions: [], done: [] },
+    rankSeen: 0,
   }
   // 일본어·영어판: 화면·뜻은 한국어, 시작 화면(언어·나라 고르기) 없이 바로 체험 → 시험 코스
   return IS_KO ? base : { ...base, started: true, ui: 'ko', native: 'lo', country: 'ZZ', course: 'topik', newsSeen: NEWS_ID }
@@ -254,40 +257,46 @@ function load(): State {
       const parsed = JSON.parse(raw) as Partial<State> & { v?: number }
       const base = initial()
       let merged: State = { ...base, ...parsed, v: 5, settings: { ...base.settings, ...(parsed.settings ?? {}) } }
-      // 공부한 날 기록이 생기기 전 사용자: 이번 달 도장 + 마지막 공부한 날로 시작
-      if (!Array.isArray(parsed.studyDays)) merged.studyDays = [...new Set([...(parsed.stamps ?? []), ...(parsed.lastStudyDay ? [parsed.lastStudyDay] : [])])].sort()
-      // 연속 일수는 공부한 날 기록으로 다시 셈 (예전 값은 문제 세트를 끝낸 날만 세서 틀림 · 끊긴 줄도 반영)
-      // 하루 활동 기록(카드를 본 날 · 문제를 푼 날)도 공부한 날로 — 예전에는 카드를 보기만 한 날이 빠졌음
-      merged.studyDays = withActiveDays(merged.studyDays, merged.activity)
-      merged.streak = streakOf(merged.studyDays)
-      // 체험이 생기기 전에 이미 시작한 사람은 체험을 건너뜀
-      if (parsed.introDone === undefined) merged.introDone = !!parsed.started
-      // 코스·TOPIK 급은 아는 값만
-      // 예전 코스 '한국 일자리'·'식당 알바' → 일·알바 코스의 그 트랙
-      const oldCourse = merged.course as string | null
-      if (oldCourse === 'work' || oldCourse === 'restaurant') merged = { ...merged, course: 'job', jobTrack: oldCourse }
-      if (!isJobTrack(merged.jobTrack ?? '')) merged.jobTrack = ''
-      if (merged.course !== null && !COURSE_IDS.includes(merged.course)) merged.course = null
-      if (!(merged.topikLevel >= 1 && merged.topikLevel <= (IS_KO ? 6 : LEVELS.length))) merged.topikLevel = 1
-      // 나라는 라오스 · 태국 · 베트남 · 몽골 · 레바논 · 기타만
-      if (!['LA', 'TH', 'VN', 'MN', 'LB', 'ZZ'].includes(merged.country)) merged.country = 'ZZ'
-      // v0.8 이전 기록(라오어만 있던 때)은 라오어로
-      if (!parsed.native || !NATIVES.includes(parsed.native)) merged.native = 'lo'
-      // v2 → v3: 예전 기본값(같은 5개를 3번 반복)은 '순서대로 계속'으로 바꿈
-      if ((parsed.v ?? 0) < 3 && merged.settings.reps === 3) merged.settings = { ...merged.settings, reps: 1 }
-      // v4 → v5: 예전에 외운 단어는 STEP 1(5개씩)에서 외운 것으로 옮김
-      if ((parsed.v ?? 0) < 5 && parsed.known) {
-        const stepKnown: State['stepKnown'] = {}
-        for (const [id, ts] of Object.entries(parsed.known)) {
-          const key = `${id.split('-')[0]}#1`
-          stepKnown[key] = { ...(stepKnown[key] ?? {}), [id]: ts }
+      // 아래 정리 중 하나가 실패해도 저장된 기록은 그대로 씀 (예전에는 처음 상태로 돌아가 저장된 기록을 덮을 수 있었음 — 2026-12-01)
+      // 주의: load() 는 이 파일이 처음 읽힐 때 돌아서, 이 아래에서 부르는 함수는 function 으로 (const 는 아직 준비 전)
+      try {
+        // 공부한 날 기록이 생기기 전 사용자: 이번 달 도장 + 마지막 공부한 날로 시작
+        if (!Array.isArray(parsed.studyDays)) merged.studyDays = [...new Set([...(parsed.stamps ?? []), ...(parsed.lastStudyDay ? [parsed.lastStudyDay] : [])])].sort()
+        // 연속 일수는 공부한 날 기록으로 다시 셈 (예전 값은 문제 세트를 끝낸 날만 세서 틀림 · 끊긴 줄도 반영)
+        // 하루 활동 기록(카드를 본 날 · 문제를 푼 날)도 공부한 날로 — 예전에는 카드를 보기만 한 날이 빠졌음
+        merged.studyDays = withActiveDays(merged.studyDays, merged.activity)
+        merged.streak = streakOf(merged.studyDays)
+        // 체험이 생기기 전에 이미 시작한 사람은 체험을 건너뜀
+        if (parsed.introDone === undefined) merged.introDone = !!parsed.started
+        // 코스·TOPIK 급은 아는 값만
+        // 예전 코스 '한국 일자리'·'식당 알바' → 일·알바 코스의 그 트랙
+        const oldCourse = merged.course as string | null
+        if (oldCourse === 'work' || oldCourse === 'restaurant') merged = { ...merged, course: 'job', jobTrack: oldCourse }
+        if (!isJobTrack(merged.jobTrack ?? '')) merged.jobTrack = ''
+        if (merged.course !== null && !COURSE_IDS.includes(merged.course)) merged.course = null
+        if (!(merged.topikLevel >= 1 && merged.topikLevel <= (IS_KO ? 6 : LEVELS.length))) merged.topikLevel = 1
+        // 나라는 라오스 · 태국 · 베트남 · 몽골 · 레바논 · 기타만
+        if (!['LA', 'TH', 'VN', 'MN', 'LB', 'ZZ'].includes(merged.country)) merged.country = 'ZZ'
+        // v0.8 이전 기록(라오어만 있던 때)은 라오어로
+        if (!parsed.native || !NATIVES.includes(parsed.native)) merged.native = 'lo'
+        // v2 → v3: 예전 기본값(같은 5개를 3번 반복)은 '순서대로 계속'으로 바꿈
+        if ((parsed.v ?? 0) < 3 && merged.settings.reps === 3) merged.settings = { ...merged.settings, reps: 1 }
+        // v4 → v5: 예전에 외운 단어는 STEP 1(5개씩)에서 외운 것으로 옮김
+        if ((parsed.v ?? 0) < 5 && parsed.known) {
+          const stepKnown: State['stepKnown'] = {}
+          for (const [id, ts] of Object.entries(parsed.known)) {
+            const key = `${id.split('-')[0]}#1`
+            stepKnown[key] = { ...(stepKnown[key] ?? {}), [id]: ts }
+          }
+          merged.stepKnown = stepKnown
+          merged.lastChunk = {}
+          for (const r of ROUNDS) if (r.words.every((w) => stepKnown[`${r.id}#1`]?.[w.id])) merged.steps = { ...merged.steps, [r.id]: 2 }
         }
-        merged.stepKnown = stepKnown
-        merged.lastChunk = {}
-        for (const r of ROUNDS) if (r.words.every((w) => stepKnown[`${r.id}#1`]?.[w.id])) merged.steps = { ...merged.steps, [r.id]: 2 }
+        // TOPIK 단원 정리: 예전 단원 끝에 덧붙였던 단어를 '필수 단어' 단원으로 옮김 → 외운 기록·문제 기록도 새 id 로
+        merged = moveWordIds(merged)
+      } catch (e) {
+        console.warn('load: 기록 정리 중 오류 — 저장된 기록은 그대로', e)
       }
-      // TOPIK 단원 정리: 예전 단원 끝에 덧붙였던 단어를 '필수 단어' 단원으로 옮김 → 외운 기록·문제 기록도 새 id 로
-      merged = moveWordIds(merged)
       return merged
     }
   } catch {
@@ -507,6 +516,7 @@ export function setStepKnown(w: Word, step: number, on: boolean): { points: numb
   const points = first ? addCapped(CARD_POINT) : 0
   if (first && !points) update((s) => markStudyDay(s))
   if (first) bumpToday('marks')
+  if (on) checkRank()
   return { points, stepDone }
 }
 
@@ -568,6 +578,43 @@ export function currentTierNo(s: State): number {
   let t = 1
   for (const tier of TIERS) if (s.passedTiers.includes(tier.no)) t = tier.no + 1
   return Math.min(t, TIERS.length)
+}
+
+/** 계급(🐣 → 🐰 → 🦊 → 🐯 → 🐲)을 올리는 외운 단어 수 — 기초 과정 계급마다 단어 수(112 · 321 · 554 · 760 누적)와 비슷하게 */
+export const RANK_WORDS = [0, 100, 300, 550, 750]
+/** 내 계급: 기초 과정은 승급시험(currentTierNo), 다른 코스(TOPIK · 일·알바 · 육아 · 국적 …)는 외운 단어 수 — 둘 중 높은 것
+ *  (예전에는 기초 과정 승급시험으로만 올라서 다른 코스 사람은 늘 1계급이었음). 기초 과정 단원 열림은 그대로 currentTierNo */
+export function rankOf(s: State): number {
+  const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
+  let byWords = 1
+  RANK_WORDS.forEach((n, i) => {
+    if (words >= n) byWords = i + 1
+  })
+  return Math.max(currentTierNo(s), Math.min(byWords, TIERS.length))
+}
+/** 다음 계급까지 남은 단어 (다른 코스 기준, 마지막이면 0) */
+export function wordsToNextRank(s: State): number {
+  const r = rankOf(s)
+  if (r >= TIERS.length) return 0
+  const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
+  return Math.max(0, RANK_WORDS[r] - words)
+}
+/** 계급이 오르면 한 번 축하 (미션 알림 띠로) — 처음 열 때는 지금 계급을 기억만 */
+function checkRank() {
+  const r = rankOf(state)
+  const seen = state.rankSeen ?? 0
+  if (r <= seen) return
+  update((st) => ({ ...st, rankSeen: r }))
+  if (seen > 0 && IS_KO) missionCbs.forEach((cb) => cb({ pts: 0, all: false, rank: r }))
+}
+/** 앱을 연 뒤(데이터를 다 불러온 뒤) 지금 계급을 기억만 — load() 안에서 부르면 단어 데이터가 아직 준비 전일 수 있음 */
+export function initRankSeen() {
+  if (state.rankSeen) return
+  try {
+    update((st) => ({ ...st, rankSeen: rankOf(st) }))
+  } catch {
+    /* 계급은 다음 '외웠어요' 때 다시 */
+  }
 }
 
 export function chunkCount(round: Round) {
@@ -735,7 +782,7 @@ export function learningRecord(s: State) {
     streak: streakOf(s.studyDays),
     words: Object.keys(s.known).length,
     rounds: s.passedRounds.length,
-    tier: currentTierNo(s),
+    tier: rankOf(s),
     best,
     consistency: Math.round((recent / 30) * 100),
     since: s.studyDays[0] ?? '',
@@ -835,6 +882,7 @@ export function recordAnswer(wordId: string, ok: boolean) {
     else delete known[wordId]
     return { ...s, wordStats: { ...s.wordStats, [wordId]: next }, known }
   })
+  if (ok) checkRank()
 }
 
 /** 공부 한 번을 끝냈을 때 → 오늘 도장(하루 1개)과 연속 학습일 갱신. 새 도장이면 true */
@@ -949,7 +997,7 @@ export function missionProgress(t: TodayCount, m: Mission): number {
   return m.kind === 'min' ? Math.floor(t.sec / 60) : t[m.kind]
 }
 
-export type MissionEvent = { mission?: Mission; pts: number; all: boolean }
+export type MissionEvent = { mission?: Mission; pts: number; all: boolean; rank?: number }
 const missionCbs = new Set<(e: MissionEvent) => void>()
 /** 미션을 끝냈을 때 알림 (App 의 미션 알림 띠) */
 export function onMission(cb: (e: MissionEvent) => void): () => void {

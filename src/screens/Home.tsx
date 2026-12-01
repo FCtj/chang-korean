@@ -5,7 +5,7 @@ import { hasVoice, openVoiceInstall } from '../audio'
 import { Capacitor } from '@capacitor/core'
 import { TIERS, PACKS, PROMO_QUESTIONS, type Round } from '../data/words'
 import { useApp } from '../ctx'
-import { courseUnits, currentCourse, currentJobTrack, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, streakOf, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
+import { courseUnits, currentCourse, currentJobTrack, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, rankOf, streakOf, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
 import { Avatar, Elephant, Icon, ProgressBar, TIER_ACC, TopBar, pastel, shuffle, useCountUp } from '../ui'
 import { backendReady, useAuth } from '../backend'
 import { GenderPicker } from './ProfileFields'
@@ -23,7 +23,8 @@ import { RankAnimal } from '../rankAnimals'
 export default function Home() {
   const s = useStore()
   const { t, tf, ui, push, home } = useApp()
-  const tierNo = currentTierNo(s)
+  // 계급 = 기초 과정 승급 또는 다른 코스 외운 단어 수 (rankOf)
+  const tierNo = rankOf(s)
   const tier = TIERS.find((x) => x.no === tierNo)!
   const cur = nextUnit(s)
   const course = currentCourse(s)

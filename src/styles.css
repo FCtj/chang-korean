@@ -10289,3 +10289,114 @@ body {
   color: var(--pink-deep);
   word-break: break-all;
 }
+
+/* ───────── 한국어판 문장 풀이 (koSentence.tsx): 품사 색 + 번호 ↔ 번역 속 같은 뜻 ───────── */
+:root {
+  --pos-n: #2f6fdb;
+  --pos-v: #d23f6e;
+  --pos-a: #1f8f66;
+  --pos-d: #c46a08;
+  --pos-m: #7b52c7;
+  --pos-i: #11808f;
+  --pos-x: #7a7a86;
+}
+:root[data-theme='carbon'] {
+  --pos-n: #8fb4ff;
+  --pos-v: #ff8fb1;
+  --pos-a: #6fd7a8;
+  --pos-d: #ffb866;
+  --pos-m: #c3a6ff;
+  --pos-i: #6fd3e0;
+  --pos-x: #b4b4be;
+}
+.pos-n {
+  --pc: var(--pos-n);
+}
+.pos-v {
+  --pc: var(--pos-v);
+}
+.pos-a {
+  --pc: var(--pos-a);
+}
+.pos-d {
+  --pc: var(--pos-d);
+}
+.pos-m {
+  --pc: var(--pos-m);
+}
+.pos-i {
+  --pc: var(--pos-i);
+}
+.pos-x {
+  --pc: var(--pos-x);
+}
+.ka-line {
+  line-height: 2;
+}
+.ka {
+  color: var(--pc);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--pc) 11%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--pc) 55%, transparent);
+  border-radius: 6px 6px 2px 2px;
+  padding: 0 2px;
+  margin: 0 1px;
+}
+.ka-no {
+  font-size: 0.62em;
+  font-weight: 800;
+  margin-left: 1px;
+  vertical-align: super;
+  line-height: 0;
+  opacity: 0.85;
+}
+.ka-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.ka-chip {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 3px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--pc) 45%, transparent);
+  background: color-mix(in srgb, var(--pc) 8%, var(--surface));
+}
+.ka-chip .ka-no {
+  grid-row: 1;
+  color: var(--pc);
+  vertical-align: baseline;
+  font-size: 0.72rem;
+}
+.ka-chip b {
+  grid-row: 1;
+  color: var(--pc);
+  font-size: 0.98rem;
+}
+.ka-chip small {
+  grid-column: 1 / -1;
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+.ka-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.ka-leg::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 4px;
+  background: var(--pc);
+  vertical-align: middle;
+}

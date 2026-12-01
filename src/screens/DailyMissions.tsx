@@ -6,6 +6,8 @@ import { missionProgress, onMission, todayOf, useStore, MISSION_ALL_BONUS, MISSI
 import { SCORE_SHOWN } from '../config'
 import { sfx } from '../audio'
 import { fireworks } from '../fx'
+import { RANK_ANIMALS } from '../mascot'
+import { loc } from '../i18n'
 
 const ICON: Record<Mission['kind'], string> = { cards: '🃏', marks: '✅', min: '⏱️', correct: '🎯' }
 
@@ -59,14 +61,14 @@ export default function DailyMissions() {
 
 /** 미션을 끝내면 화면 위에 2.6초 동안 뜨는 띠 (어느 화면에서든) */
 export function MissionToast() {
-  const { t } = useApp()
+  const { t, tf, ui } = useApp()
   const label = useMissionLabel()
   const [ev, setEv] = useState<(MissionEvent & { key: number }) | null>(null)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
     const off = onMission((e) => {
       setEv({ ...e, key: Date.now() + Math.random() })
-      if (e.all) {
+      if (e.all || e.rank) {
         sfx.fanfare()
         fireworks(5)
       } else sfx.levelUp()
@@ -79,6 +81,21 @@ export function MissionToast() {
     }
   }, [])
   if (!ev) return null
+  // 계급이 올랐을 때 (다른 코스는 외운 단어 수로)
+  if (ev.rank) {
+    const a = RANK_ANIMALS[Math.min(RANK_ANIMALS.length, ev.rank) - 1]
+    return (
+      <div key={ev.key} className="dm-toast all" role="status" aria-live="polite">
+        <span className="dm-toast-icon" aria-hidden="true">
+          {a.emoji}
+        </span>
+        <span className="dm-toast-text">
+          <b>{tf('becameAnimal', loc(a.name, ui))}</b>
+          <span>{tf('tierN', ev.rank)}</span>
+        </span>
+      </div>
+    )
+  }
   return (
     <div key={ev.key} className={ev.all ? 'dm-toast all' : 'dm-toast'} role="status" aria-live="polite">
       <span className="dm-toast-icon" aria-hidden="true">
