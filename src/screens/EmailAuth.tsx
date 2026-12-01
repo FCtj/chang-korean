@@ -240,13 +240,13 @@ export function PasswordRecovery() {
 }
 
 /** '✉️ 메일로 가입 · 로그인' 버튼 하나 — 누르면 위 창 (처음 화면 · 체험 · 소개 장면의 로그인 링크 자리) */
-export function EmailEntry({ className = 'link-btn center', before, onDone, start }: { className?: string; before?: () => void; onDone?: () => void; start?: 'signup' | 'login' }) {
+export function EmailEntry({ className = 'link-btn center', before, onDone, start, label }: { className?: string; before?: () => void; onDone?: () => void; start?: 'signup' | 'login'; label?: string }) {
   const { t } = useApp()
   const [open, setOpen] = useState(false)
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}>
-        {t('emailStart')}
+        {label ?? t('emailStart')}
       </button>
       {open && <EmailAuth onClose={() => setOpen(false)} before={before} onDone={onDone} start={start} />}
     </>

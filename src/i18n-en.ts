@@ -212,7 +212,7 @@ export const S_EN: Record<StrKey, string> = {
   rankLive: 'Live · Today',
   rankMonth: 'This month',
   scopeAll: 'All',
-  joinRanking: 'Log in with Kakao to get on the ranking (for now, your record is kept only on this phone)',
+  joinRanking: "Sign up or log in with email to get on the ranking (for now, your record is kept only on this phone)",
   noRanks: 'No scores yet. Be the first one to shine!',
   rankError: "Couldn't load the ranking",
   retry: 'Try again',

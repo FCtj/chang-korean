@@ -199,7 +199,7 @@ export const S_VI: Record<StrKey, string> = {
   rankLive: 'Trực tiếp · Hôm nay',
   rankMonth: 'Tháng này',
   scopeAll: 'Tất cả',
-  joinRanking: 'Hãy đăng nhập bằng Kakao để có tên trong bảng xếp hạng (hiện tại chỉ lưu trên điện thoại này)',
+  joinRanking: "Đăng ký hoặc đăng nhập bằng email để có tên trong bảng xếp hạng (hiện tại chỉ lưu trên điện thoại này)",
   noRanks: 'Chưa có điểm nào. Hãy là người đầu tiên nhé!',
   rankError: 'Không tải được bảng xếp hạng',
   retry: 'Thử lại',

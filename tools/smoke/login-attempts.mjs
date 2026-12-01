@@ -9,12 +9,15 @@ const srv = http.createServer((req, res) => {
   if (!p.startsWith('/chang-korean/')) return res.writeHead(404).end()
   p = p.slice('/chang-korean'.length)
   if (p.endsWith('/')) p += 'index.html'
+  // 파일을 먼저 읽고 머리말 (없는 파일 — 예: 일본어판 소리 목록 audio-ja/index.json — 이면 404)
+  let body
   try {
-    res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
-    res.end(readFileSync(`${ROOT}/dist-web${p}`))
+    body = readFileSync(`${ROOT}/dist-web${p}`)
   } catch {
-    res.writeHead(404).end()
+    return res.writeHead(404).end()
   }
+  res.writeHead(200, { 'content-type': p.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
+  res.end(body)
 }).listen(8767)
 const APP = 'http://localhost:8767/chang-korean/ja/'
 const b = await chromium.launch()

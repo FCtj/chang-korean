@@ -509,11 +509,11 @@ export function LoginButtons({ big = false, before }: { big?: boolean; before?: 
   const { t } = useApp()
   const p = useProviders()
   const kakao = p.kakao ? (
-    <button key="kakao" className={big ? 'kakao-btn big' : 'kakao-btn'} onClick={() => {
+    <button key="kakao" className="kakao-btn kakao-sub" onClick={() => {
         before?.()
         signInWithKakao()
       }}>
-      <svg className="kakao-logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <svg className="kakao-logo" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <path d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.65 1.75 4.98 4.38 6.31l-.9 3.33c-.08.3.26.54.52.37l3.97-2.63c.5.06 1.01.1 1.53.1 5.25 0 9.5-3.36 9.5-7.48S17.25 3.5 12 3.5Z" fill="#191919" />
       </svg>
       {t('kakaoLogin')}
@@ -521,14 +521,20 @@ export function LoginButtons({ big = false, before }: { big?: boolean; before?: 
   ) : null
   const fb =
     FB_LOGIN_ON && p.facebook !== false ? (
-      <button key="fb" className={big ? 'fb-btn big' : 'fb-btn'} onClick={() => {
+      <button key="fb" className="fb-btn fb-sub" onClick={() => {
           before?.()
           signInWithFacebook()
         }}>
         <span className="fb-logo" aria-hidden="true">f</span> {t('fbLogin')}
       </button>
     ) : null
-  // ✉️ 메일 가입 · 로그인이 먼저 (2026-12-01), 카카오 · Facebook 은 그 아래 (예전에 그걸로 가입한 사람)
+  // ✉️ 메일 가입 · 로그인이 대표 단추 (2026-12-01) — 카카오 · Facebook 은 아래 작은 글자 (예전에 그걸로 가입한 사람)
   const email = <EmailEntry key="email" className={big ? 'btn btn-pink btn-block btn-big email-btn' : 'btn btn-pink btn-block email-btn'} before={before} onDone={before} />
-  return <div className="login-buttons">{IS_KO ? [email, fb, kakao] : [email, kakao, fb]}</div>
+  const others = [kakao, fb].filter(Boolean)
+  return (
+    <div className="login-buttons">
+      {email}
+      {others.length > 0 && <div className="login-others">{IS_KO ? [fb, kakao] : [kakao, fb]}</div>}
+    </div>
+  )
 }

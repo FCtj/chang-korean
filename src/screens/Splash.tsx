@@ -193,7 +193,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         <button className={last ? 'btn btn-pink btn-block btn-big sp-go pulse' : 'btn btn-pink btn-block btn-big sp-go'} onClick={done}>
           ▶ {t('spStart')}
         </button>
-        {canLogin && <EmailEntry className="link-btn center sp-login" start="login" before={markSeen} onDone={done} />}
+        {canLogin && <EmailEntry className="btn btn-soft btn-block email-btn sp-login" label={t('emailStart')} before={markSeen} onDone={done} />}
       </div>
     </div>
   )

@@ -195,7 +195,7 @@ export default function Onboarding() {
           {SIMPLE_MODE && backendReady && !loggedIn && (
             <>
               {/* ✉️ 메일 가입 · 로그인 (창 아래에 카카오도) — 고른 언어 · 나라는 먼저 저장 */}
-              <EmailEntry className="link-btn center fb-link" before={() => update((s) => ({ ...s, ui, native, country }))} onDone={() => update((s) => ({ ...s, ui, native, country }))} />
+              <EmailEntry className="btn btn-soft btn-block email-btn" before={() => update((s) => ({ ...s, ui, native, country }))} onDone={() => update((s) => ({ ...s, ui, native, country }))} />
               {auth.error && (
                 <p className="note center err">
                   {t(loginErrorKey(auth.error))}

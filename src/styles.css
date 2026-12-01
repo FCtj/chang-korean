@@ -10443,3 +10443,32 @@ body {
   font-size: 1rem;
   padding: 8px 0;
 }
+
+/* 로그인: ✉️ 메일이 대표 단추, 카카오 · Facebook 은 아래 작은 글자 단추 (2026-12-01) */
+.login-others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+.kakao-btn.kakao-sub,
+.fb-btn.fb-sub {
+  width: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
+}
+.kakao-btn.kakao-sub .kakao-logo path {
+  fill: currentColor;
+}
+.sp-cta .email-btn {
+  margin-top: 2px;
+}
