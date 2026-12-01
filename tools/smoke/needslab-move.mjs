@@ -63,8 +63,9 @@ check((await p.evaluate(() => localStorage.getItem('chang-korean:v2')))?.include
 // 회사 소개 · 앱 링크
 await p.goto('https://needslab.co.kr/')
 await p.waitForTimeout(800)
-const links = await p.$$eval('a.open', (as) => as.map((a) => a.getAttribute('href')))
-check(JSON.stringify(links) === JSON.stringify(['/ko/', '/ja/', '/en/', '/lo/']), `회사 소개 앱 링크 ${links.join(' ')}`)
+// 홈페이지(2026-12 개편)는 앱 링크가 상대 주소(ko/ …) — 실제로 가는 곳(/ko/ /ja/ /en/ /lo/)이 다 있는지
+const links = [...new Set(await p.$$eval('a[href]', (as) => as.map((a) => new URL(a.href).pathname).filter((x) => /^\/(ko|ja|en|lo)\/$/.test(x))))].sort()
+check(JSON.stringify(links) === JSON.stringify(['/en/', '/ja/', '/ko/', '/lo/']), `회사 소개 앱 링크 ${links.join(' ')}`)
 await p.screenshot({ path: `${OUT}/needslab-home.png` })
 console.log('page errors:', errors.length ? errors : 'none')
 await b.close()
