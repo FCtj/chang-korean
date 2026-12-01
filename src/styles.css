@@ -8223,7 +8223,8 @@ body {
 }
 
 /* ── 홈: 내 코스 → 이어서 공부 → 단원 전체 보기 (단원 목록은 따로 한 화면) ── */
-.all-units {
+.all-units,
+.pz-entry {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -8244,7 +8245,8 @@ body {
 .all-units > span[aria-hidden] {
   font-size: 1.4rem;
 }
-.all-units-label {
+.all-units-label,
+.pz-entry-label {
   flex: 1;
 }
 /* 코스 바꾸기 창 ② 일 종류 · 급 고르기 */
@@ -8903,14 +8905,14 @@ body {
 
 /* 면: 1px 선 · 부드러운 그림자 · 조금 덜 둥글게 */
 :root[data-look='fancy']
-  :is(.panel, .tier, .opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .input, .seg, .onboard-card, .level-card, .result-hero, .feedback, .celebrate-card, .sticker-grid, .cup, .mini-stamps, .iw, .step, .cchip, .pill, .gender-btn, .my-rank, .me-card, .course-head, .all-units, .wchip, .course-card) {
+  :is(.panel, .tier, .opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .input, .seg, .onboard-card, .level-card, .result-hero, .feedback, .celebrate-card, .sticker-grid, .cup, .mini-stamps, .iw, .step, .cchip, .pill, .gender-btn, .my-rank, .me-card, .course-head, .all-units, .pz-entry, .wchip, .course-card) {
   border-width: 1px;
 }
 :root[data-look='fancy'] :is(.panel, .tier, .onboard-card, .level-card, .result-hero, .course-head) {
   border-radius: 22px;
   box-shadow: var(--pop);
 }
-:root[data-look='fancy'] :is(.opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .gender-btn, .my-rank, .me-card, .all-units, .course-card) {
+:root[data-look='fancy'] :is(.opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .gender-btn, .my-rank, .me-card, .all-units, .pz-entry, .course-card) {
   border-radius: 18px;
   box-shadow: var(--pop);
 }
@@ -9042,4 +9044,118 @@ body {
 }
 :root[data-look='fancy'] .seg {
   background: var(--surface-2);
+}
+
+/* ═════════ 📸 포토존 (src/screens/PhotoZone.tsx) ═════════ */
+.pz-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 16px calc(32px + var(--safe-bottom));
+}
+.pz-preview {
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(40, 30, 50, 0.16);
+  background: var(--surface);
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+.pz-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pz-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+  font-weight: 600;
+  text-align: center;
+}
+.pz-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pz-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pz-actions .fb-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1877f2;
+  font-weight: 800;
+  font-family: Arial, sans-serif;
+  font-size: 1.05rem;
+}
+.pz-panel {
+  gap: 10px;
+}
+.pz-h {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pz-tones {
+  display: flex;
+  gap: 12px;
+}
+.pz-tone {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pz-tone.on {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.pz-stickers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.pz-st {
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--font-emoji);
+  font-size: 1.5rem;
+  opacity: 0.55;
+}
+.pz-st.on {
+  opacity: 1;
+  background: var(--pink-soft);
+  border-color: var(--pink);
+}
+.pz-profile {
+  align-self: flex-start;
+}
+.pz-entry .pz-entry-label {
+  font-weight: 700;
+}
+/* 캔버스에 그릴 마스코트 (화면 밖) */
+.pz-mascot-src {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }

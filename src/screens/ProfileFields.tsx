@@ -6,7 +6,7 @@ import { setGender, update, useStore, type Gender } from '../store'
 import { Avatar } from '../ui'
 
 /** 고른 사진을 가운데(얼굴 쪽으로 살짝 위) 정사각형으로 잘라 작게 줄임 */
-async function shrinkPhoto(file: File, size = 192): Promise<string> {
+export async function shrinkPhoto(file: File, size = 192): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {

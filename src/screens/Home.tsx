@@ -146,6 +146,12 @@ export default function Home() {
         <Icon name="next" size={20} />
       </button>
 
+      {/* 📸 포토존: 사진을 꾸며 공부 인증서 만들기 · 페이스북에 자랑 */}
+      <button className="pz-entry" onClick={() => push({ name: 'photozone', kind: 'record' })}>
+        <span className="pz-entry-label">{t('pzHome')}</span>
+        <Icon name="next" size={20} />
+      </button>
+
       {!SIMPLE_MODE && POINTS_ENABLED && (
         <div className="mini-stamps" aria-label={t('stampCard')}>
           <span className="mini-stamps-label">☕ {t('stampCard')}</span>

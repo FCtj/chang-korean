@@ -55,7 +55,8 @@ for i in range(top, max(0, top - SCAN), -1):
     s = get(f'{BASE}detail.aspx?id={i}')
     time.sleep(0.7)
     title, date, text = parse(s) if s else ('', '', '')
-    lang = 'lo' if text and LAO.search(title + text) else 'en' if text and re.search(r'\b(the|and|of)\b', text) else 'skip'
+    # 말은 제목으로 가름 (영어 기사 쪽에도 라오어 메뉴 · 바닥글 문단이 섞여 있음)
+    lang = 'skip' if not text else 'lo' if LAO.search(title) else 'en' if re.search(r'[A-Za-z]{3}', title) and re.search(r'\b(the|and|of)\b', text) else 'skip'
     rec = {'id': i, 'date': date, 'title': title, 'text': text} if lang != 'skip' else {'id': i}
     files[lang].write(json.dumps(rec, ensure_ascii=False) + '\n')
     files[lang].flush()

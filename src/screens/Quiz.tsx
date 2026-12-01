@@ -345,7 +345,7 @@ function ResultView({
   tf: ReturnType<typeof useApp>['tf']
 }) {
   const [helpWord, setHelpWord] = useState<Word | null>(null)
-  const { ui } = useApp()
+  const { ui, push } = useApp()
   const isTest = kind === 'exam' || kind === 'promo'
   let title = t('quizDone')
   if (isTest) title = r.passed ? (kind === 'promo' ? t('promoted') : t('examPass')) : t('examFail')
@@ -415,6 +415,12 @@ function ResultView({
                 {t('retryExam')}
               </button>
             </>
+          )}
+          {/* 📸 통과 기념: 포토존에서 인증서 사진 만들기 */}
+          {isTest && r.passed && (
+            <button className="btn btn-pink btn-block" onClick={() => push({ name: 'photozone', kind: kind === 'promo' ? 'promo' : 'exam', title: label, tierNo })}>
+              {t('pzMake')}
+            </button>
           )}
           {isTest && r.passed && (
             <button className="btn btn-butter btn-block" onClick={onHome}>
