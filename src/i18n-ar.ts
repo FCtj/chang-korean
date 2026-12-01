@@ -199,7 +199,7 @@ export const S_AR: Record<StrKey, string> = {
   rankLive: 'مباشر · اليوم',
   rankMonth: 'هذا الشهر',
   scopeAll: 'الكل',
-  joinRanking: 'سجّل الدخول باستخدام Facebook لتظهر في الترتيب باسمك وصورتك',
+  joinRanking: 'سجّل الدخول عبر Kakao لتظهر في الترتيب (حاليًا يُحفظ تقدّمك على هذا الهاتف فقط)',
   noRanks: 'لا توجد نقاط بعد. كن أول المتصدرين!',
   rankError: 'تعذّر تحميل الترتيب',
   retry: 'حاول مجددًا',

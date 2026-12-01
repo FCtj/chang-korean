@@ -3,7 +3,7 @@
 // 실제 가입자만 보여 줌 (점수 0인 가입자도 아래쪽에)
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '../ctx'
-import { backendReady, countryOf, FB_LOGIN_ON, fetchLeaderboard, fetchMyRank, subscribeLeaderboard, useAuth, useMyPublic, type Period, type RankRow } from '../backend'
+import { backendReady, countryOf, fetchLeaderboard, fetchMyRank, subscribeLeaderboard, useAuth, useMyPublic, type Period, type RankRow } from '../backend'
 import { shownName } from '../privacy'
 import { IS_KO } from '../edition'
 import { LoginButtons } from './SettingsScreen'
@@ -145,8 +145,8 @@ export default function Leaderboard() {
 
       {backendReady && auth.status === 'out' && (
         <div className="rank-join">
-          {/* 한국어판 문구는 'Facebook 으로 로그인하면…' 이라 Facebook 이 꺼져 있으면 버튼만 */}
-          {(!IS_KO || FB_LOGIN_ON) && <p className="note">{t('joinRanking')}</p>}
+          {/* 로그인 안 하면 기록이 이 폰에만 → 랭킹에 안 나옴 (가입한 줄 아는 사람이 많아서 늘 설명) */}
+          <p className="note">{t('joinRanking')}</p>
           <LoginButtons />
         </div>
       )}
