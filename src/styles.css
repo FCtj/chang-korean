@@ -10042,3 +10042,250 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ───────── 🎯 오늘의 미션 (DailyMissions.tsx) ───────── */
+.dm {
+  display: grid;
+  gap: 10px;
+}
+.dm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dm-head .h3 {
+  margin: 0;
+}
+.dm-count {
+  font-weight: 800;
+  color: var(--pink-deep);
+  background: var(--pink-soft);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 0.9rem;
+}
+.dm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.dm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--surface-2, var(--surface));
+  border: 1.5px solid var(--line);
+}
+.dm-row.done {
+  background: var(--mint-soft, #eaf7f2);
+  border-color: color-mix(in srgb, var(--mint-deep, #3f9a80) 35%, transparent);
+}
+.dm-icon {
+  font-size: 1.25rem;
+  width: 1.6em;
+  text-align: center;
+}
+.dm-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.dm-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.dm-row.done .dm-label {
+  color: var(--mint-deep, #3f9a80);
+}
+.dm-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pink) 18%, transparent);
+  overflow: hidden;
+}
+.dm-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--pink-deep);
+  transition: width 0.4s ease;
+}
+.dm-row.done .dm-bar i {
+  background: var(--mint-deep, #3f9a80);
+}
+.dm-num {
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-width: 3.2em;
+  text-align: right;
+}
+.dm-pts {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--butter-deep, #a07a2c);
+  white-space: nowrap;
+}
+.dm-row.done .dm-pts {
+  color: var(--mint-deep, #3f9a80);
+}
+.dm-foot {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}
+.dm-all .dm-foot {
+  color: var(--mint-deep, #3f9a80);
+  font-weight: 800;
+}
+.dm-toast {
+  position: fixed;
+  z-index: 60;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  width: min(92vw, 420px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 14px 34px rgba(80, 40, 70, 0.22);
+  animation: dm-drop 2.6s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  pointer-events: none;
+}
+.dm-toast.all {
+  background: var(--hero, linear-gradient(135deg, var(--pink), var(--pink-deep)));
+  color: #fff;
+  border-color: transparent;
+}
+.dm-toast-icon {
+  font-size: 1.8rem;
+}
+.dm-toast-text {
+  flex: 1;
+  display: grid;
+  font-size: 0.92rem;
+}
+.dm-toast-text b {
+  font-size: 1.02rem;
+}
+.dm-toast-pts {
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--butter-deep, #a07a2c);
+}
+.dm-toast.all .dm-toast-pts {
+  color: #fff;
+}
+@keyframes dm-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.9);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-toast {
+    animation-duration: 2.6s;
+    animation-timing-function: steps(1);
+  }
+}
+
+/* ───────── ✉️ 메일 가입 · 로그인 (EmailAuth.tsx) ───────── */
+.login-buttons .email-btn {
+  margin-bottom: 2px;
+}
+.ea-sheet {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.ea-form {
+  display: grid;
+  gap: 12px;
+}
+.ea-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--pink-soft);
+}
+.ea-tab {
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 0;
+  font: inherit;
+  font-family: var(--font-cute);
+  font-size: 1rem;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.ea-tab.on {
+  background: var(--surface);
+  color: var(--pink-deep);
+  box-shadow: 0 2px 8px rgba(120, 60, 90, 0.12);
+}
+.ea-err {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bad, #e0607e) 12%, transparent);
+  color: var(--bad, #c0405e);
+  font-size: 0.92rem;
+}
+.ea-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.ea-or::before,
+.ea-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.ea-social {
+  display: grid;
+  gap: 8px;
+}
+.ea-sent {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+.ea-sent-icon {
+  font-size: 3rem;
+}
+.ea-sent-text {
+  margin: 0;
+  line-height: 1.5;
+}
+.ea-mail {
+  margin: 0;
+  font-weight: 800;
+  color: var(--pink-deep);
+  word-break: break-all;
+}

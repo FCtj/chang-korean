@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, streakOf, subscribe, update, useStore, type DayActivity, type State } from './store'
 import { publicAvatar, publicName } from './privacy'
-import { FACEBOOK_LOGIN, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
+import { appUrlOf, FACEBOOK_LOGIN, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import { saveExcluded, savedExcluded } from './data/excluded'
 
 // 주소·키는 src/config.ts 의 공개값 (빌드할 때 VITE_* 로 넣은 값이 있으면 그것)
@@ -56,6 +56,8 @@ export interface AuthState {
   status: 'off' | 'loading' | 'out' | 'in'
   me: Me | null
   error?: string
+  /** 메일의 '비밀번호 바꾸기' 링크로 들어옴 → 새 비밀번호 창 */
+  recovery?: boolean
 }
 
 let auth: AuthState = { status: backendReady ? 'loading' : 'off', me: null }
@@ -129,6 +131,76 @@ export function signInWithKakao(): Promise<void> {
 /** '기록 저장' 같은 링크 하나로 로그인할 때: Facebook 이 켜져 있으면 Facebook, 아니면 카카오 */
 export function signInPreferred(): Promise<void> {
   return FB_LOGIN_ON ? signInWithFacebook() : signInWithKakao()
+}
+
+// ───────── 메일 가입 · 로그인 (2026-12-01) ─────────
+// Supabase 'Email' 로그인. 서버 설정 'Confirm email' 이 켜져 있으면 가입 뒤 메일의 확인 링크를 눌러야 로그인됨
+// (Supabase 기본 메일은 팀원 주소로만 가서, 진짜 사용자에게 보내려면 SMTP 를 따로 설정 — docs/HANDOFF.md)
+export type EmailAuthError = 'badLogin' | 'notConfirmed' | 'exists' | 'tooMany' | 'pwShort' | 'emailBad' | 'generic'
+export type EmailAuthResult = { ok: true; needConfirm?: boolean } | { ok: false; error: EmailAuthError }
+function emailErr(msg = ''): EmailAuthError {
+  const m = msg.toLowerCase()
+  if (/invalid login credentials/.test(m)) return 'badLogin'
+  if (/not confirmed/.test(m)) return 'notConfirmed'
+  if (/already (been )?registered|already exists/.test(m)) return 'exists'
+  if (/rate limit|too many|security purposes/.test(m)) return 'tooMany'
+  if (/password.*(at least|short|weak)/.test(m)) return 'pwShort'
+  if (/email.*(invalid|format)|invalid.*email|unable to validate email/.test(m)) return 'emailBad'
+  return 'generic'
+}
+/** 메일 링크를 누르면 돌아올 주소 (휴대폰 앱이면 같은 판 웹 주소) */
+function emailBack(): string {
+  return native ? appUrlOf(IS_KO ? 'ko' : EDITION) : window.location.origin + window.location.pathname
+}
+export const isEmailOk = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+export async function signUpWithEmail(email: string, password: string, name: string): Promise<EmailAuthResult> {
+  if (!supabase) return { ok: false, error: 'generic' }
+  if (!isEmailOk(email)) return { ok: false, error: 'emailBad' }
+  if (password.length < 8) return { ok: false, error: 'pwShort' }
+  const nm = name.trim().slice(0, 40) || getState().nickname || ''
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: emailBack(), data: nm ? { name: nm, full_name: nm } : {} },
+  })
+  if (error) return { ok: false, error: emailErr(error.message) }
+  // 이미 가입된 메일이면 Supabase 는 오류 대신 빈 identities 를 돌려줌 (메일 주소 엿보기 막기)
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return { ok: false, error: 'exists' }
+  return { ok: true, needConfirm: !data.session }
+}
+export async function signInEmailUser(email: string, password: string): Promise<EmailAuthResult> {
+  if (!supabase) return { ok: false, error: 'generic' }
+  if (!isEmailOk(email)) return { ok: false, error: 'emailBad' }
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+  return error ? { ok: false, error: emailErr(error.message) } : { ok: true }
+}
+export async function resendConfirmEmail(email: string): Promise<EmailAuthResult> {
+  if (!supabase) return { ok: false, error: 'generic' }
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: emailBack() } })
+  return error ? { ok: false, error: emailErr(error.message) } : { ok: true }
+}
+export async function sendPasswordReset(email: string): Promise<EmailAuthResult> {
+  if (!supabase) return { ok: false, error: 'generic' }
+  if (!isEmailOk(email)) return { ok: false, error: 'emailBad' }
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: emailBack() })
+  return error ? { ok: false, error: emailErr(error.message) } : { ok: true }
+}
+export async function setNewPassword(password: string): Promise<EmailAuthResult> {
+  if (!supabase) return { ok: false, error: 'generic' }
+  if (password.length < 8) return { ok: false, error: 'pwShort' }
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) return { ok: false, error: emailErr(error.message) }
+  setAuth({ ...auth, recovery: false })
+  return { ok: true }
+}
+export function endRecovery() {
+  setAuth({ ...auth, recovery: false })
+}
+/** 지금 로그인이 메일 로그인인지 (설정 화면에서 '메일로 로그인됨' 표시) */
+export async function loginEmail(): Promise<string | null> {
+  if (!supabase) return null
+  const { data } = await supabase.auth.getUser()
+  return data.user?.app_metadata?.provider === 'email' ? data.user.email ?? null : null
 }
 
 // ───────── 로그인 시도 기록 (관리자 화면 🔑) ─────────
@@ -1182,6 +1254,8 @@ export function initBackend() {
   subscribe(schedulePrivateSync)
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') setTimeout(() => onSession(session), 0)
+    // 메일의 '비밀번호 바꾸기' 링크로 들어옴 → 로그인된 채로 새 비밀번호 창
+    if (event === 'PASSWORD_RECOVERY') setTimeout(() => onSession(session).then(() => setAuth({ ...auth, recovery: true })), 0)
     if (event === 'SIGNED_OUT') setAuth({ status: 'out', me: null })
   })
   if (native) {

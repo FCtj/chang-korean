@@ -1379,5 +1379,18 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('avatars: delete own', (await q(`select count(*)::int as n from storage.objects`)).rows[0].n === 0)
 }
 
+// 지난 코스 단원 시험 보너스 다시 지급 (20261201020000): progress.passedRounds 의 't-…' 단원마다 30점, 한 번만
+{
+  await q(`insert into progress (user_id, data) values ($1, $2) on conflict (user_id) do update set data = excluded.data`, [U.ploy, JSON.stringify({ passedRounds: ['r1', 't-topik-1-01', 't-job-work-03', 'T-BAD!'] })])
+  await q(`insert into point_events (user_id, kind, ref, points) values ($1, 'exam', 't-job-work-03', 30) on conflict do nothing`, [U.ploy])
+  const before = (await q(`select coalesce(sum(points), 0)::int as n from point_events where user_id = $1`, [U.ploy])).rows[0].n
+  const r1 = (await q('select * from backfill_course_exam_points()')).rows[0]
+  const after = (await q(`select coalesce(sum(points), 0)::int as n from point_events where user_id = $1`, [U.ploy])).rows[0].n
+  check('backfill: only new course units (t-…), 30 each', after - before === 30 && Number(r1.exams) >= 1, `+${after - before} ${JSON.stringify(r1)}`)
+  const r2 = (await q('select * from backfill_course_exam_points()')).rows[0]
+  check('backfill: running again gives nothing', Number(r2.exams) === 0, JSON.stringify(r2))
+  check('backfill: not callable by users', !!(await errOf(() => as(U.ploy, () => q('select * from backfill_course_exam_points()')))))
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
 process.exit(fails ? 1 : 0)

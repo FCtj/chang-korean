@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { EDITION, ED_INFO, IS_KO } from '../edition'
 import { makeT, type UiLang } from '../i18n'
-import { backendReady, FB_LOGIN_ON, signInPreferred, useProviders } from '../backend'
+import { backendReady } from '../backend'
+import { EmailEntry } from './EmailAuth'
 import { Elephant } from '../ui'
 
 const KEY = 'ck-splash-seen'
@@ -69,7 +70,6 @@ const SCENES = 5
 export default function Splash({ onDone }: { onDone: () => void }) {
   const lang = useMemo(guessLang, [])
   const { t } = useMemo(() => makeT(lang), [lang])
-  const providers = useProviders()
   const [i, setI] = useState(0)
   const card = cardOf(lang)
   const last = i === SCENES - 1
@@ -90,7 +90,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
     setI((n) => (lang === 'ar' ? !left : left) ? Math.max(0, n - 1) : Math.min(SCENES - 1, n + 1))
   }
   const titles = [t('sp1'), t('sp2'), t('sp3'), t('sp4'), t('sp5')]
-  const canLogin = backendReady && (FB_LOGIN_ON || providers.kakao)
+  const canLogin = backendReady
 
   return (
     <div className="sp" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
@@ -193,17 +193,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         <button className={last ? 'btn btn-pink btn-block btn-big sp-go pulse' : 'btn btn-pink btn-block btn-big sp-go'} onClick={done}>
           ▶ {t('spStart')}
         </button>
-        {canLogin && (
-          <button
-            className="link-btn center sp-login"
-            onClick={() => {
-              markSeen()
-              signInPreferred()
-            }}
-          >
-            {FB_LOGIN_ON ? t('haveAccount') : `💬 ${t('kakaoLogin')}`}
-          </button>
-        )}
+        {canLogin && <EmailEntry className="link-btn center sp-login" start="login" before={markSeen} onDone={done} />}
       </div>
     </div>
   )

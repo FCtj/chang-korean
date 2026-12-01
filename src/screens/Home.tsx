@@ -12,6 +12,7 @@ import { GenderPicker } from './ProfileFields'
 import { findTrack } from '../data/tracks'
 import { COURSES, findCourse, jobTrack, topikTrack } from '../data/courses'
 import { nextShopItem } from '../data/shop'
+import DailyMissions from './DailyMissions'
 import { COMMUNITY_ENABLED, POINTS_ENABLED, RANKING_ENABLED, SCORE_SHOWN, SIMPLE_MODE } from '../config'
 import { unitProgress } from './UnitList'
 import { CourseSheet, courseProgress } from './CoursePicker'
@@ -142,6 +143,9 @@ export default function Home() {
       {/* 음성 안내는 '이어하기' 아래 — 가장 많이 누르는 이어하기 카드가 먼저 보이게 */}
       {/* 라오스어판은 원어민 소리 파일(audio-lo)이 있어서 기기 음성이 없어도 소리가 남 → 안내 안 띄움 */}
       {!IS_KO && EDITION !== 'lo' && <VoiceHint />}
+
+      {/* 🎯 오늘의 미션: 작은 목표 3개 (카드 보기 · 외웠어요 · 공부 시간 · 문제) */}
+      <DailyMissions />
 
       {/* 단원 목록은 따로 한 화면 — 홈은 '내 코스 → 이어서 공부 → 단원 전체 보기' 만 (일 종류·급 고르기는 '코스 바꾸기' 안) */}
       <button

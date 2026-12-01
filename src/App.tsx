@@ -33,6 +33,8 @@ import Rewards from './screens/Rewards'
 import SettingsScreen, { SettingsSub } from './screens/SettingsScreen'
 import { refreshExcluded, reportGeo, useAuth } from './backend'
 import Splash, { seenSplash } from './screens/Splash'
+import { MissionToast } from './screens/DailyMissions'
+import { PasswordRecovery } from './screens/EmailAuth'
 
 export default function App() {
   const s = useStore()
@@ -242,6 +244,8 @@ export default function App() {
   return (
     <Ctx.Provider value={ctx}>
       <div className="app">{screen}</div>
+      <MissionToast />
+      <PasswordRecovery />
       {updateReady && (
         <div className="update-bar" role="status">
           <span>✨ {t('updateReady')}</span>

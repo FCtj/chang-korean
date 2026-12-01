@@ -16,6 +16,7 @@ import { GenderPicker, PhotoPicker } from './ProfileFields'
 import type { Theme } from '../store'
 import { hasVoice, openVoiceInstall, speakText } from '../audio'
 import { Avatar, Icon, Segmented, Stepper, Toggle, TopBar } from '../ui'
+import { EmailEntry } from './EmailAuth'
 import { backendReady, checkAdmin, COUNTRIES, FB_LOGIN_ON, setCountry, signInWithFacebook, signInWithKakao, signOut, useProviders, syncPublicProfile, useAuth, useMyPublic } from '../backend'
 
 
@@ -527,5 +528,7 @@ export function LoginButtons({ big = false, before }: { big?: boolean; before?: 
         <span className="fb-logo" aria-hidden="true">f</span> {t('fbLogin')}
       </button>
     ) : null
-  return <div className="login-buttons">{IS_KO ? [fb, kakao] : [kakao, fb]}</div>
+  // ✉️ 메일 가입 · 로그인이 먼저 (2026-12-01), 카카오 · Facebook 은 그 아래 (예전에 그걸로 가입한 사람)
+  const email = <EmailEntry key="email" className={big ? 'btn btn-pink btn-block btn-big email-btn' : 'btn btn-pink btn-block email-btn'} before={before} onDone={before} />
+  return <div className="login-buttons">{IS_KO ? [email, fb, kakao] : [email, kakao, fb]}</div>
 }

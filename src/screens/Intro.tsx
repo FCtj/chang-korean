@@ -15,9 +15,10 @@ import { addActivity, finishIntro, setCourse, update, useStore, MIN_ANSWER_MS } 
 import { StudyClock } from '../activity'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { burstFrom, fireworks, floatFrom, sparkleRain } from '../fx'
-import { backendReady, FB_LOGIN_ON, signInPreferred, useAuth, useProviders } from '../backend'
+import { backendReady, FB_LOGIN_ON, useAuth, useProviders } from '../backend'
 import { Elephant, Icon, Pron, shuffle } from '../ui'
 import CoursePicker from './CoursePicker'
+import { EmailEntry } from './EmailAuth'
 import { LoginButtons } from './SettingsScreen'
 import { SITE_URL } from '../config'
 import { logoUri } from '../logos'
@@ -568,16 +569,8 @@ export default function Intro() {
               finishIntro(earned + WELCOME_POINTS)
             }}
           />
-          {!POINTS_ENABLED && backendReady && auth.status !== 'in' && (FB_LOGIN_ON || providers.kakao) && (
-            <button
-              className="link-btn center"
-              onClick={() => {
-                finishIntro(earned + WELCOME_POINTS)
-                signInPreferred()
-              }}
-            >
-              {FB_LOGIN_ON ? t('haveAccount') : `💬 ${t('kakaoLogin')}`}
-            </button>
+          {!POINTS_ENABLED && backendReady && auth.status !== 'in' && (
+            <EmailEntry before={() => finishIntro(earned + WELCOME_POINTS)} onDone={() => finishIntro(earned + WELCOME_POINTS)} />
           )}
         </main>
       </div>
@@ -601,16 +594,8 @@ export default function Intro() {
         >
           📚 {t('startStudy')}
         </button>
-        {backendReady && auth.status !== 'in' && (FB_LOGIN_ON || providers.kakao) && (
-          <button
-            className="link-btn center"
-            onClick={() => {
-              finishIntro(earned + WELCOME_POINTS)
-              signInPreferred()
-            }}
-          >
-            {FB_LOGIN_ON ? t('haveAccount') : `💬 ${t('kakaoLogin')}`}
-          </button>
+        {backendReady && auth.status !== 'in' && (
+          <EmailEntry before={() => finishIntro(earned + WELCOME_POINTS)} onDone={() => finishIntro(earned + WELCOME_POINTS)} />
         )}
       </main>
     </div>

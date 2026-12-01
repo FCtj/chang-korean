@@ -121,6 +121,8 @@ export interface State {
   /** 지금까지 누적 의심 신호 (관리자 화면용, signals 는 오늘만) */
   cheat: { correct: number; fast: number; hourCaps: number }
   totalPoints: number
+  /** 오늘의 미션: 오늘 센 것 (카드 · 외웠어요 · 맞힌 문제 · 공부 초) + 오늘 고른 미션 + 끝낸 미션 id */
+  today: TodayCount
 }
 
 // ───────── 포인트 규칙 (docs/points-plan: 공부를 '증명'했을 때만) ─────────
@@ -220,6 +222,7 @@ function initial(): State {
     hidePhoto: false,
     cheat: { correct: 0, fast: 0, hourCaps: 0 },
     totalPoints: 0,
+    today: { day: '', cards: 0, marks: 0, correct: 0, sec: 0, missions: [], done: [] },
   }
   // 일본어·영어판: 화면·뜻은 한국어, 시작 화면(언어·나라 고르기) 없이 바로 체험 → 시험 코스
   return IS_KO ? base : { ...base, started: true, ui: 'ko', native: 'lo', country: 'ZZ', course: 'topik', newsSeen: NEWS_ID }
@@ -503,6 +506,7 @@ export function setStepKnown(w: Word, step: number, on: boolean): { points: numb
   // 카드에서 처음 '외웠어요' = 1점 (랭킹에 공부가 보이게 · 상한은 addCapped). 공부한 날로도 기록
   const points = first ? addCapped(CARD_POINT) : 0
   if (first && !points) update((s) => markStudyDay(s))
+  if (first) bumpToday('marks')
   return { points, stepDone }
 }
 
@@ -630,7 +634,18 @@ export function addActivity(delta: Partial<DayActivity>) {
   for (const k of ['sec', 'words', 'questions', 'sessions'] as const) pendingActivity[k] += delta[k] ?? 0
   // 카드를 보거나 문제를 풀면 오늘은 '공부한 날' (연속 일수 · 인증서) — 하루 한 번만 저장
   if ((delta.words || delta.questions) && state.lastStudyDay !== todayKey()) update((s) => markStudyDay(s))
+  // 오늘의 미션: 본 카드 수 · 공부 시간(1분마다 한 번만 저장)
+  if (delta.words) bumpToday('cards', delta.words)
+  if (delta.sec) {
+    missionSec += delta.sec
+    if (missionSec >= 60) {
+      const whole = Math.floor(missionSec / 60) * 60
+      missionSec -= whole
+      bumpToday('sec', whole)
+    }
+  }
 }
+let missionSec = 0
 const STASH_KEY = 'chang-korean:activity-stash'
 function addDay(activity: Record<string, DayActivity>, day: string, d: DayActivity): Record<string, DayActivity> {
   const cur = activity[day] ?? { sec: 0, words: 0, questions: 0, sessions: 0 }
@@ -811,6 +826,7 @@ export function awardPractice(roundId: string, answerMs: number, firstTry: boole
 /** 문제 결과 기록. 맞히면 '외운 단어', 틀리면 다시 자동 반복에 들어감 */
 export function recordAnswer(wordId: string, ok: boolean) {
   addActivity({ questions: 1 })
+  if (ok) bumpToday('correct')
   update((s) => {
     const prev = s.wordStats[wordId] ?? { c: 0, w: 0, lastWrong: 0 }
     const next: WordStat = ok ? { ...prev, c: prev.c + 1 } : { ...prev, w: prev.w + 1, lastWrong: Date.now() }
@@ -890,4 +906,75 @@ export function demoRanking(s: State): RankRow[] {
 export function daysLeftInMonth(d = new Date()): number {
   const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
   return last - d.getDate()
+}
+
+// ───────── 오늘의 미션 (작고 쉬운 목표 3개 · 날마다 바뀜) ─────────
+// 하나 끝낼 때마다 +3 ⭐, 셋 다 끝내면 +5 ⭐ 더 (공부 점수와 같은 하루 · 1시간 상한 안에서 — 랭킹에도 올라감)
+// 미션은 그날 처음 셀 때 정해서 저장 (중간에 문제가 열려도 오늘 미션은 그대로)
+export type MissionKind = 'cards' | 'marks' | 'min' | 'correct'
+export interface Mission {
+  id: string
+  kind: MissionKind
+  goal: number
+}
+export interface TodayCount {
+  day: string
+  cards: number
+  marks: number
+  correct: number
+  sec: number
+  missions: Mission[]
+  done: string[]
+}
+export const MISSION_POINT = 3
+export const MISSION_ALL_BONUS = 5
+
+const mission = (kind: MissionKind, goal: number): Mission => ({ id: `${kind}-${goal}`, kind, goal })
+/** 그날의 미션 3개: ① 카드 보기 ② 외웠어요 또는 공부 시간 ③ 문제 맞히기(문제가 열렸으면) 또는 남은 하나 — 날짜로 돌아가며 */
+export function pickMissions(s: State, day = todayKey()): Mission[] {
+  const n = Math.floor(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 86400000)
+  const one = mission('cards', [10, 15, 20][n % 3])
+  const marksFirst = n % 2 === 0
+  const two = marksFirst ? mission('marks', [5, 8][Math.floor(n / 2) % 2]) : mission('min', [5, 10][Math.floor(n / 2) % 2])
+  const quiz = s.quizOpen.length > 0
+  const three = quiz ? mission('correct', [5, 10][n % 2]) : marksFirst ? mission('min', 10) : mission('marks', 10)
+  return [one, two, three]
+}
+/** 화면에 보일 오늘의 미션과 센 것 (오늘 아직 아무것도 안 했으면 미리 고른 것 · 0) */
+export function todayOf(s: State): TodayCount {
+  const day = todayKey()
+  return s.today?.day === day ? s.today : { day, cards: 0, marks: 0, correct: 0, sec: 0, missions: pickMissions(s, day), done: [] }
+}
+export function missionProgress(t: TodayCount, m: Mission): number {
+  return m.kind === 'min' ? Math.floor(t.sec / 60) : t[m.kind]
+}
+
+export type MissionEvent = { mission?: Mission; pts: number; all: boolean }
+const missionCbs = new Set<(e: MissionEvent) => void>()
+/** 미션을 끝냈을 때 알림 (App 의 미션 알림 띠) */
+export function onMission(cb: (e: MissionEvent) => void): () => void {
+  missionCbs.add(cb)
+  return () => missionCbs.delete(cb)
+}
+
+function bumpToday(k: 'cards' | 'marks' | 'correct' | 'sec', n = 1) {
+  let newly: Mission[] = []
+  let all = false
+  update((s) => {
+    const t0 = todayOf(s)
+    const t: TodayCount = { ...t0, [k]: t0[k] + n }
+    newly = t.missions.filter((m) => !t.done.includes(m.id) && missionProgress(t, m) >= m.goal)
+    if (!newly.length) return { ...s, today: t }
+    const done = [...t.done, ...newly.map((m) => m.id)]
+    all = t.missions.every((m) => done.includes(m.id))
+    return { ...s, today: { ...t, done } }
+  })
+  for (const m of newly) {
+    const pts = addCapped(MISSION_POINT)
+    missionCbs.forEach((cb) => cb({ mission: m, pts, all: false }))
+  }
+  if (all) {
+    const pts = addCapped(MISSION_ALL_BONUS)
+    missionCbs.forEach((cb) => cb({ pts, all: true }))
+  }
 }

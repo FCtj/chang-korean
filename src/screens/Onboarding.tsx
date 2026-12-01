@@ -10,7 +10,8 @@ import { loginErrorKey } from './LoginError'
 import { GenderPicker, PhotoPicker } from './ProfileFields'
 import { PurposePicker } from './SettingsScreen'
 import { Elephant, useHeart } from '../ui'
-import { backendReady, COUNTRIES, FB_LOGIN_ON, signInPreferred, signInWithFacebook, useAuth, useProviders } from '../backend'
+import { backendReady, COUNTRIES, FB_LOGIN_ON, signInWithFacebook, useAuth, useProviders } from '../backend'
+import { EmailEntry } from './EmailAuth'
 import Placement from './Placement'
 
 export default function Onboarding() {
@@ -193,23 +194,8 @@ export default function Onboarding() {
           </button>
           {SIMPLE_MODE && backendReady && !loggedIn && (
             <>
-              {(FB_LOGIN_ON || providers.kakao) && (
-                <button
-                  className="link-btn center fb-link"
-                  onClick={() => {
-                    update((s) => ({ ...s, ui, native, country }))
-                    signInPreferred()
-                  }}
-                >
-                  {FB_LOGIN_ON ? (
-                    <>
-                      <span className="fb-logo sm" aria-hidden="true">f</span> {t('haveAccount')}
-                    </>
-                  ) : (
-                    <>💬 {t('kakaoLogin')}</>
-                  )}
-                </button>
-              )}
+              {/* ✉️ 메일 가입 · 로그인 (창 아래에 카카오도) — 고른 언어 · 나라는 먼저 저장 */}
+              <EmailEntry className="link-btn center fb-link" before={() => update((s) => ({ ...s, ui, native, country }))} onDone={() => update((s) => ({ ...s, ui, native, country }))} />
               {auth.error && (
                 <p className="note center err">
                   {t(loginErrorKey(auth.error))}
