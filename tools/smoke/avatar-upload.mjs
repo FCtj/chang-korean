@@ -19,8 +19,8 @@ const session = { access_token: jwt, token_type: 'bearer', expires_in: 3600, exp
 const files = new Map()
 const profileUpdates = []
 let removed = []
-// 1×1 이 아닌 작은 사진 (빨간 네모 PNG)
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP8z8CAFTDhEh4EEgAJ+wEP5jYbIAAAAABJRU5ErkJggg==', 'base64')
+// 작은 시험 사진 (얼굴 그림 PNG 96px)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACGElEQVR42u2cu00EMRCG70YUQQlQAQkxogYKoAKCowIIqIACqAEREJFQAZRASAkEK61W4h679rzs+yZandY3vz/P2Nbseteb998VttsEBAACEIAABCAAAQhAGIAABCAAZbOTcAUPp2/7b7j/uQqUtw4pdxyEkgeWN6BiNFGYnACpcAkhJe3SMf1npwhy6IB1KEkHdEx9SQd0TD1KH3Ts/Eo3dIy8S090LDRIZ3TUlUh/dHT1SJd0FFVR7rAHlDN8tLRJx3RUFJJiAAoElD+/6nV616TPr++Gi6/XJ8+2xVZeD1o6LGP3pjazqzVtRyurGTEH5QC0NQT2/K7VllUsK6BW1q96zU4RtGtCnTPR1rQlxczNbx80DHjZXqambTOA6vvmyYUUAxCAAAQgAB0voNj3Bj01E0EAamgn/Xn7MlxcPN9E/YNfBLU1DRWrJcUsAS0dljEvxkzxya+aYA+LoKWMypi2t4pNB39+n6d3uk3Pgym8J11Q6/2PZmu3Z95mupjovEiuwmhR9LkttWHHoYbezsTknFb6EbSqfhC0lVQlF5WdmuZZjVQPy7T2sZJQUyolklZZEg2SXF+4d2lCZaBfaUhriEdpTrGzL49DvabLv/UwSNPD6xCknJtPBqgSU/9fXiiAdYzf7mjIKNoDqM4OFMw23x/HQOHx7JIIIsUABCAAAQhAAMIABCAAAQhAAAIQgDAAzbA/UT7eURpcyLIAAAAASUVORK5CYII=', 'base64')
 const photoFile = `${OUT}/avatar-test-input.png`
 writeFileSync(photoFile, PNG)
 
@@ -38,7 +38,9 @@ await ctx.addInitScript(({ k, v, s }) => {
     }
   } catch {}
 }, { k: `sb-${REF}-auth-token`, v: JSON.stringify(session), s: { v: 5, started: true, ui: 'ko', native: 'lo', country: 'LA', theme: 'candy', gender: 'f', course: 'topik', topikLevel: 1, newsSeen: '2026-11-28m', introDone: true, placementDone: true } })
-await ctx.route('https://k.kakaocdn.net/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }))
+// 카카오 사진은 다른 그림 (바뀐 것이 보이게)
+const KAKAO_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAC5UlEQVR42u3cTWgTQRgG4G/HXftDlRYsiliRIKJS9GTFQxURBKtSpCgYL0KxYlFKm4sU0VoP7aWgoFAT8CKUHLQgCqkIVoIGA4LGoJ5SaBFUEBQUG5vCehC82Sa78593boFh982z3zebZMM4C3NRwvj/YCAAEIAABCAAAQhAAMIAEIAABCDdhqs8weWLX5eeMDy6RmE8R8nPHcui6IMlFSiwi0IpGUAcXeRLMaN1JBxfYAWJji6nlJgdOuLOyL+C5NMILSVmmQ73DMwyHe5JmH06fPMwK3U4pmK26vDKxizW4ZIQP3eIBNK/fMLnZNbrhEyLFhMDZFb5hMnMqkQncHK0GIAkA5nbX8Hyo4KUAl1JTIacYBiQ6f0V4F3IeLLasLqxe3A0eXOEiI5199XWN7x6NvU8NbnshFWNTV09sZraut/F+fvxsR/fv1l4F1vhuicvDD66O/7l4+yeg51TyTvxa7G9R46XM6Hj1NlcZvr2cCyXme6I9th5m+88ff71i6eFd2+IKDWRaF7fsu/oiZq6+nImRLbtyGfTRJTPpiPbd+oOFGABcj1vbcumjZu3/n0Z7btERJnHD3zfL2eC4zjKlyGxFbRYKo0P9Tc1r9u1/xARbYhsyWfTrrfSdb1yJhTe51rb2omota195sNbJRUkfJH2fT95a6T36o3PczMvnzw8N3T902xh/tdP1/MWS6WlJ6QmEl1nBnYfOLxQLN6LjykBquDBoR33+H+jzOeL+CQNIAABCEAAAhCAVP9fWcmHIFQQgACkF5Ady1BF7wIVBCDJQKZ3WaX5UUEAkg9kbpcFSM6knclEHbSYSCCziihwWqbkrKbooMXEA+lfRCETMuUJdNbh1mJ6GnFJxbRKo5sO50VaHyOOSZi2yTTJIGpjASV/BRFxeZhBWZWcUfjmJhJKSejFYEanl3B87B+kE1B4Kct3oAqGVY17mFXRt3kAAQgDQAACEIAABCAAAQgDQJWPP91+RhX0h48PAAAAAElFTkSuQmCC', 'base64')
+await ctx.route('https://k.kakaocdn.net/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: KAKAO_PNG }))
 await ctx.route('**/*.supabase.co/**', async (route) => {
   const req = route.request()
   const url = new URL(req.url())
