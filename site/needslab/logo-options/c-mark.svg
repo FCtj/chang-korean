@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="NeedsLab 니즈랩 — 새싹 스마일"><title>NeedsLab 니즈랩 — 새싹 스마일</title><defs><linearGradient id="c-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#FFC453"/></linearGradient></defs>
+<path d="M60 36 V 20" stroke="#3E9F7A" stroke-width="5" stroke-linecap="round"/>
+<path d="M59 24 C 49 10 33 12 31 22 C 39 30 52 31 59 24 Z" fill="#7BD3A6"/><path d="M61 21 C 70 4 90 6 93 18 C 84 28 68 30 61 21 Z" fill="#45B488"/>
+<path d="M33 95 L18 115 L46 105 Z" fill="#FFC453"/><circle cx="60" cy="72" r="38" fill="url(#c-g)"/>
+<path d="M36 58 A 26 26 0 0 1 48 46" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/>
+<path d="M42 70 Q 48 62 54 70 M66 70 Q 72 62 78 70" stroke="#4A3428" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M50 79 Q 60 93 70 79 Z" fill="#4A3428" stroke="#4A3428" stroke-width="2.5" stroke-linejoin="round"/><path d="M55 85.5 Q 60 82 65 85.5 Q 60 89.5 55 85.5 Z" fill="#FF8FA3"/>
+<ellipse cx="38" cy="80" rx="5.5" ry="3.6" fill="#FF7F8F" opacity=".45"/><ellipse cx="82" cy="80" rx="5.5" ry="3.6" fill="#FF7F8F" opacity=".45"/></svg>

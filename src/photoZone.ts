@@ -1,5 +1,5 @@
 // 📸 포토존 · 인증서 그리기 (캔버스 1080×1350, 페이스북 · 인스타 세로 4:5)
-// 프레임 4가지(인증서 · 폴라로이드 · 포토존 · 필름) × 색 4가지 · 내 사진 · 한 줄 문구 → PNG
+// 프레임 4가지(인증서 · 폴라로이드 · 포토존 · 필름) × 색 4가지 · 내 사진 · 앱이 정한 업적 문구 · 아래쪽 앱 로고 × NeedsLab 로고 → PNG
 // 그 위에 손가락으로 옮기는 꾸미기(Deco): 이모지 스티커 · 인증 도장 5가지(참 잘했어요 · 합격 · 인증 · 금 메달 · 이름 도장)
 // 화면: src/screens/PhotoZone.tsx
 
@@ -59,7 +59,12 @@ export interface CertData {
   sub: string
   stats: string[]
   date: string
-  brand: string
+  /** 앱 이름 (Chang Korean …) — 아래쪽 '앱 로고 · 앱 이름 × NeedsLab' 줄 */
+  app: string
+  /** 앱 아이콘 (없으면 연분홍 네모 + logo) */
+  appIcon: HTMLImageElement | null
+  /** 니즈랩 로고 (src/assets/brand/needslab-mark.svg) */
+  lab: HTMLImageElement | null
   /** 인증서 번호 (예: CK-20261201-4821) */
   no: string
 }
@@ -200,6 +205,58 @@ export function defaultDecos(frame: Frame, main: 'good' | 'pass'): Deco[] {
   return list.map((d, i) => ({ ...d, id: i + 1 }))
 }
 
+/** 앱 아이콘 (둥근 네모) */
+function appIconAt(ctx: CanvasRenderingContext2D, d: CertData, x: number, y: number, s: number) {
+  ctx.save()
+  rrect(ctx, x, y, s, s, s * 0.26)
+  ctx.clip()
+  if (d.appIcon) ctx.drawImage(d.appIcon, x, y, s, s)
+  else {
+    ctx.fillStyle = '#fde4ee'
+    ctx.fillRect(x, y, s, s)
+    if (d.logo) ctx.drawImage(d.logo, x + s * 0.06, y + s * 0.08, s * 0.88, s * 0.88)
+  }
+  ctx.restore()
+  ctx.save()
+  rrect(ctx, x, y, s, s, s * 0.26)
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)'
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  ctx.restore()
+}
+/** 아래쪽 한 줄: [앱 아이콘] 앱 이름 × [니즈랩 로고] NeedsLab — 모든 프레임에 */
+function brandBar(ctx: CanvasRenderingContext2D, d: CertData, x: number, y: number, align: 'center' | 'left', color: string, soft: string) {
+  const S = 54
+  const f1 = font(750, 31)
+  const f2 = font(700, 29)
+  ctx.font = f1
+  const wApp = ctx.measureText(d.app).width
+  ctx.font = f2
+  const wLab = ctx.measureText('NeedsLab').width
+  const gap = 12
+  const sep = 40
+  const total = S + gap + wApp + sep + S + gap * 0.7 + wLab
+  let cx = align === 'center' ? x - total / 2 : x
+  appIconAt(ctx, d, cx, y - S / 2, S)
+  cx += S + gap
+  text(ctx, d.app, cx, y + 11, f1, color, 'left')
+  cx += wApp
+  text(ctx, '×', cx + sep / 2, y + 10, font(500, 28), soft)
+  cx += sep
+  // 니즈랩 로고: 흰 둥근 네모 위에 (어떤 바탕에서도 보이게)
+  ctx.save()
+  rrect(ctx, cx, y - S / 2, S, S, S * 0.26)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)'
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  ctx.restore()
+  if (d.lab) ctx.drawImage(d.lab, cx + S * 0.1, y - S / 2 + S * 0.1, S * 0.8, S * 0.8)
+  cx += S + gap * 0.7
+  text(ctx, 'NeedsLab', cx, y + 10, f2, color, 'left')
+}
+
 export function drawCert(ctx: CanvasRenderingContext2D, d: CertData) {
   const t = TONES[d.tone]
   ctx.clearRect(0, 0, W, H)
@@ -295,8 +352,8 @@ function drawRibbon(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TONES
   if (d.stats.length) pills(ctx, d.stats, 1046, '#ffffff', t.ink, t.a)
   // 번호 · 날짜 · 앱 (왼쪽 아래)
   text(ctx, `No. ${d.no}`, 120, 1150, font(600, 22), '#a3949a', 'left', 2)
-  text(ctx, d.date, 120, 1196, font(700, 30), t.ink, 'left')
-  text(ctx, d.brand, 120, 1240, font(600, 24), '#9a8c92', 'left', 1)
+  text(ctx, d.date, 120, 1192, font(700, 30), t.ink, 'left')
+  brandBar(ctx, d, 120, 1246, 'left', t.ink, '#b3a5ab')
 }
 
 /* 📷 폴라로이드: 색 그라데이션 바탕 · 기울어진 흰 사진 · 마스킹테이프 */
@@ -341,8 +398,8 @@ function drawPolaroid(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TON
   ctx.restore()
   const cf = font(800, 54)
   wrap(ctx, d.caption, 900, cf).forEach((line, i) => text(ctx, line, W / 2, 1110 + i * 66, cf, '#ffffff', 'center', -0.5))
-  if (d.stats.length) pills(ctx, d.stats, 1250, 'rgba(255,255,255,0.22)', '#ffffff', 'rgba(255,255,255,0.45)')
-  text(ctx, d.brand, W / 2, 1325, font(600, 22), 'rgba(255,255,255,0.85)', 'center', 2)
+  if (d.stats.length) pills(ctx, d.stats, 1234, 'rgba(255,255,255,0.22)', '#ffffff', 'rgba(255,255,255,0.45)')
+  brandBar(ctx, d, W / 2, 1304, 'center', '#ffffff', 'rgba(255,255,255,0.75)')
 }
 
 /* 🎪 포토존: 사진 가득 · 전구 간판 · 아래 어둡게 */
@@ -387,8 +444,8 @@ function drawBooth(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TONES)
   const top = 1010 - (lines.length - 1) * 76
   lines.forEach((line, i) => text(ctx, line, W / 2, top + i * 76, cf, '#ffffff', 'center', -1))
   text(ctx, `${d.name} · ${d.date}`, W / 2, 1090, font(650, 34), 'rgba(255,255,255,0.92)')
-  if (d.stats.length) pills(ctx, d.stats, 1180, 'rgba(255,255,255,0.18)', '#ffffff', 'rgba(255,255,255,0.5)')
-  text(ctx, d.brand, W / 2, 1268, font(600, 24), 'rgba(255,255,255,0.8)', 'center', 2)
+  if (d.stats.length) pills(ctx, d.stats, 1176, 'rgba(255,255,255,0.18)', '#ffffff', 'rgba(255,255,255,0.5)')
+  brandBar(ctx, d, W / 2, 1258, 'center', '#ffffff', 'rgba(255,255,255,0.75)')
 }
 
 /* 🎞️ 필름: 검은 필름 · 구멍 · 주황 날짜 도장 */
@@ -417,11 +474,13 @@ function drawFilm(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TONES)[
   text(ctx, dt, px + pw - 30, py + ph - 34, font(700, 44), '#ff9a3c', 'right', 3)
   ctx.shadowColor = 'transparent'
   text(ctx, 'CHANG FILM · 400', px, py - 40, font(700, 26), t.a, 'left', 6)
-  const cf = font(800, 54)
+  const cf = font(800, 50)
   const lines = wrap(ctx, d.caption, 820, cf)
-  lines.forEach((line, i) => text(ctx, line, W / 2, 1080 + i * 66, cf, '#ffffff', 'center', -0.5))
-  text(ctx, d.name, W / 2, 1080 + lines.length * 66 + 4, font(650, 34), t.a)
-  if (d.stats.length) pills(ctx, d.stats, 1268, 'rgba(255,255,255,0.08)', '#f4f1ec', 'rgba(255,255,255,0.25)')
+  lines.forEach((line, i) => text(ctx, line, W / 2, 1062 + i * 60, cf, '#ffffff', 'center', -0.5))
+  const ny = 1062 + lines.length * 60 + 2
+  text(ctx, d.name, W / 2, ny, font(650, 34), t.a)
+  if (d.stats.length) pills(ctx, d.stats, ny + 64, 'rgba(255,255,255,0.08)', '#f4f1ec', 'rgba(255,255,255,0.25)')
+  brandBar(ctx, d, W / 2, 1306, 'center', '#f4f1ec', 'rgba(255,255,255,0.5)')
 }
 
 /* ═════════ 🔖 인증 도장 ═════════

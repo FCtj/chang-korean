@@ -33,6 +33,7 @@ import {
   type Tone,
 } from '../photoZone'
 import { Elephant, TopBar } from '../ui'
+import needslabMark from '../assets/brand/needslab-mark.svg?raw'
 
 export interface PhotoZoneProps {
   /** 무엇을 기념하는지: 단원 졸업 · 승급 · 지금까지 기록 */
@@ -124,6 +125,25 @@ async function shareImage(blob: Blob, text: string): Promise<boolean> {
   return false
 }
 
+/** 문구 = 앱에 쌓인 기록으로 정말 해낸 것만 (사용자가 글을 쓰지 않음). 첫 번째가 처음 고른 문구 */
+function achievements(kind: PhotoZoneProps['kind'], title: string | undefined, tierNo: number | undefined, rec: ReturnType<typeof learningRecord>, lang: string): string[] {
+  const out: string[] = []
+  if (kind === 'exam' && title) out.push(`${title} 졸업!`)
+  if (kind === 'promo' && tierNo) out.push(`${tierNo + 1}계급 승급!`)
+  if (rec.words > 0) out.push(`${lang} 단어 ${rec.words.toLocaleString()}개 외웠어요`)
+  if (rec.rounds > 0) out.push(`단원 ${rec.rounds}개 졸업했어요`)
+  if (rec.streak >= 2) out.push(`${rec.streak}일 연속 공부 중!`)
+  if (rec.days >= 2) out.push(`${rec.days}일 동안 공부했어요`)
+  if (rec.minutes >= 10) {
+    const h = Math.floor(rec.minutes / 60)
+    const m = rec.minutes % 60
+    out.push(`모두 ${[h ? `${h}시간` : '', m ? `${m}분` : ''].filter(Boolean).join(' ')} 공부했어요`)
+  }
+  if (rec.tier > 1 && kind !== 'promo') out.push(`${rec.tier}계급 달성!`)
+  if (!out.length) out.push(`${lang} 공부를 시작했어요`)
+  return out
+}
+
 /** 인증서 번호: 앱 · 날짜 · 이 기기로 정해짐 (같은 날 다시 만들어도 같음) */
 function certNo(date: string): string {
   let dev = ''
@@ -172,8 +192,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
   const input = useRef<HTMLInputElement>(null)
   const rec = learningRecord(s)
   const lang = IS_KO ? '한국어' : ED_INFO.lang
-  const defaultCaption =
-    kind === 'exam' && title ? `${title} 졸업!` : kind === 'promo' && tierNo ? `${tierNo + 1}계급 승급!` : `${lang} 단어 ${rec.words.toLocaleString()}개 외웠어요`
+  const achv = achievements(kind, title, tierNo, rec, lang)
   const main: 'good' | 'pass' = kind === 'record' ? 'good' : 'pass'
   const [frame, setFrame] = useState<Frame>(kind === 'record' ? 'polaroid' : 'ribbon')
   const [tone, setTone] = useState<Tone>(s.theme === 'ocean' ? 'blue' : 'rose')
@@ -182,12 +201,17 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
   const [custom, setCustom] = useState(false)
   const [sel, setSel] = useState<number | null>(null)
   const nextId = useRef(100)
-  const [caption, setCaption] = useState(defaultCaption)
-  const [name, setName] = useState((auth.me?.name ?? s.nickname ?? '').trim() || 'Me')
+  const [captionPick, setCaption] = useState(achv[0])
+  // 기록이 바뀌어 고른 문구가 목록에 없으면 첫 번째로
+  const caption = achv.includes(captionPick) ? captionPick : achv[0]
+  // 이름은 내 정보(로그인 이름 · 닉네임) 그대로 — 바꾸려면 설정 → 내 정보
+  const name = (auth.me?.name ?? s.nickname ?? '').trim() || 'Me'
   const [src, setSrc] = useState<'photo' | 'profile' | 'mascot'>(s.photo || auth.me?.avatar ? 'profile' : 'mascot')
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null)
   const [profileImg, setProfileImg] = useState<HTMLImageElement | null>(null)
   const [logo, setLogo] = useState<HTMLImageElement | null>(null)
+  const [appIcon, setAppIcon] = useState<HTMLImageElement | null>(null)
+  const [lab, setLab] = useState<HTMLImageElement | null>(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [fontsReady, setFontsReady] = useState(false)
@@ -206,6 +230,9 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     const fallback = () => (l ? loadImage(l).then(setLogo, () => {}) : undefined)
     if (fromSvg) loadImage(fromSvg).then(setLogo, fallback)
     else fallback()
+    // 아래쪽 줄: 앱 아이콘(일본어 · 영어 · 라오스어판 로고, 한국어판은 코끼리) · 니즈랩 로고
+    if (l) loadImage(l).then(setAppIcon, () => {})
+    loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(needslabMark)).then(setLab, () => {})
   }, [])
   useEffect(() => {
     const p = auth.me?.avatar || s.photo
@@ -234,15 +261,15 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
 
   const shown = src === 'photo' ? photo : src === 'profile' ? profileImg : null
   const stats = useMemo(
-    () => [`📚 단어 ${rec.words.toLocaleString()}`, `🔥 ${Math.max(1, rec.streak)}일`, ...(rec.rounds ? [`🎓 단원 ${rec.rounds}`] : [])],
+    // 0 인 것은 빼고 (있는 기록만)
+    () => [...(rec.words ? [`📚 단어 ${rec.words.toLocaleString()}`] : []), ...(rec.streak ? [`🔥 ${rec.streak}일 연속`] : []), ...(rec.rounds ? [`🎓 단원 ${rec.rounds}`] : [])],
     [rec.words, rec.streak, rec.rounds],
   )
   const sub = `${lang} · ${ED_INFO.app}`
-  const brand = `${ED_INFO.app} · NeedsLab`
   const date = ymd()
   const no = useMemo(() => certNo(date), [date])
   const stamp: StampInfo = useMemo(() => ({ lang: EDITION === 'ja' ? 'ja' : EDITION === 'en' ? 'en' : 'ko', name, date, app: ED_INFO.app }), [name, date])
-  const data = (p: HTMLImageElement | null) => ({ frame, tone, photo: p, logo, decos, stamp, name, caption, sub, stats, date, brand, no })
+  const data = (p: HTMLImageElement | null) => ({ frame, tone, photo: p, logo, decos, stamp, name, caption, sub, stats, date, app: ED_INFO.app, appIcon, lab, no })
 
   // 그리기 (끄는 동안 너무 자주 그리지 않게 한 화면에 한 번)
   useEffect(() => {
@@ -258,7 +285,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
       }
     })
     return () => cancelAnimationFrame(raf)
-  }, [frame, tone, shown, logo, decos, stamp, name, caption, stats, fontsReady])
+  }, [frame, tone, shown, logo, appIcon, lab, decos, stamp, name, caption, stats, fontsReady])
 
   const pickFrame = (f: Frame) => {
     setFrame(f)
@@ -617,14 +644,15 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
             ))}
           </div>
 
-          <label className="pz-h" htmlFor="pz-caption">
-            {t('pzCaption')}
-          </label>
-          <input id="pz-caption" className="input" maxLength={40} value={caption} onChange={(e) => setCaption(e.target.value)} />
-          <label className="pz-h" htmlFor="pz-name">
-            {t('pzName')}
-          </label>
-          <input id="pz-name" className="input" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} />
+          <h3 className="pz-h">{t('pzCaption')}</h3>
+          <p className="pz-tip">{t('pzCaptionTip')}</p>
+          <div className="pz-chips" role="radiogroup" aria-label={t('pzCaption')}>
+            {achv.map((a) => (
+              <button key={a} role="radio" aria-checked={caption === a} className={caption === a ? 'cchip on' : 'cchip'} onClick={() => setCaption(a)}>
+                {a}
+              </button>
+            ))}
+          </div>
         </section>
       </div>
     </div>

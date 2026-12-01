@@ -38,6 +38,10 @@ await p.screenshot({ path: `${OUT}/pz-${ed}-1-start.png` })
 
 // 도장 5개 고르기 칸
 check((await p.locator('.pz-stamp').count()) === 5, '도장 5가지')
+// 문구: 직접 쓰는 칸 없이, 기록으로 만든 업적에서 고름
+check((await p.locator('#pz-caption, #pz-name').count()) === 0, '문구 · 이름을 직접 쓰는 칸 없음')
+const achv = await p.locator('.pz-chips[role=radiogroup] .cchip').allTextContents()
+check(achv.length >= 1 && achv.some((a) => /연속/.test(a)), `업적 고르기: ${achv.join(' / ')}`)
 // 이름 도장 · 인증 도장 붙이기
 await p.locator('.pz-stamp').nth(4).click()
 await p.waitForTimeout(300)

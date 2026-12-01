@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="NeedsLab 니즈랩 — 버블 플라스크"><title>NeedsLab 니즈랩 — 버블 플라스크</title><defs><linearGradient id="a-g" gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="100" y2="112"><stop offset="0" stop-color="#F9B6CC"/><stop offset="1" stop-color="#B7A1EE"/></linearGradient><clipPath id="a-c"><circle cx="62" cy="72" r="38"/></clipPath></defs>
+<circle cx="84" cy="13" r="5.5" fill="#C3B0F2"/><circle cx="96" cy="4.5" r="3.2" fill="#F7A6C2"/><circle cx="74" cy="3.5" r="2.4" fill="#F7A6C2"/>
+<rect x="49" y="15" width="26" height="34" rx="6" fill="url(#a-g)"/><rect x="43" y="10" width="38" height="11" rx="5.5" fill="#F49AB9"/>
+<path d="M36 97 L19 115 L47 106 Z" fill="url(#a-g)"/><circle cx="62" cy="72" r="38" fill="url(#a-g)"/>
+<path clip-path="url(#a-c)" d="M20 84 Q 41 74 62 84 T 104 84 V 114 H 20 Z" fill="#FFFFFF" opacity=".3"/>
+<path d="M37 61 A 27 27 0 0 1 51 46" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>
+<ellipse cx="50" cy="71" rx="4.3" ry="5.3" fill="#3B2A3A"/><ellipse cx="74" cy="71" rx="4.3" ry="5.3" fill="#3B2A3A"/><circle cx="51.6" cy="69" r="1.5" fill="#FFF"/><circle cx="75.6" cy="69" r="1.5" fill="#FFF"/>
+<path d="M54.5 80.5 Q 62 88.5 69.5 80.5" stroke="#3B2A3A" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+<ellipse cx="41" cy="81" rx="5.5" ry="3.6" fill="#FF6F9F" opacity=".45"/><ellipse cx="83" cy="81" rx="5.5" ry="3.6" fill="#FF6F9F" opacity=".45"/></svg>
