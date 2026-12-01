@@ -27,6 +27,8 @@ const ERR_KEY: Record<EmailAuthError, StrKey> = {
   tooMany: 'errTooMany',
   pwShort: 'errPwShort',
   emailBad: 'errEmailBad',
+  mailFail: 'errMailFail',
+  slow: 'errMailSlow',
   generic: 'errGeneric',
 }
 

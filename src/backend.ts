@@ -136,7 +136,7 @@ export function signInPreferred(): Promise<void> {
 // ───────── 메일 가입 · 로그인 (2026-12-01) ─────────
 // Supabase 'Email' 로그인. 서버 설정 'Confirm email' 이 켜져 있으면 가입 뒤 메일의 확인 링크를 눌러야 로그인됨
 // (Supabase 기본 메일은 팀원 주소로만 가서, 진짜 사용자에게 보내려면 SMTP 를 따로 설정 — docs/HANDOFF.md)
-export type EmailAuthError = 'badLogin' | 'notConfirmed' | 'exists' | 'tooMany' | 'pwShort' | 'emailBad' | 'generic'
+export type EmailAuthError = 'badLogin' | 'notConfirmed' | 'exists' | 'tooMany' | 'pwShort' | 'emailBad' | 'mailFail' | 'slow' | 'generic'
 export type EmailAuthResult = { ok: true; needConfirm?: boolean } | { ok: false; error: EmailAuthError }
 function emailErr(msg = ''): EmailAuthError {
   const m = msg.toLowerCase()
@@ -146,11 +146,17 @@ function emailErr(msg = ''): EmailAuthError {
   if (/rate limit|too many|security purposes/.test(m)) return 'tooMany'
   if (/password.*(at least|short|weak)/.test(m)) return 'pwShort'
   if (/email.*(invalid|format)|invalid.*email|unable to validate email/.test(m)) return 'emailBad'
+  // 서버가 확인 메일을 못 보냄 (SMTP 설정 · 메일 도메인 확인 전 등)
+  if (/sending (confirmation|recovery|magic)|error sending|smtp|mail.*(fail|error)/.test(m)) return 'mailFail'
   return 'generic'
 }
 /** 메일 링크를 누르면 돌아올 주소 (휴대폰 앱이면 같은 판 웹 주소) */
 function emailBack(): string {
   return native ? appUrlOf(IS_KO ? 'ko' : EDITION) : window.location.origin + window.location.pathname
+}
+/** 메일 보내기가 걸린 요청은 30초까지만 기다림 (예전에는 '…' 에서 계속 멈춤) */
+function withTimeout<T>(p: PromiseLike<T>, ms = 30000): Promise<T | 'timeout'> {
+  return Promise.race([Promise.resolve(p), new Promise<'timeout'>((r) => setTimeout(() => r('timeout'), ms))])
 }
 export const isEmailOk = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
 export async function signUpWithEmail(email: string, password: string, name: string): Promise<EmailAuthResult> {
@@ -158,11 +164,15 @@ export async function signUpWithEmail(email: string, password: string, name: str
   if (!isEmailOk(email)) return { ok: false, error: 'emailBad' }
   if (password.length < 8) return { ok: false, error: 'pwShort' }
   const nm = name.trim().slice(0, 40) || getState().nickname || ''
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
-    options: { emailRedirectTo: emailBack(), data: nm ? { name: nm, full_name: nm } : {} },
-  })
+  const res = await withTimeout(
+    supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: emailBack(), data: nm ? { name: nm, full_name: nm } : {} },
+    }),
+  ).catch((e) => ({ data: { user: null, session: null }, error: { message: errText(e) } }))
+  if (res === 'timeout') return { ok: false, error: 'slow' }
+  const { data, error } = res
   if (error) return { ok: false, error: emailErr(error.message) }
   // 이미 가입된 메일이면 Supabase 는 오류 대신 빈 identities 를 돌려줌 (메일 주소 엿보기 막기)
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return { ok: false, error: 'exists' }
@@ -176,14 +186,16 @@ export async function signInEmailUser(email: string, password: string): Promise<
 }
 export async function resendConfirmEmail(email: string): Promise<EmailAuthResult> {
   if (!supabase) return { ok: false, error: 'generic' }
-  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: emailBack() } })
-  return error ? { ok: false, error: emailErr(error.message) } : { ok: true }
+  const res = await withTimeout(supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: emailBack() } }))
+  if (res === 'timeout') return { ok: false, error: 'slow' }
+  return res.error ? { ok: false, error: emailErr(res.error.message) } : { ok: true }
 }
 export async function sendPasswordReset(email: string): Promise<EmailAuthResult> {
   if (!supabase) return { ok: false, error: 'generic' }
   if (!isEmailOk(email)) return { ok: false, error: 'emailBad' }
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: emailBack() })
-  return error ? { ok: false, error: emailErr(error.message) } : { ok: true }
+  const res = await withTimeout(supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: emailBack() }))
+  if (res === 'timeout') return { ok: false, error: 'slow' }
+  return res.error ? { ok: false, error: emailErr(res.error.message) } : { ok: true }
 }
 export async function setNewPassword(password: string): Promise<EmailAuthResult> {
   if (!supabase) return { ok: false, error: 'generic' }

@@ -526,6 +526,8 @@ export const S_VI: Record<StrKey, string> = {
   missionSwap: "Đổi",
   missionSwapHint: "Mỗi lượt được đổi 1 nhiệm vụ",
   missionSetDone: "Xong một lượt nhiệm vụ!",
+  errMailFail: "Không gửi được email xác nhận. Hãy thử lại sau (nếu vẫn lỗi, dùng Kakao)",
+  errMailSlow: "Gửi email đang chậm. Hãy xem hộp thư (cả thư rác); nếu chưa có, thử lại sau",
   monthScore: 'Điểm xếp hạng tháng này',
   pzHome: '📸 Góc chụp ảnh — tạo giấy chứng nhận',
   pzSaved: 'Đã lưu ảnh',

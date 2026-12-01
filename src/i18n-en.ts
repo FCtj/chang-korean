@@ -542,6 +542,8 @@ export const S_EN: Record<StrKey, string> = {
   missionSwap: "Swap",
   missionSwapHint: "You can swap one mission per set",
   missionSetDone: "Mission set complete!",
+  errMailFail: "We couldn't send the confirmation email. Please try again later (or use Kakao)",
+  errMailSlow: "Sending the email is taking long. Check your inbox (and spam); if nothing came, try again later",
   monthScore: "This month's ranking score",
   pzHome: '📸 Photo zone — Make my study certificate',
   pzSaved: 'Photo saved',

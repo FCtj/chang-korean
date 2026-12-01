@@ -532,6 +532,8 @@ export const S_AR: Record<StrKey, string> = {
   missionSwap: "تبديل",
   missionSwapHint: "يمكنك تبديل مهمة واحدة في كل مجموعة",
   missionSetDone: "أنجزت مجموعة المهام!",
+  errMailFail: "تعذّر إرسال رسالة التأكيد. حاول لاحقًا (أو استخدم Kakao)",
+  errMailSlow: "الإرسال بطيء. تحقّق من بريدك (والرسائل غير المرغوبة)، وإن لم يصل فحاول لاحقًا",
   monthScore: 'نقاط الترتيب لهذا الشهر',
   pzHome: '📸 ركن الصور — اصنع شهادة تعلّمك',
   pzSaved: 'تم حفظ الصورة',
