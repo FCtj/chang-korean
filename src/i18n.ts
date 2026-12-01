@@ -502,6 +502,11 @@ const S = {
   pzDel: { ko: '🗑 지우기', lo: '🗑 ລຶບ' },
   pzCopy: { ko: '⧉ 복사', lo: '⧉ ສຳເນົາ' },
   pzDone: { ko: '완료', lo: 'ແລ້ວ' },
+  pzTabStamp: { ko: '도장', lo: 'ກາປະທັບ' },
+  pzTabText: { ko: '업적', lo: 'ຜົນງານ' },
+  pzUndo: { ko: '되돌리기', lo: 'ຍ້ອນກັບ' },
+  pzShareTitle: { ko: '어디에 자랑할까요?', lo: 'ຈະອວດຢູ່ໃສ?' },
+  pzRankBrag: { ko: '📸 자랑하기', lo: '📸 ອວດ' },
 } satisfies Record<string, Str>
 
 const F = {

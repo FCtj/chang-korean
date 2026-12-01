@@ -487,6 +487,11 @@ export const S_TH: Record<StrKey, string> = {
   pzDel: '🗑 ลบ',
   pzCopy: '⧉ คัดลอก',
   pzDone: 'เสร็จ',
+  pzTabStamp: 'ตรา',
+  pzTabText: 'ผลงาน',
+  pzUndo: 'เลิกทำ',
+  pzShareTitle: 'จะอวดที่ไหนดี?',
+  pzRankBrag: '📸 อวด',
 }
 
 export const F_TH: FnTable = {

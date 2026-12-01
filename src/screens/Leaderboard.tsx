@@ -16,7 +16,7 @@ export default function Leaderboard() {
   const s = useStore()
   const auth = useAuth()
   const pub = useMyPublic()
-  const { t, tf, ui, home } = useApp()
+  const { t, tf, ui, home, push } = useApp()
   const [ceremony, setCeremony] = useState<Ceremony | null>(null)
   const [period, setPeriod] = useState<Period>('today')
   // 테스트 기간엔 사람이 적어서 '전체'부터 (나라를 다르게 고른 친구도 바로 보이게)
@@ -28,6 +28,9 @@ export default function Leaderboard() {
   const myCountry = auth.me?.country ?? s.country
   const c = countryOf(myCountry)
   const countryParam = IS_KO && scope === 'country' ? myCountry : null
+  /** 📸 자랑하기 → 포토존(상장)에 내 순위 · 점수를 담아서 */
+  const brag = (r: { rank: number; points: number }) =>
+    push({ name: 'photozone', kind: 'rank', rank: { n: r.rank, points: r.points, period, scope: IS_KO ? scope : 'all', country: myCountry } })
 
   const load = useCallback(async () => {
     if (!backendReady) return
@@ -165,6 +168,11 @@ export default function Leaderboard() {
           )}
         </div>
       )}
+      {myRankView && myRankView.points > 0 && (
+        <button className="btn btn-soft btn-block rank-brag" onClick={() => brag(myRankView)}>
+          {t('pzRankBrag')}
+        </button>
+      )}
 
       {error && (
         <div className="board-msg">
@@ -258,9 +266,22 @@ export default function Leaderboard() {
                 </button>
               </>
             ) : (
-              <button className="btn btn-butter btn-block" onClick={() => setCeremony(null)}>
-                {t('thanks')}
-              </button>
+              <>
+                {ceremony.rank !== undefined && ceremony.points !== undefined && (
+                  <button
+                    className="btn btn-pink btn-block"
+                    onClick={() => {
+                      setCeremony(null)
+                      brag({ rank: ceremony.rank!, points: ceremony.points! })
+                    }}
+                  >
+                    {t('pzRankBrag')}
+                  </button>
+                )}
+                <button className="btn btn-butter btn-block" onClick={() => setCeremony(null)}>
+                  {t('thanks')}
+                </button>
+              </>
             )}
           </div>
         </div>

@@ -494,6 +494,11 @@ export const S_AR: Record<StrKey, string> = {
   pzDel: '🗑 حذف',
   pzCopy: '⧉ نسخ',
   pzDone: 'تم',
+  pzTabStamp: 'ختم',
+  pzTabText: 'إنجاز',
+  pzUndo: 'تراجع',
+  pzShareTitle: 'أين تريد أن تتباهى؟',
+  pzRankBrag: '📸 تباهَ',
 }
 
 export const F_AR: FnTable = {

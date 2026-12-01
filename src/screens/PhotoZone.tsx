@@ -1,5 +1,6 @@
 // 📸 포토존: 내 사진을 꾸며서 공부 인증서 그림을 만들고 저장 · 공유(페이스북 등) · 프로필 사진으로
-// 들어오는 곳: 단원 졸업 · 승급 시험 통과 화면(🏅 인증서 만들기), 홈(📸 포토존)
+// 들어오는 곳: 단원 졸업 · 승급 시험 통과 화면(🏅 인증서 만들기), 홈(📸 포토존), 랭킹(📸 자랑하기)
+// 화면은 휴대폰 사진 편집 앱처럼: 위 = 닫기 · 되돌리기 · 자랑하기, 가운데 = 그림(늘 보임), 아래 = 고를 것 줄 + 도구 탭
 // 그리기는 src/photoZone.ts (캔버스 1080×1350)
 // 스티커 · 도장은 미리보기 위에서 손가락으로 끌어 옮기고, ↻ 손잡이(또는 두 손가락)로 크기 · 기울기를 바꿈
 //   손잡이 · 테두리는 화면(DOM)에만 있고 저장하는 그림에는 안 들어감
@@ -9,7 +10,7 @@ import { useApp } from '../ctx'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
 import { appUrlOf } from '../config'
 import { learningRecord, update, useStore } from '../store'
-import { uploadAvatar, useAuth } from '../backend'
+import { countryOf, uploadAvatar, useAuth } from '../backend'
 import { logoUri } from '../logos'
 import {
   clearStampCache,
@@ -31,17 +32,28 @@ import {
   type StampInfo,
   type StampKind,
   type Tone,
+  type CertData,
 } from '../photoZone'
-import { Elephant, TopBar } from '../ui'
+import { Elephant, Icon } from '../ui'
 import needslabMark from '../assets/brand/needslab-mark.svg?raw'
 
+/** 랭킹에서 '자랑하기'로 들어올 때 내 순위 */
+export interface RankBrag {
+  n: number
+  points: number
+  period: 'today' | 'month'
+  /** 'country' 면 그 나라 안 순위 */
+  scope: 'country' | 'all'
+  country?: string
+}
 export interface PhotoZoneProps {
-  /** 무엇을 기념하는지: 단원 졸업 · 승급 · 지금까지 기록 */
-  kind?: 'exam' | 'promo' | 'record'
+  /** 무엇을 기념하는지: 단원 졸업 · 승급 · 랭킹 · 지금까지 기록 */
+  kind?: 'exam' | 'promo' | 'record' | 'rank'
   /** 단원 이름 (졸업) */
   title?: string
   /** 승급 전 계급 */
   tierNo?: number
+  rank?: RankBrag
 }
 
 const loadImage = (src: string) =>
@@ -126,8 +138,11 @@ async function shareImage(blob: Blob, text: string): Promise<boolean> {
 }
 
 /** 문구 = 앱에 쌓인 기록으로 정말 해낸 것만 (사용자가 글을 쓰지 않음). 첫 번째가 처음 고른 문구 */
-function achievements(kind: PhotoZoneProps['kind'], title: string | undefined, tierNo: number | undefined, rec: ReturnType<typeof learningRecord>, lang: string): string[] {
+/** 랭킹 순위 한 줄 (예: '이번 달 라오스 랭킹 2위!') */
+const rankLine = (r: RankBrag) => `${r.period === 'today' ? '오늘' : '이번 달'} ${r.scope === 'country' && r.country ? `${countryOf(r.country).ko} ` : ''}랭킹 ${r.n}위!`
+function achievements(kind: PhotoZoneProps['kind'], title: string | undefined, tierNo: number | undefined, rec: ReturnType<typeof learningRecord>, lang: string, rank?: RankBrag): string[] {
   const out: string[] = []
+  if (kind === 'rank' && rank) out.push(rankLine(rank))
   if (kind === 'exam' && title) out.push(`${title} 졸업!`)
   if (kind === 'promo' && tierNo) out.push(`${tierNo + 1}계급 승급!`)
   if (rec.words > 0) out.push(`${lang} 단어 ${rec.words.toLocaleString()}개 외웠어요`)
@@ -183,23 +198,68 @@ function StampThumb({ kind, info, color, ready }: { kind: StampKind; info: Stamp
   return <canvas ref={ref} width={132} height={132} aria-hidden="true" />
 }
 
-export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneProps) {
+/** 프레임 고르기 칸: 지금 사진 · 문구로 그 프레임을 작게 그려 보여 줌 (사진 앱의 필터 줄처럼) */
+function FrameThumb({ data }: { data: CertData }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current
+    const ctx = c?.getContext('2d')
+    if (!c || !ctx) return
+    const id = requestAnimationFrame(() => {
+      ctx.save()
+      ctx.setTransform(c.width / W, 0, 0, c.width / W, 0, 0)
+      try {
+        drawCert(ctx, data)
+      } catch {
+        drawCert(ctx, { ...data, photo: null })
+      }
+      ctx.restore()
+    })
+    return () => cancelAnimationFrame(id)
+  }, [data])
+  return <canvas ref={ref} width={144} height={180} aria-hidden="true" />
+}
+
+type Tab = 'frame' | 'stamp' | 'sticker' | 'text' | 'photo' | 'color'
+const TABS: { id: Tab; icon: string; label: 'pzFrame' | 'pzTabStamp' | 'pzSticker' | 'pzTabText' | 'pzPhoto' | 'pzColor' }[] = [
+  { id: 'frame', icon: '🖼️', label: 'pzFrame' },
+  { id: 'stamp', icon: '🔖', label: 'pzTabStamp' },
+  { id: 'sticker', icon: '😊', label: 'pzSticker' },
+  { id: 'text', icon: '🏆', label: 'pzTabText' },
+  { id: 'photo', icon: '📷', label: 'pzPhoto' },
+  { id: 'color', icon: '🎨', label: 'pzColor' },
+]
+/** 되돌리기용으로 남기는 한 장면 */
+interface Snap {
+  frame: Frame
+  tone: Tone
+  decos: Deco[]
+  caption: string
+  custom: boolean
+}
+
+export default function PhotoZone({ kind = 'record', title, tierNo, rank }: PhotoZoneProps) {
   const s = useStore()
   const auth = useAuth()
-  const { t } = useApp()
+  const { t, pop } = useApp()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const rec = learningRecord(s)
   const lang = IS_KO ? '한국어' : ED_INFO.lang
-  const achv = achievements(kind, title, tierNo, rec, lang)
-  const main: 'good' | 'pass' = kind === 'record' ? 'good' : 'pass'
-  const [frame, setFrame] = useState<Frame>(kind === 'record' ? 'polaroid' : 'ribbon')
+  const achv = achievements(kind, title, tierNo, rec, lang, rank)
+  // 처음 도장: 기록 = 참 잘했어요 · 시험 통과 = 합격 · 랭킹 3위 안 = 금 메달
+  const main: 'good' | 'pass' | 'gold' = kind === 'rank' ? (rank && rank.n <= 3 ? 'gold' : 'good') : kind === 'record' ? 'good' : 'pass'
+  const firstFrame: Frame = kind === 'record' ? 'polaroid' : 'ribbon'
+  const [frame, setFrame] = useState<Frame>(firstFrame)
   const [tone, setTone] = useState<Tone>(s.theme === 'ocean' ? 'blue' : 'rose')
-  const [decos, setDecos] = useState<Deco[]>(() => defaultDecos(kind === 'record' ? 'polaroid' : 'ribbon', main))
+  const [decos, setDecos] = useState<Deco[]>(() => defaultDecos(firstFrame, main))
   /** 사용자가 꾸미기를 건드렸는지 (안 건드렸으면 프레임을 바꿀 때 그 프레임의 처음 꾸미기로) */
   const [custom, setCustom] = useState(false)
   const [sel, setSel] = useState<number | null>(null)
+  const [tab, setTab] = useState<Tab>('frame')
+  const [sheet, setSheet] = useState(false)
   const nextId = useRef(100)
   const [captionPick, setCaption] = useState(achv[0])
   // 기록이 바뀌어 고른 문구가 목록에 없으면 첫 번째로
@@ -243,11 +303,11 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     img.onerror = () => setProfileImg(null)
     img.src = p
   }, [s.photo, auth.me?.avatar])
-  // 미리보기 너비 (캔버스 px → 화면 px)
+  // 그림 크기: 가운데 칸(위 · 아래 도구 사이)에 4:5 로 꽉 차게
   useEffect(() => {
-    const el = wrap.current
+    const el = stage.current
     if (!el) return
-    const on = () => setPw(el.clientWidth)
+    const on = () => setPw(Math.max(120, Math.floor(Math.min(el.clientWidth - 24, ((el.clientHeight - 20) * W) / H))))
     on()
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', on)
@@ -261,15 +321,26 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
 
   const shown = src === 'photo' ? photo : src === 'profile' ? profileImg : null
   const stats = useMemo(
-    // 0 인 것은 빼고 (있는 기록만)
-    () => [...(rec.words ? [`📚 단어 ${rec.words.toLocaleString()}`] : []), ...(rec.streak ? [`🔥 ${rec.streak}일 연속`] : []), ...(rec.rounds ? [`🎓 단원 ${rec.rounds}`] : [])],
-    [rec.words, rec.streak, rec.rounds],
+    // 0 인 것은 빼고 (있는 기록만). 랭킹에서 오면 순위 · 점수부터
+    () => [
+      ...(kind === 'rank' && rank ? [`🏆 ${rank.n}위`, `⭐ ${rank.points.toLocaleString()}`] : []),
+      ...(rec.words ? [`📚 단어 ${rec.words.toLocaleString()}`] : []),
+      ...(rec.streak ? [`🔥 ${rec.streak}일 연속`] : []),
+      ...(rec.rounds && kind !== 'rank' ? [`🎓 단원 ${rec.rounds}`] : []),
+    ],
+    [kind, rank, rec.words, rec.streak, rec.rounds],
   )
   const sub = `${lang} · ${ED_INFO.app}`
   const date = ymd()
   const no = useMemo(() => certNo(date), [date])
   const stamp: StampInfo = useMemo(() => ({ lang: EDITION === 'ja' ? 'ja' : EDITION === 'en' ? 'en' : 'ko', name, date, app: ED_INFO.app }), [name, date])
-  const data = (p: HTMLImageElement | null) => ({ frame, tone, photo: p, logo, decos, stamp, name, caption, sub, stats, date, app: ED_INFO.app, appIcon, lab, no })
+  const data = (p: HTMLImageElement | null): CertData => ({ frame, tone, photo: p, logo, decos, stamp, name, caption, sub, stats, date, app: ED_INFO.app, appIcon, lab, no })
+  // 프레임 고르기 칸의 작은 그림 (꾸미기 없이 — 끄는 동안 다시 그리지 않게)
+  const thumbData = useMemo(
+    () => ({ frame, tone, photo: shown, logo, decos: [], stamp, name, caption, sub, stats, date, app: ED_INFO.app, appIcon, lab, no }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tone, shown, logo, stamp, name, caption, stats, appIcon, lab, fontsReady],
+  )
 
   // 그리기 (끄는 동안 너무 자주 그리지 않게 한 화면에 한 번)
   useEffect(() => {
@@ -287,18 +358,57 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     return () => cancelAnimationFrame(raf)
   }, [frame, tone, shown, logo, appIcon, lab, decos, stamp, name, caption, stats, fontsReady])
 
+  // ── 되돌리기 (↶) ──
+  const decosRef = useRef(decos)
+  decosRef.current = decos
+  const hist = useRef<Snap[]>([])
+  const [histN, setHistN] = useState(0)
+  const commit = () => {
+    hist.current = [...hist.current.slice(-29), { frame, tone, decos: decosRef.current, caption, custom }]
+    setHistN(hist.current.length)
+  }
+  const undo = () => {
+    const last = hist.current.pop()
+    setHistN(hist.current.length)
+    if (!last) return
+    setFrame(last.frame)
+    setTone(last.tone)
+    setDecos(last.decos)
+    setCaption(last.caption)
+    setCustom(last.custom)
+    setSel(null)
+  }
+
   const pickFrame = (f: Frame) => {
+    if (f === frame) return
+    commit()
     setFrame(f)
     if (!custom) {
       setDecos(defaultDecos(f, main))
       setSel(null)
     }
   }
+  const pickTone = (v: Tone) => {
+    if (v === tone) return
+    commit()
+    setTone(v)
+  }
+  const pickCaption = (v: string) => {
+    if (v === caption) return
+    commit()
+    setCaption(v)
+  }
   const change = (id: number, f: (d: Deco) => Deco) => {
     setCustom(true)
     setDecos((list) => list.map((d) => (d.id === id ? clampDeco(f(d)) : d)))
   }
+  /** 아래 도구 단추(−/+/↺/↻): 한 번 누를 때마다 되돌리기 한 칸 */
+  const tool = (id: number, f: (d: Deco) => Deco) => {
+    commit()
+    change(id, f)
+  }
   const add = (kind: Deco['kind'], v: string) => {
+    commit()
     const n = decos.length
     const id = nextId.current++
     // 가운데 둘레에 조금씩 비켜서 붙임
@@ -310,6 +420,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     setSel(id)
   }
   const remove = (id: number) => {
+    commit()
     setCustom(true)
     setDecos((list) => list.filter((d) => d.id !== id))
     setSel(null)
@@ -317,6 +428,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
   const copy = (id: number) => {
     const d = decos.find((x) => x.id === id)
     if (!d) return
+    commit()
     const nid = nextId.current++
     setCustom(true)
     setDecos((list) => [...list, clampDeco({ ...d, id: nid, x: d.x + 60, y: d.y + 60 })].slice(-24))
@@ -325,8 +437,6 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
 
   // ── 손가락으로 옮기기 · 크기 · 기울기 ──
   const gest = useRef<Gesture | null>(null)
-  const decosRef = useRef(decos)
-  decosRef.current = decos
   const rebase = (g: Gesture) => {
     if (g.mode === 'turn') return
     const cur = decosRef.current.find((d) => d.id === g.id)
@@ -356,6 +466,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
       }
       return
     }
+    commit()
     // 잡은 것을 맨 앞으로
     if (sel !== d.id) setDecos((list) => [...list.filter((x) => x.id !== d.id), d])
     setSel(d.id)
@@ -426,6 +537,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
         download(b)
         flash(t('pzSaved'))
       }
+      setSheet(false)
     } finally {
       setBusy(false)
     }
@@ -434,6 +546,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     setBusy(true)
     try {
       const b = await blob()
+      setSheet(false)
       if (await shareImage(b, shareText)) return
       // 공유 창이 없는 곳(컴퓨터 등): 사진 저장 + 페이스북 공유 창(앱 링크) 열기
       download(b)
@@ -457,204 +570,260 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     flash(t('pzProfileSet'))
   }
 
+  /** 아래 '고를 것' 줄: 무언가 골라져 있으면 그것을 고치는 도구, 아니면 지금 탭의 것 */
+  const tray = selected ? (
+    <div className="pz-tools" role="toolbar">
+      <div className="pz-tools-row">
+        <button className="pz-tool" aria-label="−" onClick={() => tool(selected.id, (d) => ({ ...d, s: d.s / 1.15 }))}>
+          <span className="pz-tool-ico">−</span>
+        </button>
+        <button className="pz-tool" aria-label="+" onClick={() => tool(selected.id, (d) => ({ ...d, s: d.s * 1.15 }))}>
+          <span className="pz-tool-ico">+</span>
+        </button>
+        <button className="pz-tool" aria-label="↺" onClick={() => tool(selected.id, (d) => ({ ...d, r: d.r - 15 }))}>
+          <span className="pz-tool-ico">↺</span>
+        </button>
+        <button className="pz-tool" aria-label="↻" onClick={() => tool(selected.id, (d) => ({ ...d, r: d.r + 15 }))}>
+          <span className="pz-tool-ico">↻</span>
+        </button>
+      </div>
+      <div className="pz-tools-row">
+        <button className="pz-tool wide" onClick={() => copy(selected.id)}>
+          {t('pzCopy')}
+        </button>
+        <button className="pz-tool wide pz-del" onClick={() => remove(selected.id)}>
+          {t('pzDel')}
+        </button>
+        <button className="pz-tool wide on" onClick={() => setSel(null)}>
+          ✓ {t('pzDone')}
+        </button>
+      </div>
+    </div>
+  ) : tab === 'frame' ? (
+    <div className="pz-row">
+      {FRAMES.map((f) => (
+        <button key={f} className={frame === f ? 'pz-frame on' : 'pz-frame'} aria-pressed={frame === f} onClick={() => pickFrame(f)}>
+          <FrameThumb data={{ ...thumbData, frame: f }} />
+          <span>{t(({ ribbon: 'pzRibbon', polaroid: 'pzPolaroid', booth: 'pzBooth', film: 'pzFilm' } as const)[f])}</span>
+        </button>
+      ))}
+    </div>
+  ) : tab === 'stamp' ? (
+    <>
+      <p className="pz-tip">{t('pzTapAdd')}</p>
+      <div className="pz-row">
+        {STAMPS.map((v) => (
+          <button key={v} className="pz-stamp" onClick={() => add('stamp', v)}>
+            <StampThumb kind={v} info={stamp} color={TONES[tone].deep} ready={fontsReady} />
+          </button>
+        ))}
+      </div>
+    </>
+  ) : tab === 'sticker' ? (
+    <div className="pz-emoji-grid">
+      {STICKERS.map((e) => (
+        <button key={e} className="pz-st" onClick={() => add('emoji', e)}>
+          {e}
+        </button>
+      ))}
+    </div>
+  ) : tab === 'text' ? (
+    <>
+      <p className="pz-tip">{t('pzCaptionTip')}</p>
+      <div className="pz-row pz-chip-row" role="radiogroup" aria-label={t('pzCaption')}>
+        {achv.map((a) => (
+          <button key={a} role="radio" aria-checked={caption === a} className={caption === a ? 'cchip on' : 'cchip'} onClick={() => pickCaption(a)}>
+            {a}
+          </button>
+        ))}
+      </div>
+    </>
+  ) : tab === 'photo' ? (
+    <>
+      <div className="pz-row pz-chip-row">
+        <button className={src === 'photo' ? 'cchip on' : 'cchip'} onClick={() => input.current?.click()}>
+          {t('pzPick')}
+        </button>
+        {(s.photo || auth.me?.avatar) && (
+          <button className={src === 'profile' ? 'cchip on' : 'cchip'} onClick={() => setSrc('profile')}>
+            🙂 {t('pzProfile')}
+          </button>
+        )}
+        <button className={src === 'mascot' ? 'cchip on' : 'cchip'} onClick={() => setSrc('mascot')}>
+          🐘 {t('pzMascot')}
+        </button>
+      </div>
+      {src === 'photo' && photo && (
+        <button className="link-btn pz-profile" disabled={busy} onClick={onSetProfile}>
+          ✓ {t('pzSetProfile')}
+        </button>
+      )}
+    </>
+  ) : (
+    <div className="pz-row pz-tones" role="radiogroup" aria-label={t('pzColor')}>
+      {TONE_LIST.map((v) => (
+        <button
+          key={v}
+          role="radio"
+          aria-checked={tone === v}
+          aria-label={v}
+          className={tone === v ? 'pz-tone on' : 'pz-tone'}
+          style={{ background: `linear-gradient(135deg, ${TONES[v].a}, ${TONES[v].b})` }}
+          onClick={() => pickTone(v)}
+        />
+      ))}
+    </div>
+  )
+
   return (
     <div className="screen pz">
-      <TopBar title={t('pzTitle')} sub={t('pzSub')} />
+      <header className="pz-top">
+        <button className="bubble-btn" onClick={pop} aria-label={t('back')}>
+          <Icon name="back" />
+        </button>
+        <div className="pz-top-title">{t('pzTitle')}</div>
+        <button className="pz-undo" disabled={!histN} onClick={undo} aria-label={t('pzUndo')} title={t('pzUndo')}>
+          ↶
+        </button>
+        <button
+          className="btn btn-pink sm pz-brag"
+          disabled={busy}
+          onClick={() => {
+            setSel(null)
+            setSheet(true)
+          }}
+        >
+          {t('brag')}
+        </button>
+      </header>
       <div ref={mascotBox} className="pz-mascot-src" aria-hidden="true">
         <Elephant size={600} acc="grad" mood="happy" />
       </div>
-      <div className="pz-body">
-        <div
-          ref={wrap}
-          className="pz-preview"
-          onPointerDown={(e) => {
-            if (!(e.target as HTMLElement).closest('.pz-item')) setSel(null)
-          }}
-        >
+
+      <div
+        ref={stage}
+        className="pz-stage"
+        onPointerDown={(e) => {
+          if (!(e.target as HTMLElement).closest('.pz-item')) setSel(null)
+        }}
+      >
+        <div ref={wrap} className="pz-preview" style={pw ? { width: pw, height: Math.round((pw * H) / W) } : undefined}>
           <canvas ref={canvas} width={W} height={H} aria-label={caption} />
           {k > 0 &&
             // 화면 순서는 그대로 두고(잡고 있는 동안 옮기면 손가락을 놓침) 겹치는 순서만 zIndex 로
             [...decos]
               .sort((a, b) => a.id - b.id)
               .map((d) => {
-              const [bw, bh] = decoBox(d)
-              // 손가락으로 잡기 쉽게 최소 48px
-              const w = Math.max(48, bw * k)
-              const h = Math.max(48, bh * k)
-              const on = d.id === sel
-              return (
-                <div
-                  key={d.id}
-                  className={on ? 'pz-item on' : 'pz-item'}
-                  style={{ left: d.x * k - w / 2, top: d.y * k - h / 2, width: w, height: h, transform: `rotate(${d.r}deg)`, zIndex: on ? 99 : decos.indexOf(d) + 1 }}
-                  onPointerDown={down(d, 'move')}
-                  onPointerMove={move}
-                  onPointerUp={up}
-                  onPointerCancel={up}
-                >
-                  {on && (
-                    <>
-                      <button
-                        className="pz-x"
-                        aria-label={t('pzDel')}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          remove(d.id)
-                        }}
-                      >
-                        ×
-                      </button>
-                      <span className="pz-turn" aria-hidden="true" onPointerDown={down(d, 'turn')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-                        ↻
-                      </span>
-                    </>
-                  )}
-                </div>
-              )
-            })}
+                const [bw, bh] = decoBox(d)
+                // 손가락으로 잡기 쉽게 최소 48px
+                const w = Math.max(48, bw * k)
+                const h = Math.max(48, bh * k)
+                const on = d.id === sel
+                return (
+                  <div
+                    key={d.id}
+                    className={on ? 'pz-item on' : 'pz-item'}
+                    style={{ left: d.x * k - w / 2, top: d.y * k - h / 2, width: w, height: h, transform: `rotate(${d.r}deg)`, zIndex: on ? 99 : decos.indexOf(d) + 1 }}
+                    onPointerDown={down(d, 'move')}
+                    onPointerMove={move}
+                    onPointerUp={up}
+                    onPointerCancel={up}
+                  >
+                    {on && (
+                      <>
+                        <button
+                          className="pz-x"
+                          aria-label={t('pzDel')}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            remove(d.id)
+                          }}
+                        >
+                          ×
+                        </button>
+                        <span className="pz-turn" aria-hidden="true" onPointerDown={down(d, 'turn')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+                          ↻
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
         </div>
-        {selected ? (
-          <div className="pz-tools" role="toolbar">
-            <button className="cchip" aria-label="−" onClick={() => change(selected.id, (d) => ({ ...d, s: d.s / 1.15 }))}>
-              −
-            </button>
-            <button className="cchip" aria-label="+" onClick={() => change(selected.id, (d) => ({ ...d, s: d.s * 1.15 }))}>
-              +
-            </button>
-            <button className="cchip" aria-label="↺" onClick={() => change(selected.id, (d) => ({ ...d, r: d.r - 15 }))}>
-              ↺
-            </button>
-            <button className="cchip" aria-label="↻" onClick={() => change(selected.id, (d) => ({ ...d, r: d.r + 15 }))}>
-              ↻
-            </button>
-            <button className="cchip" onClick={() => copy(selected.id)}>
-              {t('pzCopy')}
-            </button>
-            <button className="cchip pz-del" onClick={() => remove(selected.id)}>
-              {t('pzDel')}
-            </button>
-            <button className="cchip on" onClick={() => setSel(null)}>
-              ✓ {t('pzDone')}
-            </button>
-          </div>
-        ) : (
-          <p className="pz-hint">{t('pzMoveHint')}</p>
-        )}
         {msg && (
           <p className="pz-msg" role="status">
             {msg}
           </p>
         )}
-        <div className="pz-actions">
-          <button className="btn btn-pink btn-block" disabled={busy} onClick={() => onShare(true)}>
-            <span className="fb-logo" aria-hidden="true">
-              f
-            </span>{' '}
-            {t('pzFacebook')}
+      </div>
+
+      <div className="pz-tray">{tray}</div>
+      <nav className="pz-tabs" role="tablist" aria-label={t('pzTitle')}>
+        {TABS.map((x) => (
+          <button
+            key={x.id}
+            role="tab"
+            aria-selected={!selected && tab === x.id}
+            className={!selected && tab === x.id ? 'pz-tab on' : 'pz-tab'}
+            onClick={() => {
+              setSel(null)
+              setTab(x.id)
+            }}
+          >
+            <span className="pz-tab-ico" aria-hidden="true">
+              {x.icon}
+            </span>
+            <span className="pz-tab-label">{t(x.label)}</span>
           </button>
-          <div className="pz-actions-row">
-            <button className="btn btn-soft" disabled={busy} onClick={onSave}>
-              {t('pzSave')}
-            </button>
-            <button className="btn btn-soft" disabled={busy} onClick={() => onShare(false)}>
-              {t('pzShare')}
-            </button>
-          </div>
-        </div>
+        ))}
+      </nav>
 
-        <section className="panel pz-panel">
-          <h3 className="pz-h">{t('pzStamp')}</h3>
-          <p className="pz-tip">{t('pzTapAdd')}</p>
-          <div className="pz-stamps">
-            {STAMPS.map((v) => (
-              <button key={v} className="pz-stamp" onClick={() => add('stamp', v)}>
-                <StampThumb kind={v} info={stamp} color={TONES[tone].deep} ready={fontsReady} />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (!f) return
+          try {
+            setPhoto(await readPhoto(f))
+            setSrc('photo')
+          } catch {
+            /* 못 읽는 사진 */
+          }
+        }}
+      />
+
+      {sheet && (
+        <div className="sheet-backdrop" onClick={() => setSheet(false)}>
+          <div className="sheet pz-sheet" role="dialog" aria-label={t('pzShareTitle')} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" aria-hidden="true" />
+            <h2 className="h3">📣 {t('pzShareTitle')}</h2>
+            <button className="btn btn-pink btn-block" disabled={busy} onClick={() => onShare(true)}>
+              <span className="fb-logo" aria-hidden="true">
+                f
+              </span>{' '}
+              {t('pzFacebook')}
+            </button>
+            <div className="pz-actions-row">
+              <button className="btn btn-soft" disabled={busy} onClick={onSave}>
+                {t('pzSave')}
               </button>
-            ))}
-          </div>
-
-          <h3 className="pz-h">{t('pzSticker')}</h3>
-          <div className="pz-stickers">
-            {STICKERS.map((e) => (
-              <button key={e} className="pz-st" onClick={() => add('emoji', e)}>
-                {e}
+              <button className="btn btn-soft" disabled={busy} onClick={() => onShare(false)}>
+                {t('pzShare')}
               </button>
-            ))}
-          </div>
-
-          <h3 className="pz-h">{t('pzPhoto')}</h3>
-          <div className="pz-chips">
-            <button className={src === 'photo' ? 'cchip on' : 'cchip'} onClick={() => input.current?.click()}>
-              {t('pzPick')}
-            </button>
-            {(s.photo || auth.me?.avatar) && (
-              <button className={src === 'profile' ? 'cchip on' : 'cchip'} onClick={() => setSrc('profile')}>
-                🙂 {t('pzProfile')}
+            </div>
+            {src === 'photo' && photo && (
+              <button className="link-btn" disabled={busy} onClick={onSetProfile}>
+                ✓ {t('pzSetProfile')}
               </button>
             )}
-            <button className={src === 'mascot' ? 'cchip on' : 'cchip'} onClick={() => setSrc('mascot')}>
-              🐘 {t('pzMascot')}
-            </button>
           </div>
-          {src === 'photo' && photo && (
-            <button className="link-btn pz-profile" disabled={busy} onClick={onSetProfile}>
-              ✓ {t('pzSetProfile')}
-            </button>
-          )}
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (!f) return
-              try {
-                setPhoto(await readPhoto(f))
-                setSrc('photo')
-              } catch {
-                /* 못 읽는 사진 */
-              }
-            }}
-          />
-
-          <h3 className="pz-h">{t('pzFrame')}</h3>
-          <div className="pz-chips">
-            {FRAMES.map((f) => (
-              <button key={f} className={frame === f ? 'cchip on' : 'cchip'} onClick={() => pickFrame(f)}>
-                {t(({ ribbon: 'pzRibbon', polaroid: 'pzPolaroid', booth: 'pzBooth', film: 'pzFilm' } as const)[f])}
-              </button>
-            ))}
-          </div>
-
-          <h3 className="pz-h">{t('pzColor')}</h3>
-          <div className="pz-tones" role="radiogroup" aria-label={t('pzColor')}>
-            {TONE_LIST.map((k) => (
-              <button
-                key={k}
-                role="radio"
-                aria-checked={tone === k}
-                aria-label={k}
-                className={tone === k ? 'pz-tone on' : 'pz-tone'}
-                style={{ background: `linear-gradient(135deg, ${TONES[k].a}, ${TONES[k].b})` }}
-                onClick={() => setTone(k)}
-              />
-            ))}
-          </div>
-
-          <h3 className="pz-h">{t('pzCaption')}</h3>
-          <p className="pz-tip">{t('pzCaptionTip')}</p>
-          <div className="pz-chips" role="radiogroup" aria-label={t('pzCaption')}>
-            {achv.map((a) => (
-              <button key={a} role="radio" aria-checked={caption === a} className={caption === a ? 'cchip on' : 'cchip'} onClick={() => setCaption(a)}>
-                {a}
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
+        </div>
+      )}
     </div>
   )
 }

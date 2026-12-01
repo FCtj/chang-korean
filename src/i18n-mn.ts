@@ -488,6 +488,11 @@ export const S_MN: Record<StrKey, string> = {
   pzDel: '🗑 Устгах',
   pzCopy: '⧉ Хуулах',
   pzDone: 'Болсон',
+  pzTabStamp: 'Тамга',
+  pzTabText: 'Амжилт',
+  pzUndo: 'Буцаах',
+  pzShareTitle: 'Хаана гайхуулах вэ?',
+  pzRankBrag: '📸 Гайхуулах',
 }
 
 export const F_MN: FnTable = {

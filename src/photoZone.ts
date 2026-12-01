@@ -191,17 +191,19 @@ export function decoBox(d: Pick<Deco, 'kind' | 'v' | 's'>): [number, number] {
 export const DECO_SIZE: Record<StampKind | 'emoji', number> = { emoji: 130, good: 250, pass: 270, cert: 250, gold: 190, name: 180 }
 
 /** 프레임마다 처음 꾸미기 (도장 1~2개 + 스티커 2개) — 사용자가 옮기기 전까지는 프레임을 바꾸면 같이 바뀜 */
-export function defaultDecos(frame: Frame, main: 'good' | 'pass'): Deco[] {
+export function defaultDecos(frame: Frame, main: 'good' | 'pass' | 'gold'): Deco[] {
   const st = (v: string, x: number, y: number, s: number, r: number): Omit<Deco, 'id'> => ({ kind: 'stamp', v, x, y, s, r })
   const em = (v: string, x: number, y: number, s: number, r: number): Omit<Deco, 'id'> => ({ kind: 'emoji', v, x, y, s, r })
+  // 크기: 참 잘했어요 230 · 합격 250 · 금 메달 200 (인증서 프레임은 금 메달이 늘 오른쪽 아래에 있어서, 사진 옆은 참 잘했어요)
+  const sz = (v: string, base: number) => (v === 'good' ? base - 20 : v === 'gold' ? base - 50 : base)
   const list: Omit<Deco, 'id'>[] =
     frame === 'ribbon'
-      ? [st(main, 760, 548, main === 'good' ? 230 : 250, -12), st('gold', 878, 1196, 180, 0), em('✨', 186, 300, 100, -14), em('🎀', 892, 300, 100, 12)]
+      ? [st(main === 'gold' ? 'good' : main, 760, 548, sz(main === 'gold' ? 'good' : main, 250), -12), st('gold', 878, 1196, 180, 0), em('✨', 186, 300, 100, -14), em('🎀', 892, 300, 100, 12)]
       : frame === 'polaroid'
-        ? [st(main, 808, 790, main === 'good' ? 230 : 250, -14), em('✨', 150, 175, 120, -16), em('🎀', 935, 215, 110, 14)]
+        ? [st(main, 808, 790, sz(main, 250), main === 'gold' ? 0 : -14), em('✨', 150, 175, 120, -16), em('🎀', 935, 215, 110, 14)]
         : frame === 'booth'
-          ? [st(main, 860, 760, main === 'good' ? 230 : 250, 12), em('✨', 140, 340, 110, -14), em('🎀', 945, 340, 110, 14)]
-          : [st(main, 300, 830, main === 'good' ? 220 : 240, -12), em('✨', 230, 240, 100, -12), em('🎀', 850, 240, 100, 12)]
+          ? [st(main, 860, 760, sz(main, 250), main === 'gold' ? 0 : 12), em('✨', 140, 340, 110, -14), em('🎀', 945, 340, 110, 14)]
+          : [st(main, 300, 830, sz(main, 240), main === 'gold' ? 0 : -12), em('✨', 230, 240, 100, -12), em('🎀', 850, 240, 100, 12)]
   return list.map((d, i) => ({ ...d, id: i + 1 }))
 }
 

@@ -488,6 +488,11 @@ export const S_VI: Record<StrKey, string> = {
   pzDel: '🗑 Xóa',
   pzCopy: '⧉ Nhân bản',
   pzDone: 'Xong',
+  pzTabStamp: 'Con dấu',
+  pzTabText: 'Thành tích',
+  pzUndo: 'Hoàn tác',
+  pzShareTitle: 'Khoe ở đâu nhỉ?',
+  pzRankBrag: '📸 Khoe ngay',
 }
 
 export const F_VI: FnTable = {
