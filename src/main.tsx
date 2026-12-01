@@ -24,6 +24,8 @@ import { startOffline } from './offline'
 
 // 귀여운 한글 글꼴(Jua): 앱에는 파일로 넣고, 웹 한 파일 버전은 Google Fonts에서 불러옴
 if (import.meta.env.MODE !== 'single') import('@fontsource/jua/korean-400.css')
+// 세련된 테마(한국어판 로즈 · 블루) 글꼴 Pretendard — 웹 한 파일 버전은 make-standalone 이 fonts/pretendard 로 넣음
+if (import.meta.env.MODE !== 'single') import('pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css')
 
 initBackend()
 startActivityTracking()

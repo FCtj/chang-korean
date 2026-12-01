@@ -162,7 +162,7 @@ const LO_CARBON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"
 export const LOGO_SVG: Partial<Record<Edition, string>> = { ja: JA, en: EN, lo: LO }
 export const LOGO_SVG_CARBON: Partial<Record<Edition, string>> = { ja: JA_CARBON, en: EN_CARBON, lo: LO_CARBON }
 /** 판 로고 (테마: candy 분홍 / carbon 블랙) */
-export const logoUri = (ed: Edition, theme: 'candy' | 'carbon' = 'candy'): string | null => {
+export const logoUri = (ed: Edition, theme: 'candy' | 'carbon' | 'ocean' = 'candy'): string | null => {
   const svg = (theme === 'carbon' ? LOGO_SVG_CARBON : LOGO_SVG)[ed]
   return svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : null
 }

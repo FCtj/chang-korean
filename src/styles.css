@@ -8761,3 +8761,285 @@ body {
   border-color: #2b3038;
   color: #e8eaf0;
 }
+
+/* ═════════ v0.30 세련된 밝은 테마 (data-look='fancy') ═════════
+   한국어판 분홍(candy) = 🌸 로즈 · 새 블루(ocean) = 💙 블루 — 20대가 좋아할 차분하고 고급스러운 느낌
+   점무늬 · 두꺼운 3D 단추 · 둥글둥글한 글꼴(Jua · Fredoka)을 빼고, Pretendard · 1px 선 · 부드러운 그림자
+   (App.tsx 가 data-look 을 붙임: 한국어판 candy · 모든 판 ocean) */
+:root[data-look='fancy'] {
+  --bg: #fbf7f6;
+  --dot: transparent;
+  --surface: #ffffff;
+  --surface-2: #fcf8f8;
+  --ink: #2f2529;
+  --muted: #8b7c82;
+  --line: #efe4e7;
+
+  --pink: #d77593;
+  --pink-deep: #b4506f;
+  --pink-soft: #f9ebef;
+  --lilac: #b7a2c9;
+  --lilac-deep: #86699f;
+  --lilac-soft: #f4eff8;
+  --mint: #93c8b6;
+  --mint-deep: #4a947d;
+  --mint-soft: #eaf4f0;
+  --butter: #e6c690;
+  --butter-deep: #9c7330;
+  --butter-soft: #fbf3e4;
+  --peach: #ebb19e;
+  --peach-deep: #bd654c;
+  --peach-soft: #fbefea;
+  --sky: #9fc3e6;
+  --sky-deep: #4c82b5;
+  --sky-soft: #edf4fb;
+  --good: #4a947d;
+  --bad: #cf5470;
+
+  --pop: 0 1px 2px rgba(60, 30, 42, 0.04), 0 8px 24px rgba(60, 30, 42, 0.05);
+  --glow: 0 18px 40px rgba(180, 80, 111, 0.14);
+  --hero: linear-gradient(135deg, #e3a0b3 0%, #cf7493 48%, #9f82bd 100%);
+  --hero-shadow: 0 18px 36px -14px rgba(160, 70, 105, 0.55);
+  --bg-grad: radial-gradient(120% 50% at 50% -8%, #f9e8ed 0%, rgba(251, 247, 246, 0) 70%);
+  --r: 22px;
+
+  --font-cute: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans Lao Looped', 'Noto Sans Thai', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font-body: 'Pretendard Variable', Pretendard, 'Noto Sans Lao Looped', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans Thai', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font-ko: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+}
+/* 💙 블루: 로열 블루 · 페리윙클 · 아이보리 블루 */
+:root[data-look='fancy'][data-theme='ocean'] {
+  --bg: #f5f8fc;
+  --surface-2: #f8faff;
+  --ink: #1c2740;
+  --muted: #6f7c95;
+  --line: #e3e9f3;
+
+  --pink: #3d6fe0;
+  --pink-deep: #2853b8;
+  --pink-soft: #e9effd;
+  --lilac: #93a8ee;
+  --lilac-deep: #4f66c4;
+  --lilac-soft: #eef1fc;
+  --mint: #5cc2b1;
+  --mint-deep: #1f8c7b;
+  --mint-soft: #e6f6f3;
+  --butter: #f0c96f;
+  --butter-deep: #9c7213;
+  --butter-soft: #fdf5e2;
+  --peach: #f2a68c;
+  --peach-deep: #c25f3e;
+  --peach-soft: #fdefe9;
+  --sky: #7cbff0;
+  --sky-deep: #2f84c6;
+  --sky-soft: #e9f4fd;
+  --good: #1f8c7b;
+  --bad: #db536c;
+
+  --pop: 0 1px 2px rgba(20, 35, 70, 0.04), 0 8px 24px rgba(20, 35, 70, 0.05);
+  --glow: 0 18px 40px rgba(40, 83, 184, 0.14);
+  --hero: linear-gradient(135deg, #6f9bf5 0%, #3d6fe0 48%, #5a55c9 100%);
+  --hero-shadow: 0 18px 36px -14px rgba(40, 83, 184, 0.55);
+  --bg-grad: radial-gradient(120% 50% at 50% -8%, #e4ecfc 0%, rgba(245, 248, 252, 0) 70%);
+}
+:root[data-look='fancy'],
+:root[data-look='fancy'] body {
+  background-color: var(--bg);
+  background-image: var(--bg-grad);
+  background-size: auto;
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-look='fancy'] :focus-visible {
+  outline-color: var(--pink);
+}
+:root[data-look='fancy'] :is(.h1, .h2, .h3) {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* 단추: 바닥 두께 없이 납작하게, 주 단추는 은은한 그라데이션 + 부드러운 그림자 */
+:root[data-look='fancy'] .btn {
+  border-bottom: 0;
+  border-radius: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  transition: transform 0.1s ease, filter 0.2s, box-shadow 0.2s;
+}
+:root[data-look='fancy'] .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+:root[data-look='fancy'] .btn.sm {
+  border-radius: 12px;
+}
+:root[data-look='fancy'] .btn-big {
+  border-radius: 18px;
+}
+:root[data-look='fancy'] .btn-pink {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+  color: #fff;
+  box-shadow: 0 10px 22px -10px var(--pink-deep);
+}
+:root[data-look='fancy'] .btn-soft {
+  background: var(--lilac-soft);
+  color: var(--lilac-deep);
+}
+:root[data-look='fancy'] .btn-mint {
+  background: var(--mint-deep);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px var(--mint-deep);
+}
+:root[data-look='fancy'] .btn-butter {
+  background: var(--butter-soft);
+  color: var(--butter-deep);
+  box-shadow: inset 0 0 0 1px rgba(156, 115, 48, 0.18);
+}
+:root[data-look='fancy'] .bubble-btn,
+:root[data-look='fancy'] .round-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--pop);
+}
+
+/* 면: 1px 선 · 부드러운 그림자 · 조금 덜 둥글게 */
+:root[data-look='fancy']
+  :is(.panel, .tier, .opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .input, .seg, .onboard-card, .level-card, .result-hero, .feedback, .celebrate-card, .sticker-grid, .cup, .mini-stamps, .iw, .step, .cchip, .pill, .gender-btn, .my-rank, .me-card, .course-head, .all-units, .wchip, .course-card) {
+  border-width: 1px;
+}
+:root[data-look='fancy'] :is(.panel, .tier, .onboard-card, .level-card, .result-hero, .course-head) {
+  border-radius: 22px;
+  box-shadow: var(--pop);
+}
+:root[data-look='fancy'] :is(.opt, .round-card, .pack-card, .promo-card, .exam-card, .reward, .board-row, .native-card, .purpose, .gender-btn, .my-rank, .me-card, .all-units, .course-card) {
+  border-radius: 18px;
+  box-shadow: var(--pop);
+}
+:root[data-look='fancy'] .chip {
+  font-weight: 600;
+}
+:root[data-look='fancy'] :is(.bar-fill, .countdown-fill) {
+  background-image: none;
+  background-color: var(--pink);
+}
+:root[data-look='fancy'] .seg {
+  border-radius: 14px;
+}
+:root[data-look='fancy'] .seg-btn {
+  border-radius: 10px;
+}
+:root[data-look='fancy'] .seg-btn.on {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* 탭바: 반투명 흰 유리 */
+:root[data-look='fancy'] .tabbar {
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(40, 30, 50, 0.1);
+}
+:root[data-look='fancy'] .tab {
+  font-weight: 600;
+}
+
+/* 홈 '공부하러 가기' 큰 카드 */
+:root[data-look='fancy'] .continue {
+  background: var(--hero);
+  border-radius: 26px;
+  box-shadow: var(--hero-shadow);
+}
+:root[data-look='fancy'] .continue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 85% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%);
+  pointer-events: none;
+}
+:root[data-look='fancy'] .continue:active {
+  transform: scale(0.99);
+  box-shadow: var(--hero-shadow);
+}
+:root[data-look='fancy'] .continue-label {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+:root[data-look='fancy'] .continue-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: none;
+}
+
+/* 외우기 카드 */
+:root[data-look='fancy'] .fcard-face {
+  border-width: 1px;
+  border-radius: 28px;
+  box-shadow: 0 1px 2px rgba(40, 30, 50, 0.04), 0 18px 40px rgba(40, 30, 50, 0.07);
+}
+
+/* 두꺼운 바닥 그림자(3D) → 부드러운 그림자 · 작은 것은 그림자 없이 */
+:root[data-look='fancy']
+  :is(.promo-card, .round-card.passed, .set-row, .exam-card, .exam-card.passed, .flash, .prompt, .opt, .opt.good, .opt.bad, .result-hero.pass, .level-card, .wordlist, .level-ladder, .batch-box, .fcard-stage.interlude, .board.flash-update, .pack-card, .pack-card:first-child, .pack-card.done, .native-card, .native-card:active, .native-card.on, .mock-card, .record-card, .wallet-card, .me-card, .my-rank) {
+  box-shadow: var(--pop);
+}
+:root[data-look='fancy']
+  :is(.bubble-btn, .round-btn, .round-btn.sm, .round-no, .round-card.passed .round-no, .set-no, .set-row.all-known .set-no, .bead.now, .dday, .grp.now, .level-step-emoji, .lp.now, .level-map li.here, .wchip.now, .fcard-speak, .avatar, .combo-badge, .pack-badge, .pack-badge.done, .purpose.on, .pod-1 .pod-block, .pod-2 .pod-block, .pod-3 .pod-block, .fcard-help, .topik-lv, .topik-lv.on, .job-tr, .job-tr.on, .comm-tab.on, .rank-step.now) {
+  box-shadow: none;
+}
+:root[data-look='fancy'] :is(.bubble-btn, .round-btn, .fcard-help, .fcard-speak) {
+  border-width: 1px;
+  box-shadow: 0 2px 10px rgba(40, 30, 50, 0.06);
+}
+:root[data-look='fancy'] .seg-btn.on {
+  box-shadow: 0 2px 8px rgba(40, 30, 50, 0.08);
+}
+/* 재생 · 멈춤 둥근 단추 */
+:root[data-look='fancy'] :is(.play-btn, .play-btn.sm) {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--pink-deep) 100%);
+  box-shadow: 0 12px 24px -10px var(--pink-deep);
+}
+:root[data-look='fancy'] .play-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 6px 14px -8px var(--pink-deep);
+}
+:root[data-look='fancy'] .listen-btn {
+  box-shadow: 0 10px 22px -12px var(--lilac-deep);
+}
+/* 홈 큰 카드 안 '공부하러 가기' 흰 단추 · 동그라미 */
+:root[data-look='fancy'] .continue-go,
+:root[data-look='fancy'] .continue:active .continue-go {
+  box-shadow: 0 10px 24px -12px rgba(30, 20, 40, 0.45);
+}
+:root[data-look='fancy'] .play-dot {
+  box-shadow: 0 8px 18px -10px rgba(30, 20, 40, 0.4);
+}
+/* 진행 막대 바탕 (분홍 고정색 → 테마 색) */
+:root[data-look='fancy'] :is(.bar, .batch-bar, .pack-bar) {
+  background: color-mix(in srgb, var(--pink) 10%, var(--line));
+}
+:root[data-look='fancy'] .flash,
+:root[data-look='fancy'] .prompt {
+  border-width: 1px;
+}
+/* 코스 바꾸기: 굵은 테두리 대신 옅은 바탕 */
+:root[data-look='fancy'] .course-change {
+  border: 1px solid color-mix(in srgb, var(--pink) 35%, transparent);
+  background: var(--pink-soft);
+  font-weight: 600;
+}
+/* 외우기 카드 앞면 테두리: 얇게 · 색은 은은하게 */
+:root[data-look='fancy'] .fcard-face {
+  border-color: color-mix(in srgb, var(--pink) 30%, var(--line));
+}
+:root[data-look='fancy'] .countdown {
+  background: color-mix(in srgb, var(--pink) 10%, var(--line));
+}
+:root[data-look='fancy'] .step {
+  background: var(--surface-2);
+}
+:root[data-look='fancy'] .seg {
+  background: var(--surface-2);
+}

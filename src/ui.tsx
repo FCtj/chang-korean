@@ -85,6 +85,9 @@ const TONES = {
   pink: { body: '#FFB9D0', ear: '#FF9DBE', line: '#F590B3', muzzle: '#FFDCE8', mane: '#A98CFF' },
   lilac: { body: '#CDBDFF', ear: '#B19BFA', line: '#A895F2', muzzle: '#E6DEFF', mane: '#FF8DB3' },
   grey: { body: '#E4DCE6', ear: '#D2C6D6', line: '#C9BCCD', muzzle: '#F1ECF2', mane: '#CDBFD1' },
+  // 세련된 테마 (한국어판 로즈 · 블루)
+  rose: { body: '#F3C9D5', ear: '#E8A9BC', line: '#DD9AAF', muzzle: '#FAE4EA', mane: '#B7A2C9' },
+  blue: { body: '#C3D4FB', ear: '#A3BBF4', line: '#93ACEC', muzzle: '#E2EAFD', mane: '#E8A9BC' },
 }
 type Tone = (typeof TONES)['pink']
 type Mood = 'smile' | 'happy' | 'wow'
@@ -115,8 +118,10 @@ export function Elephant({
   const s = useStore()
   const k = kind ?? mascotOf(s.country)
   if (s.theme === 'carbon') return <CarbonMascot kind={k} size={size} acc={acc} mood={mood} dim={tone === 'grey'} className={className} style={style} />
-  const c = TONES[tone]
-  const ink = '#5B4366'
+  // 세련된 테마: 분홍 코끼리 → 로즈 / 블루
+  const fancyTone = tone === 'pink' && (s.theme === 'ocean' ? 'blue' : IS_KO && s.theme === 'candy' ? 'rose' : null)
+  const c = TONES[fancyTone || tone]
+  const ink = s.theme === 'ocean' ? '#1C2740' : fancyTone ? '#3A2B33' : '#5B4366'
   const blushY = k === 'elephant' ? 68 : 67
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" className={className} style={style}>

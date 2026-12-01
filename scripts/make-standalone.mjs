@@ -1,7 +1,7 @@
 // 누구나 열 수 있는 웹 버전 한 파일 만들기 (글꼴까지 모두 들어 있음, 인터넷 없어도 동작)
 // 결과: dist-web/index.html          ← 호스팅용 (Netlify, GitHub Pages, 아무 웹서버)
 //       dist-web/chang-korean.html   ← 메신저·이메일로 바로 보내는 용도 (내용 동일)
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 // 사이트 주소 (링크 미리보기 이미지는 전체 주소여야 함) — src/config.ts 의 SITE_URL
@@ -115,12 +115,21 @@ const meta = `
     <meta property="og:type" content="website" />${ogTags({ url: SITE, title: 'Chang Korean 🐘', desc: 'ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어' })}
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css" />
     ${fontCss}`
 
 if (!html.includes('<title>Chang Korean</title>')) throw new Error('dist-single/index.html 형식이 예상과 다릅니다')
 html = html.replace('<title>Chang Korean</title>', `<title>Chang Korean</title>${meta}`)
 
 mkdirSync(new URL('dist-web/', root), { recursive: true })
+// 세련된 테마 글꼴 Pretendard (OFL) — 쓰는 글자 묶음(woff2)만 그때그때 받음
+{
+  const src = new URL('node_modules/pretendard/dist/web/variable/', root)
+  const dst = new URL('dist-web/fonts/pretendard/', root)
+  mkdirSync(new URL('woff2-dynamic-subset/', dst), { recursive: true })
+  copyFileSync(new URL('pretendardvariable-dynamic-subset.css', src), new URL('pretendardvariable-dynamic-subset.css', dst))
+  for (const f of readdirSync(new URL('woff2-dynamic-subset/', src))) copyFileSync(new URL(`woff2-dynamic-subset/${f}`, src), new URL(`woff2-dynamic-subset/${f}`, dst))
+}
 writeFileSync(new URL('dist-web/index.html', root), html)
 writeFileSync(new URL('dist-web/chang-korean.html', root), html)
 console.log(`✓ dist-web/index.html, dist-web/chang-korean.html (${(html.length / 1024).toFixed(0)} KB)`)

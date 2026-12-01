@@ -38,7 +38,7 @@ export default function SettingsScreen() {
   }, [auth.status])
   const go = (section: SettingsSection) => push({ name: 'settings', section })
   const uiInfo = NATIVE_INFO.find((n) => n.id === s.ui)
-  const themeLabel = s.themeAuto ? `📱 ${t('themeAuto')}` : s.theme === 'carbon' ? `🌙 ${t('themeCarbon')}` : `☀️ ${t('themeCandy')}`
+  const themeLabel = s.themeAuto ? `📱 ${t('themeAuto')}` : s.theme === 'carbon' ? `🌙 ${t('themeCarbon')}` : s.theme === 'ocean' ? `💙 ${t('themeOcean')}` : `🌸 ${t('themeCandy')}`
   const dirLabel = s.settings.direction === 'mix' ? t('dirMix') : s.settings.direction === 'ko2n' ? `${t('korean')} → ${IS_KO ? me.name : '한국어'}` : `${IS_KO ? me.name : '한국어'} → ${t('korean')}`
 
   return (
@@ -372,7 +372,9 @@ function ScreenSection() {
         value={s.themeAuto ? 'auto' : s.theme}
         onChange={(v) => update((st) => (v === 'auto' ? { ...st, themeAuto: true } : { ...st, theme: v, themeAuto: false }))}
         options={[
-          { id: 'candy', label: `☀️ ${t('themeCandy')}` },
+          { id: 'candy', label: `🌸 ${t('themeCandy')}` },
+          // 💙 블루: 한국어판부터 (다른 판은 디자인을 다듬은 뒤)
+          ...(IS_KO ? [{ id: 'ocean' as const, label: `💙 ${t('themeOcean')}` }] : []),
           { id: 'carbon', label: `🌙 ${t('themeCarbon')}` },
           { id: 'auto', label: `📱 ${t('themeAuto')}` },
         ]}

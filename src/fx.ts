@@ -31,8 +31,9 @@ const PARTY_CARBON = ['⭐', '✨', '⚡', '💎', '💫', '🏆']
 const party = () => (document.documentElement.dataset.theme === 'carbon' ? PARTY_CARBON : PARTY)
 const CANDY = ['#FF8DB3', '#B9A6FF', '#7FD8C2', '#FFD66B', '#FFB59A', '#8CCBFF']
 const CARBON = ['#3E6AE1', '#ECEEF1', '#9AA3AD', '#7B9BFF', '#D4A94A', '#E82127']
+const OCEAN = ['#3D6FE0', '#93A8EE', '#7CBFF0', '#5CC2B1', '#F0C96F', '#FFFFFF']
 /** 지금 테마의 효과 색 (블랙 테마는 파랑·은색·금색) */
-export const fxColors = () => (document.documentElement.dataset.theme === 'carbon' ? CARBON : CANDY)
+export const fxColors = () => (document.documentElement.dataset.theme === 'carbon' ? CARBON : document.documentElement.dataset.theme === 'ocean' ? OCEAN : CANDY)
 
 /** (x, y)에서 별·하트가 팡 터져 퍼짐 */
 export function burst(x: number, y: number, opts: { count?: number; emojis?: string[]; power?: number } = {}) {

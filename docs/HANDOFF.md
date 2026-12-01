@@ -56,6 +56,7 @@
 - 사장님께 보여 줄 소개 자료(Slides): 마사지 가게용 · 식당 사장님용 — 앱 화면 사진은 `tools/_work/rest-deck-shots.mjs` 같은 방식으로 다시 찍음.
 
 ## 최근 바뀐 것 (git log 참고)
+- **한국어판 디자인: 🌸 로즈 · 💙 블루 (2026-12-01)**: 분홍(candy)이 너무 아기 같다는 의견 → 한국어판 candy 를 차분한 로즈로, 새 테마 `ocean`(💙 블루, 설정 → 화면, 지금은 한국어판에만 보임). App.tsx 가 `data-look='fancy'` 를 붙이면(한국어판 candy · 모든 판 ocean) styles.css 맨 끝 'v0.30 세련된 밝은 테마'가 적용: 점무늬 · 두꺼운 3D 단추 그림자 · Jua/Fredoka 를 빼고 Pretendard(OFL, npm `pretendard`, 웹은 make-standalone 이 dist-web/fonts/pretendard 로 복사) · 1px 선 · 부드러운 그림자 · 로즈/블루 코끼리. 다른 판(일본어 · 영어 · 라오스어)의 분홍은 아직 예전 그대로 — 넓히려면 App.tsx 의 fancy 조건만 바꾸면 됨. 점검: `node tools/smoke/theme-shots.mjs candy ocean carbon`
 - **Facebook 로그인 모두 끔 (2026-11-30)**: Meta 앱 심사 전이라 모든 판에서 버튼을 숨김 (`FB_LOGIN_ON` = config `FACEBOOK_LOGIN` 만, 예전 `?fb=1` 시험 스위치와 기기 기억도 없앰). 관리자 로그인 화면은 이메일 + 카카오. 심사가 끝나면 `src/config.ts` 의 `FACEBOOK_LOGIN = true`
 - **한국어판 자연스러운 소리 (2026-11-30)**: 라오스어판처럼 Azure 신경망 음성(ko-KR-SunHiNeural)으로 단어 · 문장 · 예문 약 9,300개(약 10만 자)를 미리 만듦 — `tools/tts/gen-ko.mjs` · `.github/workflows/ko-tts.yml`(같은 비밀값 AZURE_SPEECH_KEY, 매일 · main 의 한국어 데이터가 바뀔 때) → `ko-audio` 브랜치 → Pages 가 `dist-web/audio-ko/` 로. 앱(`src/audio.ts`)은 파일이 있으면 그것, 없으면 기기 음성. 사람 녹음은 `public/audio/<단어id>.mp3` + `AUDIO_READY`(words.ts)로 단어마다 덮어쓸 수 있음
 - **관리자 현황판 앱별 보기 (2026-11-30)**: 맨 위 전체 · 한국어 · 일본어 · 영어 · 라오스어 → 현황 · 앱·로그인 · 사람 · 요청 탭이 그 앱 기준. **Supabase SQL 편집기에서 `20261130000000_admin_app_filter.sql` 실행 필요** (admin_overview · admin_users · admin_access_places 에 p_app). 실행 전에는 '전체'만 되고 앱을 고르면 안내가 나옴.

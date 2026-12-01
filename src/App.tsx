@@ -83,8 +83,13 @@ export default function App() {
     return () => mq.removeEventListener?.('change', apply)
   }, [s.themeAuto])
   useEffect(() => {
-    document.documentElement.dataset.theme = s.theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'carbon' ? '#0b0c0f' : '#FF8DB3')
+    const el = document.documentElement
+    el.dataset.theme = s.theme
+    // 세련된 밝은 디자인: 한국어판 로즈(candy) · 블루(ocean) — 다른 판의 분홍은 아직 예전 그대로
+    const fancy = s.theme === 'ocean' || (IS_KO && s.theme === 'candy')
+    if (fancy) el.dataset.look = 'fancy'
+    else delete el.dataset.look
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'carbon' ? '#0b0c0f' : s.theme === 'ocean' ? '#f5f8fc' : fancy ? '#fbf7f6' : '#FF8DB3')
   }, [s.theme])
 
   const top = stack[stack.length - 1]

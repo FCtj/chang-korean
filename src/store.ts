@@ -12,7 +12,7 @@ import { NEWS_ID } from './data/news'
 
 export type Direction = 'ko2n' | 'n2ko' | 'mix'
 /** candy = 분홍 파스텔(기본, 여자 선택) · carbon = 묵직한 블랙(남자 선택) */
-export type Theme = 'candy' | 'carbon'
+export type Theme = 'candy' | 'carbon' | 'ocean' // ocean = 💙 블루 (밝은 테마)
 export type Gender = 'f' | 'm' | ''
 export type Order = 'seq' | 'random'
 
