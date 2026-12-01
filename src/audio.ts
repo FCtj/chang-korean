@@ -9,6 +9,7 @@ import { Capacitor } from '@capacitor/core'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { AUDIO_READY, type Lang, type Word } from './data/words'
 import { ttsKey } from './ttsKey'
+import { SITE_URL } from './config'
 
 const BCP47: Record<Lang, string> = IS_KO
   ? { ko: 'ko-KR', lo: 'lo-LA', th: 'th-TH', vi: 'vi-VN', mn: 'mn-MN', ar: 'ar-LB' }
@@ -71,7 +72,8 @@ export function stopSpeaking() {
 // ───────── 미리 만든 소리: 라오스어판(폰에 라오어 음성이 거의 없어서) · 한국어판(기기 음성보다 자연스럽게) ─────────
 // 갤럭시 앱(APK)에는 소리 파일을 넣지 않음 → 웹 사이트의 것을 씀 (인터넷이 없거나 아직 없는 말은 기기 음성)
 const PRE_DIR = EDITION === 'lo' ? 'lo/audio-lo/' : IS_KO ? 'audio-ko/' : ''
-const LO_AUDIO = !PRE_DIR ? '' : native ? `https://fctj.github.io/chang-korean/${PRE_DIR}` : PRE_DIR.replace(/^lo\//, '')
+// 웹은 그 앱 폴더 안(audio-lo/ · audio-ko/), 갤럭시 앱은 needslab.co.kr/lo/audio-lo/ · /ko/audio-ko/
+const LO_AUDIO = !PRE_DIR ? '' : native ? `${SITE_URL}${EDITION === 'lo' ? 'lo/audio-lo/' : 'ko/audio-ko/'}` : PRE_DIR.replace(/^lo\//, '')
 let loIndex: Promise<Set<string>> | null = null
 function loAudioIndex(): Promise<Set<string>> {
   loIndex ??= fetch(`${LO_AUDIO}index.json`, { cache: 'no-cache' })

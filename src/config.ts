@@ -9,8 +9,11 @@ export const SUPABASE_URL = 'https://aoonpimjvqrdfbkeomya.supabase.co'
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RsM7yDx8h6mnHosgkZ4FyA_ope7AahS'
 /** Facebook 앱 ID (공개값. 로그인은 Supabase 가 처리하므로 앱 코드에서는 참고용) */
 export const FACEBOOK_APP_ID = '2530711987415134'
-/** 웹사이트 주소 (앱에서 개인정보처리방침 등을 열 때 사용) */
-export const SITE_URL = 'https://fctj.github.io/chang-korean/'
+/** 웹사이트 주소 (니즈랩 통합, 2026-12-01): needslab.co.kr = 회사 소개, /ko · /ja · /en · /lo = 앱 4개, /privacy.html 등
+ *  예전 주소 fctj.github.io/chang-korean 은 기록을 담아 이 주소로 넘겨 주는 다리 (scripts/make-bridge.mjs) */
+export const SITE_URL = 'https://needslab.co.kr/'
+/** 판마다 앱 주소 (한국어판 = /ko/) */
+export const appUrlOf = (ed: string) => `${SITE_URL}${ed}/`
 /** 개인정보처리방침 · 데이터 삭제 안내 페이지에 보일 문의 이메일. 비어 있으면 GitHub 문의 링크로 대신함 */
 export const CONTACT_EMAIL = 'iamexample2@gmail.com'
 /**

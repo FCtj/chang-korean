@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { useApp } from '../ctx'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
-import { SITE_URL } from '../config'
+import { appUrlOf } from '../config'
 import { learningRecord, update, useStore } from '../store'
 import { useAuth } from '../backend'
 import { logoUri } from '../logos'
@@ -30,7 +30,7 @@ const loadImage = (src: string) =>
   })
 const ymd = (d = new Date()) => `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
 /** 이 판의 주소 (페이스북 공유 링크) */
-const appUrl = () => SITE_URL + (IS_KO ? '' : `${EDITION}/`)
+const appUrl = () => appUrlOf(IS_KO ? 'ko' : EDITION)
 
 /** 고른 사진을 너무 크지 않게 (긴 쪽 1600px) */
 async function readPhoto(file: File): Promise<HTMLImageElement> {

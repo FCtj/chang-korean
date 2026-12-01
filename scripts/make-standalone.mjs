@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } fro
 
 const root = new URL('../', import.meta.url)
 // 사이트 주소 (링크 미리보기 이미지는 전체 주소여야 함) — src/config.ts 의 SITE_URL
-const SITE = (readFileSync(new URL('src/config.ts', root), 'utf8').match(/SITE_URL = '([^']+)'/) ?? [])[1] ?? 'https://fctj.github.io/chang-korean/'
+const SITE = (readFileSync(new URL('src/config.ts', root), 'utf8').match(/SITE_URL = '([^']+)'/) ?? [])[1] ?? 'https://needslab.co.kr/'
 /** 링크를 보낼 때 나오는 미리보기 (카카오톡 · 페이스북 · X 등) — 대표 이미지 store/og/og-<판>.png (tools/og/make-og.mjs) */
 const ogTags = ({ url, title, desc }) => `
     <meta property="og:site_name" content="Chang" />
@@ -59,6 +59,9 @@ self.addEventListener('fetch', (e) => {
 })
 `
 }
+// 예전 주소(fctj.github.io/chang-korean)에서 넘어온 학습 기록 받기 — scripts/make-bridge.mjs 가 #ck-import=… 로 보냄
+// 앱 코드보다 먼저 돌아야 해서(처음 화면이 기록을 읽기 전에) 페이지 머리에 넣음. 이미 있는 기록이 더 길면 그대로 둠
+const IMPORT_JS = `<script>(function(){try{var m=/[#&]ck-import=([^&]*)/.exec(location.hash);if(!m)return;var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var d=JSON.parse(new TextDecoder().decode(u));for(var k in d){if(!/^(chang|ck)/.test(k))continue;var c=localStorage.getItem(k);if(c==null||c.length<String(d[k]).length)localStorage.setItem(k,String(d[k]))}var r=location.hash.replace(/[#&]?ck-import=[^&]*/,'').replace(/^&/,'#');history.replaceState(null,'',location.pathname+location.search+(r&&r!=='#'?r:''))}catch(e){}})()</script>`
 function manifestSource({ name, short, bg, theme, icons }) {
   return JSON.stringify({ name, short_name: short, start_url: './', scope: './', display: 'standalone', background_color: bg, theme_color: theme, icons: icons.map(([src, size]) => ({ src, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })) }, null, 2) + '\n'
 }
@@ -88,6 +91,7 @@ if (ED === 'ja' || ED === 'en' || ED === 'lo') {
     <link rel="icon" type="image/svg+xml" href="${favicon}" />
     <link rel="apple-touch-icon" href="icon-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    ${IMPORT_JS}
     <style>@font-face{font-family:'Jua';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${juaFont}) format('woff2')}</style>`
   if (!page.includes('<title>Chang Korean</title>')) throw new Error(`dist-single-${ED}/index.html 형식이 예상과 다릅니다`)
   page = page.replace('<title>Chang Korean</title>', `<title>${info.app}</title>${head}`).replace('<html lang="ko"', `<html lang="${ED}"`)
@@ -112,10 +116,11 @@ const meta = `
     <meta name="description" content="ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 라오스 학습자를 위한 그림·소리 한국어 단어 앱" />
     <meta property="og:title" content="Chang Korean 🐘" />
     <meta property="og:description" content="ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어" />
-    <meta property="og:type" content="website" />${ogTags({ url: SITE, title: 'Chang Korean 🐘', desc: 'ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어' })}
+    <meta property="og:type" content="website" />${ogTags({ url: `${SITE}ko/`, title: 'Chang Korean 🐘', desc: 'ຮຽນຄຳສັບເກົາຫຼີດ້ວຍຮູບ ແລະ ສຽງ · 그림과 소리로 외우는 한국어 단어' })}
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css" />
+    ${IMPORT_JS}
     ${fontCss}`
 
 if (!html.includes('<title>Chang Korean</title>')) throw new Error('dist-single/index.html 형식이 예상과 다릅니다')

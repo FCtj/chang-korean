@@ -1,7 +1,7 @@
 # 니즈랩(NeedsLab) 회사 소개 사이트
 
 한 파일(`index.html`)짜리 정적 사이트 — 한국어/English, 밝게/어둡게, 휴대폰 화면.
-저장소 `FCtj/needslab-site` → GitHub Pages → **https://needslab.co.kr** (가비아에서 산 도메인, 2026-11-29).
+저장소 `FCtj/needslab-site` 의 워크플로가 **이 저장소(FCtj/chang-korean)를 받아 회사 소개 + 앱 4개를 한 사이트로** 만들어 GitHub Pages → **https://needslab.co.kr** (가비아에서 산 도메인, 2026-11-29).
 앱 저장소 빌드도 `https://fctj.github.io/chang-korean/needslab/` 에 미리보기로 올림 (`scripts/make-standalone.mjs`).
 
 ## 도메인 연결 (needslab.co.kr · 가비아)
