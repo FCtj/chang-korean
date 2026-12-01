@@ -98,6 +98,20 @@ export const LALA: Record<string, LalaEntry> = ${esc(dict)}
 )
 
 // 2) 코스: tools/lao/lala/ko.tsv (낱말 · 한국어 뜻 · 그림 · 주제 · 예문 · 예문 번역)
+//    --merge: 나눠 쓴 초안 tools/lao/lala/part-*.tsv 를 ko.tsv 하나로 (DROP 줄은 '# DROP …' 주석으로 남김)
+if (process.argv.includes('--merge')) {
+  const { readdirSync } = await import('node:fs')
+  const dir = `${ROOT}/tools/lao/lala`
+  const out = ['낱말\t뜻\t그림\t주제\t예문\t예문번역']
+  for (const f of readdirSync(dir).filter((f) => /^part-\d+\.tsv$/.test(f)).sort())
+    for (const l of readFileSync(`${dir}/${f}`, 'utf8').split('\n').slice(1)) {
+      if (!l.trim()) continue
+      const c = l.split('\t')
+      out.push(c[1]?.trim() === 'DROP' ? `# DROP ${c[0]} — ${c[2] ?? ''}` : l)
+    }
+  writeFileSync(KO, out.join('\n') + '\n')
+  console.log(`✓ ko.tsv — ${out.length - 1}줄 (DROP ${out.filter((l) => l.startsWith('# DROP')).length})`)
+}
 if (!existsSync(KO)) {
   console.log(`✓ lala.ts — ${Object.keys(dict).length}낱말 (코스는 ${KO} 가 아직 없어서 건너뜀)`)
   process.exit(0)
@@ -127,7 +141,17 @@ for (const [key, icon, title] of TOPICS) {
   for (let i = 0; i < list.length; i += 25) {
     const part = list.slice(i, i + 25)
     const no = Math.floor(i / 25) + 1
-    units.push({ key: `gv-${key}-${no}`, icon, title: list.length > 25 ? `${title} ${'①②③④⑤'[no - 1]}` : title, words: part.map((r) => [r.term, laoRoman(r.term), r.ko, r.emoji]), phrases: [] })
+    // 같은 단원 안에 같은 그림이 있으면 공문서 그림 모음에서 아직 안 쓴 것으로 (check-edition: 단원 안 그림은 겹치면 안 됨)
+    const used = new Set()
+    // (변형 선택자 없이도 그림으로 나오는 것만 — ✒ ⚙ 🗂 같은 것은 흑백 글자로 나올 수 있어 뺌)
+    const spare = [...'📋📑📌📎📁📂📝🔖📇📒📓📔📕📗📘📙🧾📐📏🔗🧩🧭🔑🏁🎯🧱🔧🧮💼🏢🏤🏦🏫🏭📆📅⏳📣📢🔔🏅🥇🌐🌍🌎🌏']
+    const words = part.map((r) => {
+      let em = r.emoji
+      if (used.has(em)) em = spare.find((e) => !used.has(e) && !part.some((x) => x.emoji === e)) ?? em
+      used.add(em)
+      return [r.term, laoRoman(r.term), r.ko, em]
+    })
+    units.push({ key: `gv-${key}-${no}`, icon, title: list.length > 25 ? `${title} ${'①②③④⑤'[no - 1]}` : title, words, phrases: [] })
     for (const r of part) {
       EX[r.term] = { ex: r.ex, rom: laoHangul(r.ex), ko: r.exKo }
       const e = byTerm.get(r.term)

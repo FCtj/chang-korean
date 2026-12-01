@@ -40,3 +40,9 @@ The above copyright notice and this permission notice shall be included in all c
 the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 ```
+- **정부 공문서 말 (daily-8) · 라-라 사전 (2026-12-01)**: 라오스 정부가 실제로 쓰는 말 — 단어마다 출처 (`SRC` → '?' 창), 라오어 단어 '?' 창마다 '📖 라-라 사전'(`lala.ts`)
+  - 법이 정한 뜻: **라오스 관보**(laoofficialgazette.gov.la, 법무부) 현행 헌법 · 법률 · 민법전 · 형법전 181건(`python3 tools/lao/gazette-list.py` → `gazette-all.py`, 스캔 → tesseract 글자 인식)의 '용어 풀이(ການອະທິບາຍຄຳສັບ)' 조 「N. 낱말 ໝາຍເຖິງ 뜻」. 글자 인식은 성조 부호가 자주 빠져서 라오스 정부 사전 · 누리집 글에 있는 같은 꼴로 고침. 낱말 철자가 사전이나 누리집 글에 그대로 있거나(모두 아는 말로 된 합성어는 법률 2건 이상), 뜻 글의 아는 음절이 90% 넘는 것만
+  - 쓰임 · 예문: **라오스 국영 통신사 KPL**(kpl.gov.la, 정보문화관광부) 기사 + **국회**(na.gov.la) · **재무부**(mof.gov.la) 누리집 글 (`tools/lao/kpl-corpus.py` · `gov-sites.py`, robots.txt 허용 · 천천히). 글은 저장소에 넣지 않고 낱말마다 나온 쪽 수 · 예문 한 부분(90자 안) · 글 제목 · 날짜 · 주소만. 메뉴 · 바닥글처럼 모든 쪽에 같은 문단은 뺌
+  - 코스 단어: 다른 라오스어판 코스에 없는 말 중 법이 뜻을 정한 말 먼저, 그다음 누리집 글에 많이 나오는 순 (`node tools/lao/gov-dict.mjs` → `node tools/lao/build-lala.mjs --pick`). 이름 조각(ພົມວິຫານ · ສະຫວັນ) · 문법 낱말끼리 붙은 말(ມີການ · ເປັນຜູ້) · 더 긴 말의 앞부분(ລັດຖະ ← ລັດຖະບານ)은 뺌
+  - 한국어 뜻 · 그림 · 주제 · 예문 번역: 앱에서 새로 씀 (`tools/lao/lala/ko.tsv`, 초안 — 원어민 · 전문가 검수 필요)
+
