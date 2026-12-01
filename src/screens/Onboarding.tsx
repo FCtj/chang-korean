@@ -8,7 +8,7 @@ import { PUBLIC_PROFILE, SIMPLE_MODE } from '../config'
 import { loginErrorKey } from './LoginError'
 import { GenderPicker, PhotoPicker } from './ProfileFields'
 import { PurposePicker } from './SettingsScreen'
-import { Avatar, Elephant, useHeart } from '../ui'
+import { Elephant, useHeart } from '../ui'
 import { backendReady, COUNTRIES, FB_LOGIN_ON, signInPreferred, signInWithFacebook, useAuth, useProviders } from '../backend'
 import Placement from './Placement'
 
@@ -123,10 +123,17 @@ export default function Onboarding() {
             </div>
           </div>
           {loggedIn ? (
-            <div className="me-hello">
-              <Avatar src={auth.me!.avatar} name={auth.me!.name} size={48} />
-              <span>{auth.me!.name}</span>
-            </div>
+            <>
+              <div className="me-hello">
+                <span>{auth.me!.name}</span>
+              </div>
+              {!SIMPLE_MODE && (
+                <div className="field">
+                  <span className="label">{t('photo')}</span>
+                  <PhotoPicker name={auth.me!.name} />
+                </div>
+              )}
+            </>
           ) : (
             backendReady && !SIMPLE_MODE && FB_LOGIN_ON && (
               <>

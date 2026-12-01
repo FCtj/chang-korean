@@ -38,6 +38,8 @@ export const S_AR: Record<StrKey, string> = {
   changePhoto: 'تغيير الصورة',
   removePhoto: 'إزالة الصورة',
   photoHint: 'ستظهر هذه الصورة في الترتيب',
+  photoBack: 'العودة إلى صورة تسجيل الدخول',
+  photoUpFail: 'تعذّر رفع الصورة. حاول مرة أخرى لاحقًا',
   gender: 'الجنس',
   female: 'أنثى',
   male: 'ذكر',

@@ -32,6 +32,8 @@ export const S_VI: Record<StrKey, string> = {
   changePhoto: 'Đổi ảnh',
   removePhoto: 'Xóa ảnh',
   photoHint: 'Ảnh này sẽ hiện trên bảng xếp hạng',
+  photoBack: 'Dùng lại ảnh đăng nhập',
+  photoUpFail: 'Chưa tải ảnh lên được. Hãy thử lại sau',
   gender: 'Giới tính',
   female: 'Nữ',
   male: 'Nam',

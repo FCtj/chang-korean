@@ -32,6 +32,8 @@ export const S_TH: Record<StrKey, string> = {
   changePhoto: 'เปลี่ยนรูป',
   removePhoto: 'ลบรูป',
   photoHint: 'รูปนี้จะแสดงในอันดับ',
+  photoBack: 'กลับไปใช้รูปจากการล็อกอิน',
+  photoUpFail: 'อัปโหลดรูปไม่สำเร็จ ลองใหม่อีกครั้งภายหลัง',
   gender: 'เพศ',
   female: 'หญิง',
   male: 'ชาย',

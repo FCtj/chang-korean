@@ -32,6 +32,8 @@ export const S_MN: Record<StrKey, string> = {
   changePhoto: 'Зураг солих',
   removePhoto: 'Зураг устгах',
   photoHint: 'Энэ зураг чансаанд харагдана',
+  photoBack: 'Нэвтэрсэн зургаа буцааж тавих',
+  photoUpFail: 'Зураг илгээж чадсангүй. Дараа дахин оролдоно уу',
   gender: 'Хүйс',
   female: 'Эмэгтэй',
   male: 'Эрэгтэй',

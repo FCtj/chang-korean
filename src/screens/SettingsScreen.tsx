@@ -208,12 +208,10 @@ function ProfileSection() {
             />
           </div>
         )}
-        {auth.status !== 'in' && (
-          <div className="field">
-            <span className="label">{t('photo')}</span>
-            <PhotoPicker name={s.nickname} />
-          </div>
-        )}
+        <div className="field">
+          <span className="label">{t('photo')}</span>
+          <PhotoPicker name={auth.me?.name ?? s.nickname} />
+        </div>
         <div className="field">
           <span className="label">{t('gender')}</span>
           <GenderPicker />

@@ -19,6 +19,14 @@ await db.exec(`
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
   create publication supabase_realtime;
+  -- Storage (프로필 사진 버킷 'avatars')
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid default nullif(current_setting('request.jwt.claim.sub', true), '')::uuid);
+  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, delete on storage.objects to authenticated;
   -- 새 Supabase 프로젝트처럼: 테이블 권한을 자동으로 주지 않음 → schema.sql 의 grant 만으로 앱이 동작해야 함
   -- (함수는 PostgreSQL 기본값대로 PUBLIC 실행 가능, 막을 함수는 schema.sql 에서 revoke)
 `)
@@ -1340,6 +1348,30 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('app filter: bad app refused', (await err(() => as(U.ploy, () => q(`select admin_overview(30, 'xx')`)))).includes('bad_app'))
   check('app filter: bad app refused (users)', (await err(() => as(U.ploy, () => q(`select * from admin_users(null, 'recent', 5, 0, 'xx')`)))).includes('bad_app'))
   check('app filter: non-admin refused', (await err(() => as(L, () => q(`select admin_overview(30, 'lo')`)))).includes('not_admin'))
+}
+
+// 프로필 사진 (Storage 'avatars'): 자기 폴더에만 올리고 · 보고 · 지움
+{
+  const b = (await q(`select public, file_size_limit from storage.buckets where id = 'avatars'`)).rows[0]
+  check('avatars bucket: public, 300KB', b?.public === true && Number(b?.file_size_limit) === 307200, JSON.stringify(b))
+  const err = async (fn) => {
+    try {
+      await fn()
+      return ''
+    } catch (e) {
+      return String(e.message)
+    }
+  }
+  const put = (uid, name) => as(uid, () => q(`insert into storage.objects (bucket_id, name) values ('avatars', $1)`, [name]))
+  check('avatars: upload into own folder', !(await err(() => put(U.noy, `${U.noy}/a.jpg`))))
+  check('avatars: cannot upload into another folder', !!(await err(() => put(U.keo, `${U.noy}/b.jpg`))))
+  check('avatars: cannot upload at the top', !!(await err(() => put(U.keo, `x.jpg`))))
+  const seen = (await as(U.keo, () => q(`select count(*)::int as n from storage.objects where bucket_id = 'avatars'`))).rows[0].n
+  check('avatars: others cannot list my files', seen === 0, `keo sees ${seen}`)
+  await as(U.keo, () => q(`delete from storage.objects where bucket_id = 'avatars'`))
+  check('avatars: others cannot delete my files', (await q(`select count(*)::int as n from storage.objects`)).rows[0].n === 1)
+  await as(U.noy, () => q(`delete from storage.objects where name = $1`, [`${U.noy}/a.jpg`]))
+  check('avatars: delete own', (await q(`select count(*)::int as n from storage.objects`)).rows[0].n === 0)
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')

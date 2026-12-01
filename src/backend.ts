@@ -218,6 +218,8 @@ export async function signOut() {
 /** 서버에 있는 내 정보(프로필·학습 기록·점수)를 모두 지우고 로그아웃 */
 export async function deleteMyData(): Promise<boolean> {
   if (!supabase || auth.status !== 'in') return false
+  // 올린 프로필 사진 파일도 (Storage 파일은 SQL 로 못 지움)
+  if (auth.me) await removeAvatarFiles(auth.me.id).catch(() => {})
   const { error } = await supabase.rpc('delete_my_data')
   if (error) return false
   await supabase.rpc('delete_my_review_data').then(undefined, () => {})
@@ -238,6 +240,59 @@ export function useMyPublic(): { name: string; avatar: string | null } {
   const s = useStore()
   const a = useAuth()
   return { name: publicName(a.me?.name ?? s.nickname, s.hideName), avatar: publicAvatar(a.me?.avatar || s.photo, s.hidePhoto) }
+}
+
+// ───────── 프로필 사진 올리기 (로그인한 사람, 20261201000000_avatar_upload.sql) ─────────
+// Storage 'avatars/<내 id>/<무작위>.jpg' 에 올리고, 어떤 사진을 쓰는지는 내 user_metadata.custom_avatar 에 적어 둠
+// → 다른 기기에서 로그인해도 · 카카오로 다시 로그인해도 그 사진. 랭킹 등 공개 프로필은 '사진 가리기'를 따름
+const AVATARS = 'avatars'
+/** 앱에서 올린 사진인지 (아니면 카카오 등 로그인 사진) */
+export const isUploadedAvatar = (url: string | null | undefined) => !!url && url.includes(`/storage/v1/object/public/${AVATARS}/`)
+async function removeAvatarFiles(uid: string, keep?: string) {
+  if (!supabase) return
+  const { data } = await supabase.storage.from(AVATARS).list(uid, { limit: 100 })
+  const old = (data ?? []).map((f) => `${uid}/${f.name}`).filter((p) => p !== keep)
+  if (old.length) await supabase.storage.from(AVATARS).remove(old)
+}
+/** 고른 사진(정사각형 JPEG data URL)을 서버에 올려 내 프로필 사진으로. 실패하면 false */
+export async function uploadAvatar(dataUrl: string): Promise<boolean> {
+  if (!supabase || auth.status !== 'in' || !auth.me) return false
+  const me = auth.me
+  try {
+    const blob = await (await fetch(dataUrl)).blob()
+    const rand = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const path = `${me.id}/${rand}.jpg`
+    const up = await supabase.storage.from(AVATARS).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
+    if (up.error) return false
+    const url = supabase.storage.from(AVATARS).getPublicUrl(path).data.publicUrl
+    const { error } = await supabase.auth.updateUser({ data: { custom_avatar: url } })
+    if (error) {
+      await supabase.storage.from(AVATARS).remove([path])
+      return false
+    }
+    setAuth({ ...auth, me: { ...me, avatar: url } })
+    await syncPublicProfile()
+    removeAvatarFiles(me.id, path).catch(() => {})
+    return true
+  } catch {
+    return false
+  }
+}
+/** 올린 사진을 지우고 로그인(카카오 등) 사진으로 되돌림 */
+export async function resetAvatar(): Promise<boolean> {
+  if (!supabase || auth.status !== 'in' || !auth.me) return false
+  const me = auth.me
+  try {
+    const { data, error } = await supabase.auth.updateUser({ data: { custom_avatar: null } })
+    if (error) return false
+    const meta = (data.user?.user_metadata ?? {}) as Record<string, string | undefined>
+    setAuth({ ...auth, me: { ...me, avatar: meta.avatar_url || meta.picture || null } })
+    await syncPublicProfile()
+    removeAvatarFiles(me.id).catch(() => {})
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** 이름 일부·사진 가리기를 바꾸면 서버의 공개 프로필(랭킹·그룹에 보이는 값)도 바로 바꿈 */
@@ -586,7 +641,8 @@ async function onSession(session: Session | null) {
   }
   const meta = (u.user_metadata ?? {}) as Record<string, string | undefined>
   const name = meta.full_name || meta.name || meta.nickname || meta.preferred_username || getState().nickname || 'User'
-  const avatar = meta.avatar_url || meta.picture || null
+  // 앱에서 직접 올린 사진(custom_avatar)이 있으면 그것, 없으면 카카오 등 로그인 사진
+  const avatar = meta.custom_avatar || meta.avatar_url || meta.picture || null
   let country = getState().country || 'LA'
   try {
     const { data: prof } = await supabase.from('profiles').select('country').eq('id', u.id).maybeSingle()

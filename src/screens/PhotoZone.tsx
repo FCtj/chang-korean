@@ -9,7 +9,7 @@ import { useApp } from '../ctx'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
 import { appUrlOf } from '../config'
 import { learningRecord, update, useStore } from '../store'
-import { useAuth } from '../backend'
+import { uploadAvatar, useAuth } from '../backend'
 import { logoUri } from '../logos'
 import {
   clearStampCache,
@@ -416,9 +416,16 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
       setBusy(false)
     }
   }
-  const onSetProfile = () => {
+  const onSetProfile = async () => {
     const img = src === 'photo' ? photo : null
     if (!img) return
+    // 로그인했으면 서버에 올려 다른 기기 · 랭킹에도, 아니면 이 기기에만
+    if (auth.status === 'in') {
+      setBusy(true)
+      const ok = await uploadAvatar(squareOf(img, 320))
+      setBusy(false)
+      return flash(t(ok ? 'pzProfileSet' : 'photoUpFail'))
+    }
     update((st) => ({ ...st, photo: squareOf(img) }))
     flash(t('pzProfileSet'))
   }
@@ -564,7 +571,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
             </button>
           </div>
           {src === 'photo' && photo && (
-            <button className="link-btn pz-profile" onClick={onSetProfile}>
+            <button className="link-btn pz-profile" disabled={busy} onClick={onSetProfile}>
               ✓ {t('pzSetProfile')}
             </button>
           )}
