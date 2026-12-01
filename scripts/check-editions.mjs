@@ -16,6 +16,8 @@ const SETS = [
   ['lo', ['daily-4', 'daily-5', 'daily-6']],
   // 라오스어판 통역사 분야별 단어 — 생활 코스와 겹치는 단어가 있어도 됨
   ['lo', ['daily-7']],
+  // 라오스어판 정부 공문서 말 (라-라 사전) — 다른 코스에 없는 말만 고르지만(build-lala.mjs) 따로 검사
+  ['lo', ['daily-8']],
 ]
 let failed = false
 for (const [lang, levels] of SETS) {

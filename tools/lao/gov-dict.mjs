@@ -68,7 +68,9 @@ for (const f of readdirSync(OUT)) {
       continue
     }
     if (!a.text || a.text.length < 200) continue
-    kpl.push({ src: m[1], title: a.title ?? '', date: a.date ?? '', url: a.url ?? `https://kpl.gov.la/detail.aspx?id=${a.id}`, text: N(a.text) })
+    // 국회 누리집은 글 제목 뒤에 ' - The National Assembly of Lao PDR' 가 붙어 문단에도 들어옴 → 뗌
+    const site = /\s*[-–]\s*The National Assembly[\w\s.]*$/gm
+    kpl.push({ src: m[1], title: (a.title ?? '').replace(site, ''), date: a.date ?? '', url: a.url ?? `https://kpl.gov.la/detail.aspx?id=${a.id}`, text: N(a.text).replace(site, '') })
   }
 }
 // 메뉴 · 바닥글 · 표어처럼 같은 곳(국회 · 재무부)의 여러 쪽에 똑같이 나오는 문단은 지움
@@ -186,9 +188,30 @@ for (const law of laws) {
 }
 
 // ───────── 3) 쓸 수 있는 말만 ─────────
-const inKpl = (w) => kpl.reduce((n, a) => n + (a.text.includes(w) ? 1 : 0), 0)
+// 글자만 들어 있는 것은 세지 않음: 그 덩어리를 낱말로 나눴을 때 낱말의 앞뒤가 낱말 경계와 맞아야 함
+//   (ອາຊີ ← ອາຊີບ · ວາລະ ← ວາລະສານ · ພັນທະ ← ກອງພັນ+ທະຫານ · ການວາງ ← ໂຄງການ+ວາງແຜນ 은 안 셈)
+const bounds = new Map() // 덩어리 → 낱말 경계(음절 번호) (사전 낱말이면 같은 덩어리는 다시 나누지 않음)
+function aligned(text, w) {
+  if (!text.includes(w)) return false
+  const ws = laoSyllables(w)
+  const inDict = dict.has(w)
+  for (const chunk of text.split(/[\s,.;:()“”"'‘’!?–]+/)) {
+    if (!chunk.includes(w)) continue
+    const syl = laoSyllables(chunk)
+    let b = inDict ? bounds.get(chunk) : null
+    if (!b) {
+      b = new Set([0])
+      let at = 0
+      for (const part of segment(syl, (x) => dict.has(x) || x === w)) b.add((at += laoSyllables(part).length))
+      if (inDict) bounds.set(chunk, b)
+    }
+    for (let i = 0; i + ws.length <= syl.length; i++) if (b.has(i) && b.has(i + ws.length) && syl.slice(i, i + ws.length).join('') === w) return true
+  }
+  return false
+}
+const inKpl = (w) => kpl.reduce((n, a) => n + (aligned(a.text, w) ? 1 : 0), 0)
 /** 곳마다 몇 쪽: [KPL, 국회, 재무부] */
-const bySrc = (w) => SRCS.map((src) => kpl.reduce((n, a) => n + (a.src === src && a.text.includes(w) ? 1 : 0), 0))
+const bySrc = (w) => SRCS.map((src) => kpl.reduce((n, a) => n + (a.src === src && aligned(a.text, w) ? 1 : 0), 0))
 const lawKeys = laws.map((l) => key(l.text))
 const inLaws = (w) => lawKeys.reduce((n, t) => n + (t.includes(key(w)) ? 1 : 0), 0)
 const okTerm = (w, tconf) => {
@@ -206,7 +229,7 @@ function example(w) {
     const i = a.text.indexOf(w)
     if (i < 0) continue
     for (const sent of a.text.split(/(?<=[.!?])\s+|\n+/)) {
-      if (!sent.includes(w) || sent.length < 40 || sent.length > 160) continue
+      if (!sent.includes(w) || sent.length < 40 || sent.length > 160 || !aligned(sent, w)) continue
       if (!best || Math.abs(sent.length - 90) < Math.abs(best.text.length - 90)) best = { text: sent.trim(), title: a.title, date: a.date, url: a.url, src: a.src }
     }
   }
