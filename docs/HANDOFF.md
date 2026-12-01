@@ -15,7 +15,7 @@
 - 배포: 저장소 `FCtj/needslab-site` 의 워크플로(push · 손으로 · 15분마다 이 저장소 main/lao-audio/ko-audio 가 바뀌었을 때)가 이 저장소 main 을 받아 `build:single` · `build:editions` · `build:needslab`(`scripts/make-needslab.mjs`) + 소리 파일 → Pages. 바로 올리려면 `node scripts/bump-needslab.mjs`. 개인정보처리방침 `/privacy.html` · `/delete-data.html`, `sitemap.xml`.
 - 예전 주소 `fctj.github.io/chang-korean` 은 '다리'(`scripts/make-bridge.mjs`, 이 저장소 Pages): 열면 그 기기의 기록(localStorage `chang…` · `ck…` 키, `ck-upd` · `chang-login-pending` 제외)을 `#ck-import=`(base64url JSON)로 담아 같은 판의 새 주소로 보냄 → 새 앱(`scripts/make-standalone.mjs` IMPORT_JS)이 받아 저장(새 주소 쪽이 더 길면 그대로 둠)하고 주소에서 지움. 예전 서비스 워커는 지우고 version.json 을 바꿔 열려 있던 앱도 다리로 옴. `?code=` · `#access_token=` · `#admin` 도 그대로 넘김.
 - 예전 갤럭시 앱(APK)은 소리 파일을 예전 주소(`lo/audio-lo/` · `audio-ko/`)에서 받으므로 다리에도 그대로 넣어 둠. 새 APK 는 `src/config.ts` `SITE_URL`(needslab.co.kr) 아래 `lo/audio-lo/` · `ko/audio-ko/`.
-- 로그인: 웹은 지금 주소로 돌아옴 → Supabase Auth → URL Configuration 에 Site URL `https://needslab.co.kr/ko/` · Redirect URLs `https://needslab.co.kr/**` 필요 (예전 `https://fctj.github.io/chang-korean/**` 는 남겨 둬도 됨). 로그인 정보(토큰)는 주소로 옮기지 않음 → 새 주소에서 한 번 다시 로그인.
+- 로그인: 웹은 지금 주소로 돌아옴 → Supabase Auth → URL Configuration 에 Site URL `https://needslab.co.kr/ko/` · Redirect URLs `https://needslab.co.kr/**` — 사용자가 2026-12-01 설정함 (예전 `https://fctj.github.io/chang-korean/**` 는 남겨 둬도 됨). 로그인 정보(토큰)는 주소로 옮기지 않음 → 새 주소에서 한 번 다시 로그인.
 - 점검: `node tools/smoke/needslab-move.mjs` (두 주소를 브라우저 안에서 흉내 내어 기록이 따라오는지 9가지 확인).
 
 ## 회사 소개 사이트 (니즈랩 NeedsLab)
