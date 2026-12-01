@@ -19,10 +19,11 @@ for (const theme of ['candy', 'carbon']) {
   await p.locator('.tabbar button, .tabbar a').last().click()
   await p.waitForTimeout(800)
   await p.screenshot({ path: `${OUT}/set-${theme}-menu.png`, fullPage: true })
-  const rows = await p.locator('.stg-row-title').allInnerTexts()
-  console.log(theme, 'rows:', rows.join(' | '))
+  // 맨 위 '🌏 다른 언어 배우기'(앱 바꾸기, 다른 주소로 감)는 빼고
+  const rows = await p.locator('.stg-row:not(.ed-row) .stg-row-title').allInnerTexts()
+  console.log(theme, 'rows:', rows.join(' | '), '· 앱 바꾸기', await p.locator('.ed-row').count())
   for (const [i, tag] of [[1, 'lang'], [2, 'study'], [4, 'screen']]) {
-    await p.locator('.stg-row').nth(i).click()
+    await p.locator('.stg-row:not(.ed-row)').nth(i).click()
     await p.waitForTimeout(500)
     if (theme === 'candy') await p.screenshot({ path: `${OUT}/set-${tag}.png` })
     console.log(theme, tag, '→', (await p.locator('.topbar-main').first().innerText()).trim())
