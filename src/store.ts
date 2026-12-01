@@ -253,6 +253,10 @@ function load(): State {
       let merged: State = { ...base, ...parsed, v: 5, settings: { ...base.settings, ...(parsed.settings ?? {}) } }
       // 공부한 날 기록이 생기기 전 사용자: 이번 달 도장 + 마지막 공부한 날로 시작
       if (!Array.isArray(parsed.studyDays)) merged.studyDays = [...new Set([...(parsed.stamps ?? []), ...(parsed.lastStudyDay ? [parsed.lastStudyDay] : [])])].sort()
+      // 연속 일수는 공부한 날 기록으로 다시 셈 (예전 값은 문제 세트를 끝낸 날만 세서 틀림 · 끊긴 줄도 반영)
+      // 하루 활동 기록(카드를 본 날 · 문제를 푼 날)도 공부한 날로 — 예전에는 카드를 보기만 한 날이 빠졌음
+      merged.studyDays = withActiveDays(merged.studyDays, merged.activity)
+      merged.streak = streakOf(merged.studyDays)
       // 체험이 생기기 전에 이미 시작한 사람은 체험을 건너뜀
       if (parsed.introDone === undefined) merged.introDone = !!parsed.started
       // 코스·TOPIK 급은 아는 값만
@@ -593,9 +597,25 @@ export function applyPlacement(placedAt: number) {
 
 // ───────── 점수·도장 ─────────
 
+/** 연속 공부 일수: 오늘(오늘 아직 안 했으면 어제)부터 거꾸로, 공부한 날이 끊기지 않고 이어진 날 수. 끊겼으면 0
+ *  공부한 날 = 카드 · 문제 · 시험 무엇이든 (예전에는 문제 한 세트를 끝낸 날만 세서 카드만 하면 늘 1일이었음) */
+export function streakOf(days: readonly string[], now = new Date()): number {
+  const set = new Set(days)
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  if (!set.has(todayKey(d))) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (set.has(todayKey(d))) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
 function markStudyDay(s: State): State {
   const day = todayKey()
-  return s.studyDays.includes(day) ? s : { ...s, studyDays: [...s.studyDays, day] }
+  const studyDays = s.studyDays.includes(day) ? s.studyDays : [...s.studyDays, day]
+  if (studyDays === s.studyDays && s.lastStudyDay === day) return s
+  return { ...s, studyDays, lastStudyDay: day, streak: streakOf(studyDays) }
 }
 
 // ───────── 하루 활동 요약 (공부 시간·본 단어·푼 문제·앱 연 횟수) ─────────
@@ -608,6 +628,8 @@ export function setActivityReporter(fn: ActivityReporter | null) {
 }
 export function addActivity(delta: Partial<DayActivity>) {
   for (const k of ['sec', 'words', 'questions', 'sessions'] as const) pendingActivity[k] += delta[k] ?? 0
+  // 카드를 보거나 문제를 풀면 오늘은 '공부한 날' (연속 일수 · 인증서) — 하루 한 번만 저장
+  if ((delta.words || delta.questions) && state.lastStudyDay !== todayKey()) update((s) => markStudyDay(s))
 }
 const STASH_KEY = 'chang-korean:activity-stash'
 function addDay(activity: Record<string, DayActivity>, day: string, d: DayActivity): Record<string, DayActivity> {
@@ -662,8 +684,17 @@ export function mergeServerActivity(rows: { day: string; sec: number; words: num
       const cur = activity[r.day] ?? { sec: 0, words: 0, questions: 0, sessions: 0 }
       activity[r.day] = { sec: Math.max(cur.sec, r.sec), words: Math.max(cur.words, r.words), questions: Math.max(cur.questions, r.questions), sessions: Math.max(cur.sessions, r.sessions) }
     }
-    return { ...s, activity }
+    // 다른 기기에서 공부한 날도 연속 일수에 (서버 하루 기록)
+    const studyDays = withActiveDays(s.studyDays, activity)
+    return { ...s, activity, studyDays, streak: streakOf(studyDays) }
   })
+}
+
+/** 하루 활동 기록에서 카드를 봤거나 문제를 푼 날을 공부한 날에 더함 (정렬 · 중복 없음) */
+function withActiveDays(days: readonly string[], activity: Record<string, DayActivity> | undefined): string[] {
+  const set = new Set(days)
+  for (const [d, a] of Object.entries(activity ?? {})) if (a.words > 0 || a.questions > 0) set.add(d)
+  return [...set].sort()
 }
 
 /** 나의 한국어 이력: 꾸준함과 성과 (나중에 일자리·유학 연계의 바탕. 공유는 본인이 허락할 때만) */
@@ -686,7 +717,7 @@ export function learningRecord(s: State) {
     minutes: Math.round(totalSec / 60),
     week,
     days: s.studyDays.length,
-    streak: s.streak,
+    streak: streakOf(s.studyDays),
     words: Object.keys(s.known).length,
     rounds: s.passedRounds.length,
     tier: currentTierNo(s),
@@ -795,11 +826,10 @@ export function completeSession(): boolean {
   const day = todayKey()
   let gotStamp = false
   update((s) => {
-    const yesterday = todayKey(new Date(Date.now() - 86400000))
-    const streak = s.lastStudyDay === day ? s.streak : s.lastStudyDay === yesterday ? s.streak + 1 : 1
-    if (s.stamps.includes(day)) return markStudyDay({ ...s, streak, lastStudyDay: day })
+    // 연속 일수는 markStudyDay 가 공부한 날 기록으로 셈
+    if (s.stamps.includes(day)) return markStudyDay(s)
     gotStamp = true
-    return markStudyDay({ ...s, stamps: [...s.stamps, day], streak, lastStudyDay: day })
+    return markStudyDay({ ...s, stamps: [...s.stamps, day] })
   })
   // 오늘 공부 완료 (문제 한 세트를 끝냄): 하루 한 번 +5P
   if (gotStamp) addCapped(DAILY_DONE_BONUS)

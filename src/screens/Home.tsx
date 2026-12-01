@@ -5,7 +5,7 @@ import { hasVoice, openVoiceInstall } from '../audio'
 import { Capacitor } from '@capacitor/core'
 import { TIERS, PACKS, PROMO_QUESTIONS, type Round } from '../data/words'
 import { useApp } from '../ctx'
-import { courseUnits, currentCourse, currentJobTrack, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
+import { courseUnits, currentCourse, currentJobTrack, unitPassed, update, currentTierNo, isPromoOpen, isQuizOpen, isRoundOpen, isStepKnown, isTierOpen, nextUnit, recommendedPacks, stepKnownCount, stepOf, stepSizesOf, streakOf, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
 import { Avatar, Elephant, Icon, ProgressBar, TIER_ACC, TopBar, pastel, shuffle, useCountUp } from '../ui'
 import { backendReady, useAuth } from '../backend'
 import { GenderPicker } from './ProfileFields'
@@ -32,6 +32,7 @@ export default function Home() {
   const cardStamps = s.stamps.length % STAMPS_PER_TICKET
   const auth = useAuth()
   // 교환소가 꺼져 있으면 ⭐ = 이번 달 랭킹 점수 (랭킹이 달마다 새로 시작)
+  const streak = streakOf(s.studyDays)
   const [pts, bump] = useCountUp(SIMPLE_MODE && POINTS_ENABLED ? s.totalPoints : s.monthPoints)
 
   return (
@@ -61,7 +62,7 @@ export default function Home() {
             ) : (
               <span className={bump ? 'pill pill-butter num bump' : 'pill pill-butter num'}>⭐ {pts.toLocaleString()}</span>
             ))}
-          {s.streak > 0 && <span className="pill pill-peach num">🔥 {tf('streak', s.streak)}</span>}
+          {streak > 0 && <span className="pill pill-peach num">🔥 {tf('streak', streak)}</span>}
         </div>
       </header>
       {/* 판: 단어 찾기 (뜻 · 발음 · 문장 · 물어보기) */}

@@ -20,6 +20,7 @@ const APP = 'http://localhost:8767/chang-korean/ja/'
 const b = await chromium.launch()
 for (const [label, back] of [['오류로 돌아옴', '?error=access_denied&error_description=KOE205%3A+%EB%8F%99%EC%9D%98+%ED%95%AD%EB%AA%A9'], ['그냥 돌아옴', '']]) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36 KAKAOTALK 10.4.3' })
+  await ctx.addInitScript(() => { try { localStorage.setItem('ck-test-report', '1') } catch {} }) // 기록 보내기를 시험 (서버는 아래에서 가짜로 받음)
   await ctx.addInitScript(() => { try { localStorage.setItem('ck-splash-seen', '1') } catch {} }) // 처음 소개 장면은 건너뜀 (splash.mjs 가 따로 점검)
   const sent = []
   await ctx.route('**/rest/v1/rpc/**', async (r) => {

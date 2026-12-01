@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
-import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, subscribe, update, useStore, type DayActivity, type State } from './store'
+import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, streakOf, subscribe, update, useStore, type DayActivity, type State } from './store'
 import { publicAvatar, publicName } from './privacy'
 import { FACEBOOK_LOGIN, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import { saveExcluded, savedExcluded } from './data/excluded'
@@ -680,8 +680,19 @@ const progressQuery = () => (IS_KO ? supabase!.from('progress') : supabase!.from
 // 서버는 자기가 받은 요청의 나라 헤더가 있으면 그걸 먼저 씀. 실패해도 앱 동작에는 영향 없음
 const GEO_KEY = 'chang-korean:geo-day'
 let geoBusy = false
+/** 자동 점검(Playwright 같은 자동 브라우저 = navigator.webdriver)으로 연 앱은 사용 현황(기기 기록 · 접속 위치 · 하루 활동)을 진짜 서버에 남기지 않음.
+ *  2026-12-01: 클라우드에서 돌린 화면 점검이 '미국 기기 66대'로 관리자 현황에 섞였음 (클라우드 기계가 미국 · 위치 서비스가 막혀 도시 없음).
+ *  점검이 이 기록 보내기를 일부러 시험할 때만 localStorage 'ck-test-report' = '1' (그때는 서버를 가짜로 받음 — device-activity.mjs) */
+function automated(): boolean {
+  try {
+    return navigator.webdriver === true && localStorage.getItem('ck-test-report') !== '1'
+  } catch {
+    return false
+  }
+}
+
 export async function reportGeo() {
-  if (!supabase || geoBusy) return
+  if (!supabase || geoBusy || automated()) return
   const day = vientianeDay()
   const dev = getDeviceId()
   const uid = auth.status === 'in' ? auth.me?.id ?? null : null
@@ -786,7 +797,7 @@ function courseKey(st: State): string {
 
 function sendDevice(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'retry'> {
   const id = getDeviceId()
-  if (!supabase || !id) return Promise.resolve('drop')
+  if (!supabase || !id || automated()) return Promise.resolve('drop')
   const st = getState()
   return supabase
     .rpc('log_device_activity', {
@@ -810,7 +821,7 @@ function sendDevice(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'r
     )
 }
 function sendUser(day: string, d: DayActivity): PromiseLike<'ok' | 'drop' | 'retry'> {
-  if (!supabase) return Promise.resolve('drop')
+  if (!supabase || automated()) return Promise.resolve('drop')
   return logActivity({ p_day: day, p_seconds: Math.round(d.sec), p_words: Math.round(d.words), p_questions: Math.round(d.questions), p_sessions: Math.round(d.sessions) }).then(
     ({ error }) => {
       lastActivityReport = { at: Date.now(), ok: !error, error: error?.message, sec: Math.round(d.sec) }
@@ -965,10 +976,12 @@ export function mergeProgress(local: State, remote: Partial<Synced>): State {
     wordStats[k] = r ? { c: Math.max(r.c, v.c), w: Math.max(r.w, v.w), lastWrong: Math.max(r.lastWrong, v.lastWrong) } : v
   }
   const remoteNewer = (remote.lastStudyDay ?? '') > local.lastStudyDay
+  // 다른 기기에서 공부한 날도 합쳐서 연속 일수를 다시 셈
+  const studyDays = union(local.studyDays, remote.studyDays).sort()
   return {
     ...local,
     purposes: local.purposes.length ? local.purposes : (remote.purposes ?? []),
-    studyDays: union(local.studyDays, remote.studyDays).sort(),
+    studyDays,
     passedRounds: union(local.passedRounds, remote.passedRounds),
     passedTiers: unionN(local.passedTiers, remote.passedTiers),
     quizOpen: union(local.quizOpen, remote.quizOpen),
@@ -981,7 +994,7 @@ export function mergeProgress(local: State, remote: Partial<Synced>): State {
     stepKnown,
     wordStats,
     lastChunk: { ...(remote.lastChunk ?? {}), ...local.lastChunk },
-    streak: remoteNewer ? remote.streak ?? local.streak : local.streak,
+    streak: streakOf(studyDays),
     lastStudyDay: remoteNewer ? remote.lastStudyDay ?? local.lastStudyDay : local.lastStudyDay,
   }
 }

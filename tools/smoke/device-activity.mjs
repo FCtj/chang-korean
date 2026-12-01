@@ -6,6 +6,7 @@ const b = await chromium.launch()
 const errors = []
 for (const [ed, key] of [['ko', 'chang-korean:v2'], ['lo', 'chang-lo:v1'], ['en', 'chang-en:v1']]) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } })
+  await ctx.addInitScript(() => { try { localStorage.setItem('ck-test-report', '1') } catch {} }) // 기록 보내기를 시험 (서버는 아래에서 가짜로 받음)
   const sent = []
   await ctx.route('**/rest/v1/rpc/**', async (r) => {
     const name = r.request().url().split('/rpc/')[1]

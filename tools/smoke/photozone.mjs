@@ -3,6 +3,8 @@
 // 빌드 후 저장소 루트에서: node tools/smoke/photozone.mjs [ko|ja|en|lo]  (스크린샷: tools/_work/shots/pz-<판>-*.png)
 import { createRequire } from 'module'
 import { mkdirSync } from 'fs'
+// 연속 3일 = 그제 · 어제 · 오늘 공부한 날 (연속 일수는 공부한 날 기록으로 셈)
+const DAYS3 = [2, 1, 0].map((n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
 const ROOT = process.cwd()
 const OUT = `${process.env.CK_WORK || `${ROOT}/tools/_work`}/shots`
 mkdirSync(OUT, { recursive: true })
@@ -25,7 +27,7 @@ await ctx.addInitScript(
       }
     } catch {}
   },
-  [key, { v: 5, started: true, ui: 'ko', native: 'lo', country: ed === 'ko' ? 'LA' : 'ZZ', theme: 'candy', gender: 'f', nickname: ed === 'ja' ? 'さくら' : ed === 'ko' ? 'Noy' : '김하늘', course: 'topik', topikLevel: 1, newsSeen: '2026-11-28m', introDone: true, placementDone: true, streak: 3 }],
+  [key, { v: 5, started: true, ui: 'ko', native: 'lo', country: ed === 'ko' ? 'LA' : 'ZZ', theme: 'candy', gender: 'f', nickname: ed === 'ja' ? 'さくら' : ed === 'ko' ? 'Noy' : '김하늘', course: 'topik', topikLevel: 1, newsSeen: '2026-11-28m', introDone: true, placementDone: true, streak: 3, studyDays: DAYS3 }],
 )
 const p = await ctx.newPage()
 p.on('pageerror', (e) => errors.push(e.message))
