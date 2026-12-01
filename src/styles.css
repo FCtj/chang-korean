@@ -8769,40 +8769,41 @@ body {
    점무늬 · 두꺼운 3D 단추 · 둥글둥글한 글꼴(Jua · Fredoka)을 빼고, Pretendard · 1px 선 · 부드러운 그림자
    (App.tsx 가 data-look 을 붙임: 한국어판 candy · 모든 판 ocean) */
 :root[data-look='fancy'] {
-  --bg: #fbf7f6;
+  /* 🌸 로즈 = 파스텔: 맑은 벚꽃 분홍 · 라벤더 (예전 탁한 장밋빛 #b4506f 대신) */
+  --bg: #fff8fa;
   --dot: transparent;
   --surface: #ffffff;
-  --surface-2: #fcf8f8;
-  --ink: #2f2529;
-  --muted: #8b7c82;
-  --line: #efe4e7;
+  --surface-2: #fff9fb;
+  --ink: #33262d;
+  --muted: #8d7d86;
+  --line: #f5e4eb;
 
-  --pink: #d77593;
-  --pink-deep: #b4506f;
-  --pink-soft: #f9ebef;
-  --lilac: #b7a2c9;
-  --lilac-deep: #86699f;
-  --lilac-soft: #f4eff8;
-  --mint: #93c8b6;
-  --mint-deep: #4a947d;
-  --mint-soft: #eaf4f0;
-  --butter: #e6c690;
-  --butter-deep: #9c7330;
-  --butter-soft: #fbf3e4;
-  --peach: #ebb19e;
-  --peach-deep: #bd654c;
-  --peach-soft: #fbefea;
-  --sky: #9fc3e6;
-  --sky-deep: #4c82b5;
-  --sky-soft: #edf4fb;
-  --good: #4a947d;
-  --bad: #cf5470;
+  --pink: #f29fbd;
+  --pink-deep: #d9578b;
+  --pink-soft: #fdeef4;
+  --lilac: #c9b6ec;
+  --lilac-deep: #8a6fc4;
+  --lilac-soft: #f5f0fd;
+  --mint: #a6dccb;
+  --mint-deep: #3f9a80;
+  --mint-soft: #eaf7f2;
+  --butter: #f3d79f;
+  --butter-deep: #a07a2c;
+  --butter-soft: #fdf6e7;
+  --peach: #f6bfa9;
+  --peach-deep: #c46a4f;
+  --peach-soft: #fdf1ec;
+  --sky: #add3f2;
+  --sky-deep: #4a86bd;
+  --sky-soft: #eef6fd;
+  --good: #3f9a80;
+  --bad: #e0607e;
 
-  --pop: 0 1px 2px rgba(60, 30, 42, 0.04), 0 8px 24px rgba(60, 30, 42, 0.05);
-  --glow: 0 18px 40px rgba(180, 80, 111, 0.14);
-  --hero: linear-gradient(135deg, #e3a0b3 0%, #cf7493 48%, #9f82bd 100%);
-  --hero-shadow: 0 18px 36px -14px rgba(160, 70, 105, 0.55);
-  --bg-grad: radial-gradient(120% 50% at 50% -8%, #f9e8ed 0%, rgba(251, 247, 246, 0) 70%);
+  --pop: 0 1px 2px rgba(70, 30, 50, 0.04), 0 8px 24px rgba(70, 30, 50, 0.05);
+  --glow: 0 18px 40px rgba(232, 110, 160, 0.16);
+  --hero: linear-gradient(135deg, #f7b8ce 0%, #ef93b6 50%, #bba4ec 100%);
+  --hero-shadow: 0 18px 36px -14px rgba(226, 110, 160, 0.55);
+  --bg-grad: radial-gradient(120% 50% at 50% -8%, #fde4ee 0%, rgba(255, 248, 250, 0) 70%);
   --r: 22px;
 
   --font-cute: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans Lao Looped', 'Noto Sans Thai', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
@@ -8974,6 +8975,9 @@ body {
   letter-spacing: -0.02em;
   text-shadow: none;
 }
+:root[data-look='fancy']:not([data-theme='ocean']) .continue {
+  text-shadow: 0 1px 8px rgba(176, 58, 112, 0.28);
+}
 
 /* 외우기 카드 */
 :root[data-look='fancy'] .fcard-face {
@@ -9054,6 +9058,7 @@ body {
   padding: 0 16px calc(32px + var(--safe-bottom));
 }
 .pz-preview {
+  position: relative;
   border-radius: 22px;
   overflow: hidden;
   box-shadow: 0 18px 40px rgba(40, 30, 50, 0.16);
@@ -9127,22 +9132,106 @@ body {
 }
 .pz-stickers {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
 }
 .pz-st {
-  height: 48px;
+  height: 46px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--surface-2);
   font-family: var(--font-emoji);
-  font-size: 1.5rem;
-  opacity: 0.55;
+  font-size: 1.45rem;
 }
-.pz-st.on {
-  opacity: 1;
+.pz-st:active,
+.pz-stamp:active {
+  transform: scale(0.92);
   background: var(--pink-soft);
-  border-color: var(--pink);
+}
+.pz-stamps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.pz-stamp {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fffdfb;
+  display: grid;
+  place-items: center;
+}
+.pz-stamp canvas {
+  width: 100%;
+  height: 100%;
+}
+.pz-tip {
+  margin: -6px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+/* 미리보기 위 손가락으로 잡는 칸 (저장하는 그림에는 안 들어감) */
+.pz-item {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pz-item.on {
+  outline: 2px dashed rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 4px rgba(30, 20, 40, 0.35);
+  cursor: grabbing;
+}
+.pz-x,
+.pz-turn {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(30, 20, 40, 0.3);
+  touch-action: none;
+}
+.pz-x {
+  left: -17px;
+  top: -17px;
+  border: 0;
+  padding: 0;
+  background: #fff;
+  color: #d23a4a;
+}
+.pz-turn {
+  right: -17px;
+  bottom: -17px;
+  background: var(--pink-deep);
+  color: #fff;
+  cursor: nwse-resize;
+}
+.pz-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.pz-tools .cchip {
+  min-width: 44px;
+  justify-content: center;
+}
+.pz-tools .pz-del {
+  color: #d23a4a;
+}
+.pz-hint {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 .pz-profile {
   align-self: flex-start;

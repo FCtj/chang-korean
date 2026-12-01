@@ -1,7 +1,9 @@
 // 📸 포토존: 내 사진을 꾸며서 공부 인증서 그림을 만들고 저장 · 공유(페이스북 등) · 프로필 사진으로
 // 들어오는 곳: 단원 졸업 · 승급 시험 통과 화면(🏅 인증서 만들기), 홈(📸 포토존)
 // 그리기는 src/photoZone.ts (캔버스 1080×1350)
-import { useEffect, useMemo, useRef, useState } from 'react'
+// 스티커 · 도장은 미리보기 위에서 손가락으로 끌어 옮기고, ↻ 손잡이(또는 두 손가락)로 크기 · 기울기를 바꿈
+//   손잡이 · 테두리는 화면(DOM)에만 있고 저장하는 그림에는 안 들어감
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { useApp } from '../ctx'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
@@ -9,7 +11,27 @@ import { appUrlOf } from '../config'
 import { learningRecord, update, useStore } from '../store'
 import { useAuth } from '../backend'
 import { logoUri } from '../logos'
-import { drawCert, FRAMES, H, loadCertFonts, STICKERS, TONE_LIST, TONES, W, type Frame, type Tone } from '../photoZone'
+import {
+  clearStampCache,
+  decoBox,
+  DECO_SIZE,
+  defaultDecos,
+  drawCert,
+  drawStampThumb,
+  FRAMES,
+  H,
+  loadCertFonts,
+  STAMPS,
+  STICKERS,
+  TONE_LIST,
+  TONES,
+  W,
+  type Deco,
+  type Frame,
+  type StampInfo,
+  type StampKind,
+  type Tone,
+} from '../photoZone'
 import { Elephant, TopBar } from '../ui'
 
 export interface PhotoZoneProps {
@@ -102,19 +124,64 @@ async function shareImage(blob: Blob, text: string): Promise<boolean> {
   return false
 }
 
+/** 인증서 번호: 앱 · 날짜 · 이 기기로 정해짐 (같은 날 다시 만들어도 같음) */
+function certNo(date: string): string {
+  let dev = ''
+  try {
+    dev = localStorage.getItem('chang-device-id') ?? ''
+  } catch {
+    /* 저장소 없음 */
+  }
+  let h = 7
+  for (const ch of dev + date) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const pre = ({ ko: 'CK', ja: 'CJ', en: 'CE', lo: 'CL' } as Record<string, string>)[IS_KO ? 'ko' : EDITION] ?? 'CK'
+  return `${pre}-${date.replace(/\D/g, '')}-${String(h % 10000).padStart(4, '0')}`
+}
+const clampDeco = (d: Deco): Deco => {
+  const s = Math.min(900, Math.max(40, d.s))
+  let r = ((((d.r + 180) % 360) + 360) % 360) - 180
+  if (Math.abs(r) < 2.5) r = 0 // 거의 똑바르면 똑바로
+  return { ...d, s, r, x: Math.min(W, Math.max(0, d.x)), y: Math.min(H, Math.max(0, d.y)) }
+}
+type Pt = { x: number; y: number }
+interface Gesture {
+  id: number
+  mode: 'move' | 'turn'
+  pts: Map<number, Pt>
+  start: Deco
+  p0: Pt
+  dist0: number
+  ang0: number
+}
+const mid = (pts: Pt[]): Pt => ({ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length })
+
+function StampThumb({ kind, info, color, ready }: { kind: StampKind; info: StampInfo; color: string; ready: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    if (ref.current) drawStampThumb(ref.current, kind, info, color)
+  }, [kind, info.lang, info.name, info.date, info.app, color, ready])
+  return <canvas ref={ref} width={132} height={132} aria-hidden="true" />
+}
+
 export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneProps) {
   const s = useStore()
   const auth = useAuth()
   const { t } = useApp()
   const canvas = useRef<HTMLCanvasElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const rec = learningRecord(s)
   const lang = IS_KO ? '한국어' : ED_INFO.lang
   const defaultCaption =
     kind === 'exam' && title ? `${title} 졸업!` : kind === 'promo' && tierNo ? `${tierNo + 1}계급 승급!` : `${lang} 단어 ${rec.words.toLocaleString()}개 외웠어요`
+  const main: 'good' | 'pass' = kind === 'record' ? 'good' : 'pass'
   const [frame, setFrame] = useState<Frame>(kind === 'record' ? 'polaroid' : 'ribbon')
   const [tone, setTone] = useState<Tone>(s.theme === 'ocean' ? 'blue' : 'rose')
-  const [stickers, setStickers] = useState<string[]>(['✨', '🎀'])
+  const [decos, setDecos] = useState<Deco[]>(() => defaultDecos(kind === 'record' ? 'polaroid' : 'ribbon', main))
+  /** 사용자가 꾸미기를 건드렸는지 (안 건드렸으면 프레임을 바꿀 때 그 프레임의 처음 꾸미기로) */
+  const [custom, setCustom] = useState(false)
+  const [sel, setSel] = useState<number | null>(null)
+  const nextId = useRef(100)
   const [caption, setCaption] = useState(defaultCaption)
   const [name, setName] = useState((auth.me?.name ?? s.nickname ?? '').trim() || 'Me')
   const [src, setSrc] = useState<'photo' | 'profile' | 'mascot'>(s.photo || auth.me?.avatar ? 'profile' : 'mascot')
@@ -124,10 +191,14 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [fontsReady, setFontsReady] = useState(false)
+  const [pw, setPw] = useState(0)
 
   const mascotBox = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    loadCertFonts().then(() => setFontsReady(true))
+    loadCertFonts().then(() => {
+      clearStampCache()
+      setFontsReady(true)
+    })
     // 사진 대신 그릴 마스코트: 화면에 숨겨 그린 코끼리(나라 · 테마 색) SVG → 그림. 안 되면 앱 로고
     const svg = mascotBox.current?.querySelector('svg')
     const l = logoUri(EDITION, s.theme)
@@ -145,6 +216,21 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
     img.onerror = () => setProfileImg(null)
     img.src = p
   }, [s.photo, auth.me?.avatar])
+  // 미리보기 너비 (캔버스 px → 화면 px)
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const on = () => setPw(el.clientWidth)
+    on()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', on)
+      return () => window.removeEventListener('resize', on)
+    }
+    const ro = new ResizeObserver(on)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const k = pw / W
 
   const shown = src === 'photo' ? photo : src === 'profile' ? profileImg : null
   const stats = useMemo(
@@ -153,28 +239,149 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
   )
   const sub = `${lang} · ${ED_INFO.app}`
   const brand = `${ED_INFO.app} · NeedsLab`
+  const date = ymd()
+  const no = useMemo(() => certNo(date), [date])
+  const stamp: StampInfo = useMemo(() => ({ lang: EDITION === 'ja' ? 'ja' : EDITION === 'en' ? 'en' : 'ko', name, date, app: ED_INFO.app }), [name, date])
+  const data = (p: HTMLImageElement | null) => ({ frame, tone, photo: p, logo, decos, stamp, name, caption, sub, stats, date, brand, no })
 
+  // 그리기 (끄는 동안 너무 자주 그리지 않게 한 화면에 한 번)
   useEffect(() => {
     const c = canvas.current
     const ctx = c?.getContext('2d')
     if (!c || !ctx) return
-    try {
-      drawCert(ctx, { frame, tone, photo: shown, logo, stickers, name, caption, sub, stats, date: ymd(), brand })
-    } catch {
-      // 다른 곳 사진(로그인 사진)이 캔버스를 막으면 사진 없이
-      drawCert(ctx, { frame, tone, photo: null, logo, stickers, name, caption, sub, stats, date: ymd(), brand })
-    }
-  }, [frame, tone, shown, logo, stickers, name, caption, stats, fontsReady])
+    const raf = requestAnimationFrame(() => {
+      try {
+        drawCert(ctx, data(shown))
+      } catch {
+        // 다른 곳 사진(로그인 사진)이 캔버스를 막으면 사진 없이
+        drawCert(ctx, data(null))
+      }
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [frame, tone, shown, logo, decos, stamp, name, caption, stats, fontsReady])
 
-  const toggleSticker = (e: string) => setStickers((list) => (list.includes(e) ? list.filter((x) => x !== e) : list.length >= 6 ? list : [...list, e]))
+  const pickFrame = (f: Frame) => {
+    setFrame(f)
+    if (!custom) {
+      setDecos(defaultDecos(f, main))
+      setSel(null)
+    }
+  }
+  const change = (id: number, f: (d: Deco) => Deco) => {
+    setCustom(true)
+    setDecos((list) => list.map((d) => (d.id === id ? clampDeco(f(d)) : d)))
+  }
+  const add = (kind: Deco['kind'], v: string) => {
+    const n = decos.length
+    const id = nextId.current++
+    // 가운데 둘레에 조금씩 비켜서 붙임
+    const spots: Pt[] = [{ x: 540, y: 620 }, { x: 360, y: 520 }, { x: 720, y: 520 }, { x: 380, y: 780 }, { x: 700, y: 780 }, { x: 540, y: 420 }]
+    const p = spots[n % spots.length]
+    const size = kind === 'emoji' ? DECO_SIZE.emoji : DECO_SIZE[v as StampKind]
+    setCustom(true)
+    setDecos((list) => [...list, { id, kind, v, x: p.x, y: p.y, s: size, r: kind === 'stamp' && v !== 'gold' ? -10 : 0 }].slice(-24))
+    setSel(id)
+  }
+  const remove = (id: number) => {
+    setCustom(true)
+    setDecos((list) => list.filter((d) => d.id !== id))
+    setSel(null)
+  }
+  const copy = (id: number) => {
+    const d = decos.find((x) => x.id === id)
+    if (!d) return
+    const nid = nextId.current++
+    setCustom(true)
+    setDecos((list) => [...list, clampDeco({ ...d, id: nid, x: d.x + 60, y: d.y + 60 })].slice(-24))
+    setSel(nid)
+  }
+
+  // ── 손가락으로 옮기기 · 크기 · 기울기 ──
+  const gest = useRef<Gesture | null>(null)
+  const decosRef = useRef(decos)
+  decosRef.current = decos
+  const rebase = (g: Gesture) => {
+    if (g.mode === 'turn') return
+    const cur = decosRef.current.find((d) => d.id === g.id)
+    if (cur) g.start = cur
+    const pts = [...g.pts.values()]
+    g.p0 = mid(pts)
+    if (pts.length >= 2) {
+      g.dist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1
+      g.ang0 = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x)
+    }
+  }
+  const down = (d: Deco, mode: Gesture['mode']) => (e: RPointerEvent<HTMLElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* 오래된 브라우저 */
+    }
+    const p = { x: e.clientX, y: e.clientY }
+    const g = gest.current
+    if (g && g.id === d.id) {
+      // 두 번째 손가락: 같은 것을 잡으면 집게(크기 · 기울기)
+      if (g.mode === 'move' && mode === 'move') {
+        g.pts.set(e.pointerId, p)
+        rebase(g)
+      }
+      return
+    }
+    // 잡은 것을 맨 앞으로
+    if (sel !== d.id) setDecos((list) => [...list.filter((x) => x.id !== d.id), d])
+    setSel(d.id)
+    const ng: Gesture = { id: d.id, mode, pts: new Map([[e.pointerId, p]]), start: d, p0: p, dist0: 1, ang0: 0 }
+    if (mode === 'turn') {
+      const r = wrap.current!.getBoundingClientRect()
+      const c = { x: r.left + d.x * k, y: r.top + d.y * k }
+      ng.p0 = c
+      ng.dist0 = Math.hypot(p.x - c.x, p.y - c.y) || 1
+      ng.ang0 = Math.atan2(p.y - c.y, p.x - c.x)
+    }
+    gest.current = ng
+  }
+  const move = (e: RPointerEvent<HTMLElement>) => {
+    const g = gest.current
+    if (!g || !g.pts.has(e.pointerId) || !k) return
+    e.preventDefault()
+    g.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const pts = [...g.pts.values()]
+    const st = g.start
+    if (g.mode === 'turn') {
+      const p = pts[0]
+      const dist = Math.hypot(p.x - g.p0.x, p.y - g.p0.y)
+      const ang = Math.atan2(p.y - g.p0.y, p.x - g.p0.x)
+      return change(g.id, (d) => ({ ...d, s: (st.s * dist) / g.dist0, r: st.r + ((ang - g.ang0) * 180) / Math.PI }))
+    }
+    const c = mid(pts)
+    let { s: size, r } = st
+    if (pts.length >= 2) {
+      size = (st.s * Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)) / g.dist0
+      r = st.r + ((Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) - g.ang0) * 180) / Math.PI
+    }
+    change(g.id, (d) => ({ ...d, x: st.x + (c.x - g.p0.x) / k, y: st.y + (c.y - g.p0.y) / k, s: size, r }))
+  }
+  const up = (e: RPointerEvent<HTMLElement>) => {
+    const g = gest.current
+    if (!g) return
+    g.pts.delete(e.pointerId)
+    if (g.pts.size === 0) gest.current = null
+    else rebase(g)
+  }
+  const selected = decos.find((d) => d.id === sel) ?? null
+
   const blob = async () => {
     const c = canvas.current
     if (!c) throw new Error('no canvas')
+    // 끄는 중에 남은 한 장면이 아니라 지금 상태 그대로
     try {
+      drawCert(c.getContext('2d')!, data(shown))
       return await toBlob(c)
     } catch {
       // 로그인 사진 때문에 저장이 막히면 사진 없이 다시 그려서
-      drawCert(c.getContext('2d')!, { frame, tone, photo: src === 'photo' ? photo : null, logo, stickers, name, caption, sub, stats, date: ymd(), brand })
+      drawCert(c.getContext('2d')!, data(src === 'photo' ? photo : null))
       return await toBlob(c)
     }
   }
@@ -223,9 +430,83 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
         <Elephant size={600} acc="grad" mood="happy" />
       </div>
       <div className="pz-body">
-        <div className="pz-preview">
+        <div
+          ref={wrap}
+          className="pz-preview"
+          onPointerDown={(e) => {
+            if (!(e.target as HTMLElement).closest('.pz-item')) setSel(null)
+          }}
+        >
           <canvas ref={canvas} width={W} height={H} aria-label={caption} />
+          {k > 0 &&
+            // 화면 순서는 그대로 두고(잡고 있는 동안 옮기면 손가락을 놓침) 겹치는 순서만 zIndex 로
+            [...decos]
+              .sort((a, b) => a.id - b.id)
+              .map((d) => {
+              const [bw, bh] = decoBox(d)
+              // 손가락으로 잡기 쉽게 최소 48px
+              const w = Math.max(48, bw * k)
+              const h = Math.max(48, bh * k)
+              const on = d.id === sel
+              return (
+                <div
+                  key={d.id}
+                  className={on ? 'pz-item on' : 'pz-item'}
+                  style={{ left: d.x * k - w / 2, top: d.y * k - h / 2, width: w, height: h, transform: `rotate(${d.r}deg)`, zIndex: on ? 99 : decos.indexOf(d) + 1 }}
+                  onPointerDown={down(d, 'move')}
+                  onPointerMove={move}
+                  onPointerUp={up}
+                  onPointerCancel={up}
+                >
+                  {on && (
+                    <>
+                      <button
+                        className="pz-x"
+                        aria-label={t('pzDel')}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          remove(d.id)
+                        }}
+                      >
+                        ×
+                      </button>
+                      <span className="pz-turn" aria-hidden="true" onPointerDown={down(d, 'turn')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+                        ↻
+                      </span>
+                    </>
+                  )}
+                </div>
+              )
+            })}
         </div>
+        {selected ? (
+          <div className="pz-tools" role="toolbar">
+            <button className="cchip" aria-label="−" onClick={() => change(selected.id, (d) => ({ ...d, s: d.s / 1.15 }))}>
+              −
+            </button>
+            <button className="cchip" aria-label="+" onClick={() => change(selected.id, (d) => ({ ...d, s: d.s * 1.15 }))}>
+              +
+            </button>
+            <button className="cchip" aria-label="↺" onClick={() => change(selected.id, (d) => ({ ...d, r: d.r - 15 }))}>
+              ↺
+            </button>
+            <button className="cchip" aria-label="↻" onClick={() => change(selected.id, (d) => ({ ...d, r: d.r + 15 }))}>
+              ↻
+            </button>
+            <button className="cchip" onClick={() => copy(selected.id)}>
+              {t('pzCopy')}
+            </button>
+            <button className="cchip pz-del" onClick={() => remove(selected.id)}>
+              {t('pzDel')}
+            </button>
+            <button className="cchip on" onClick={() => setSel(null)}>
+              ✓ {t('pzDone')}
+            </button>
+          </div>
+        ) : (
+          <p className="pz-hint">{t('pzMoveHint')}</p>
+        )}
         {msg && (
           <p className="pz-msg" role="status">
             {msg}
@@ -249,6 +530,25 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
         </div>
 
         <section className="panel pz-panel">
+          <h3 className="pz-h">{t('pzStamp')}</h3>
+          <p className="pz-tip">{t('pzTapAdd')}</p>
+          <div className="pz-stamps">
+            {STAMPS.map((v) => (
+              <button key={v} className="pz-stamp" onClick={() => add('stamp', v)}>
+                <StampThumb kind={v} info={stamp} color={TONES[tone].deep} ready={fontsReady} />
+              </button>
+            ))}
+          </div>
+
+          <h3 className="pz-h">{t('pzSticker')}</h3>
+          <div className="pz-stickers">
+            {STICKERS.map((e) => (
+              <button key={e} className="pz-st" onClick={() => add('emoji', e)}>
+                {e}
+              </button>
+            ))}
+          </div>
+
           <h3 className="pz-h">{t('pzPhoto')}</h3>
           <div className="pz-chips">
             <button className={src === 'photo' ? 'cchip on' : 'cchip'} onClick={() => input.current?.click()}>
@@ -289,7 +589,7 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
           <h3 className="pz-h">{t('pzFrame')}</h3>
           <div className="pz-chips">
             {FRAMES.map((f) => (
-              <button key={f} className={frame === f ? 'cchip on' : 'cchip'} onClick={() => setFrame(f)}>
+              <button key={f} className={frame === f ? 'cchip on' : 'cchip'} onClick={() => pickFrame(f)}>
                 {t(({ ribbon: 'pzRibbon', polaroid: 'pzPolaroid', booth: 'pzBooth', film: 'pzFilm' } as const)[f])}
               </button>
             ))}
@@ -307,15 +607,6 @@ export default function PhotoZone({ kind = 'record', title, tierNo }: PhotoZoneP
                 style={{ background: `linear-gradient(135deg, ${TONES[k].a}, ${TONES[k].b})` }}
                 onClick={() => setTone(k)}
               />
-            ))}
-          </div>
-
-          <h3 className="pz-h">{t('pzSticker')}</h3>
-          <div className="pz-stickers">
-            {STICKERS.map((e) => (
-              <button key={e} className={stickers.includes(e) ? 'pz-st on' : 'pz-st'} aria-pressed={stickers.includes(e)} onClick={() => toggleSticker(e)}>
-                {e}
-              </button>
             ))}
           </div>
 

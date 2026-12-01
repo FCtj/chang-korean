@@ -86,7 +86,7 @@ const TONES = {
   lilac: { body: '#CDBDFF', ear: '#B19BFA', line: '#A895F2', muzzle: '#E6DEFF', mane: '#FF8DB3' },
   grey: { body: '#E4DCE6', ear: '#D2C6D6', line: '#C9BCCD', muzzle: '#F1ECF2', mane: '#CDBFD1' },
   // 세련된 테마 (한국어판 로즈 · 블루)
-  rose: { body: '#F3C9D5', ear: '#E8A9BC', line: '#DD9AAF', muzzle: '#FAE4EA', mane: '#B7A2C9' },
+  rose: { body: '#F8CEDC', ear: '#F2ADC4', line: '#E99BB6', muzzle: '#FDE8EF', mane: '#C9B6EC' },
   blue: { body: '#C3D4FB', ear: '#A3BBF4', line: '#93ACEC', muzzle: '#E2EAFD', mane: '#E8A9BC' },
 }
 type Tone = (typeof TONES)['pink']

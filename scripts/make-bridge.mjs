@@ -36,7 +36,7 @@ const page = (to) => `<!doctype html>
 <link rel="canonical" href="${NEW}${to}" />
 <meta name="robots" content="noindex" />
 <noscript><meta http-equiv="refresh" content="0;url=${NEW}${to}" /></noscript>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans Lao Looped',sans-serif;background:#fbf7f6;color:#2f2529;text-align:center}a{color:#b4506f}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans Lao Looped',sans-serif;background:#fff8fa;color:#33262d;text-align:center}a{color:#d9578b}</style>
 <script>${script}</script>
 </head>
 <body>

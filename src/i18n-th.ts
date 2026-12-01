@@ -478,6 +478,12 @@ export const S_TH: Record<StrKey, string> = {
   pzHome: '📸 โฟโต้โซน — ทำใบรับรองการเรียน',
   pzSaved: 'บันทึกรูปแล้ว',
   pzFbHint: 'บันทึกรูปแล้ว โพสต์รูปนี้ในเฟซบุ๊กได้เลย',
+  pzStamp: '🔖 ตราประทับ',
+  pzTapAdd: 'แตะเพื่อติดบนรูป',
+  pzMoveHint: 'ลากเพื่อย้าย · ลาก ↻ เพื่อปรับขนาดและหมุน',
+  pzDel: '🗑 ลบ',
+  pzCopy: '⧉ คัดลอก',
+  pzDone: 'เสร็จ',
 }
 
 export const F_TH: FnTable = {

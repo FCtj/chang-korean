@@ -479,6 +479,12 @@ export const S_MN: Record<StrKey, string> = {
   pzHome: '📸 Фото булан — гэрчилгээ хийх',
   pzSaved: 'Зураг хадгалагдлаа',
   pzFbHint: 'Зураг хадгалагдлаа. Фэйсбүүкт энэ зургаа нийтлээрэй',
+  pzStamp: '🔖 Тамга',
+  pzTapAdd: 'Дарвал зураг дээр наалдана',
+  pzMoveHint: 'Чирж зөөнө · ↻-г чирвэл хэмжээ, чиг өөрчлөгдөнө',
+  pzDel: '🗑 Устгах',
+  pzCopy: '⧉ Хуулах',
+  pzDone: 'Болсон',
 }
 
 export const F_MN: FnTable = {

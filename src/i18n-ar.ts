@@ -485,6 +485,12 @@ export const S_AR: Record<StrKey, string> = {
   pzHome: '📸 ركن الصور — اصنع شهادة تعلّمك',
   pzSaved: 'تم حفظ الصورة',
   pzFbHint: 'تم حفظ الصورة. انشرها على فيسبوك',
+  pzStamp: '🔖 أختام',
+  pzTapAdd: 'اضغط لإضافته إلى الصورة',
+  pzMoveHint: 'اسحب للتحريك · اسحب ↻ لتغيير الحجم والاتجاه',
+  pzDel: '🗑 حذف',
+  pzCopy: '⧉ نسخ',
+  pzDone: 'تم',
 }
 
 export const F_AR: FnTable = {

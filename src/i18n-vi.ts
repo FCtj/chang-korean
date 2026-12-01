@@ -479,6 +479,12 @@ export const S_VI: Record<StrKey, string> = {
   pzHome: '📸 Góc chụp ảnh — tạo giấy chứng nhận',
   pzSaved: 'Đã lưu ảnh',
   pzFbHint: 'Đã lưu ảnh. Hãy đăng ảnh này lên Facebook',
+  pzStamp: '🔖 Con dấu',
+  pzTapAdd: 'Chạm để dán lên ảnh',
+  pzMoveHint: 'Kéo để di chuyển · Kéo ↻ để đổi cỡ và xoay',
+  pzDel: '🗑 Xóa',
+  pzCopy: '⧉ Nhân bản',
+  pzDone: 'Xong',
 }
 
 export const F_VI: FnTable = {

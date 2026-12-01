@@ -1,15 +1,45 @@
 // 📸 포토존 · 인증서 그리기 (캔버스 1080×1350, 페이스북 · 인스타 세로 4:5)
-// 프레임 4가지(인증서 · 폴라로이드 · 포토존 · 필름) × 색 4가지 · 스티커 · 내 사진 · 한 줄 문구 → PNG
+// 프레임 4가지(인증서 · 폴라로이드 · 포토존 · 필름) × 색 4가지 · 내 사진 · 한 줄 문구 → PNG
+// 그 위에 손가락으로 옮기는 꾸미기(Deco): 이모지 스티커 · 인증 도장 5가지(참 잘했어요 · 합격 · 인증 · 금 메달 · 이름 도장)
 // 화면: src/screens/PhotoZone.tsx
 
 export type Frame = 'ribbon' | 'polaroid' | 'booth' | 'film'
 export type Tone = 'rose' | 'blue' | 'mint' | 'gold'
 export const FRAMES: Frame[] = ['ribbon', 'polaroid', 'booth', 'film']
 export const TONE_LIST: Tone[] = ['rose', 'blue', 'mint', 'gold']
-export const STICKERS = ['✨', '🎀', '🌸', '⭐', '🏆', '🎉', '💖', '👑', '🌈', '💯']
+/** 스티커 (Emoji 12 이하만 — 오래된 폰에서도 보이게) */
+export const STICKERS = [
+  ...'✨⭐🌟🎉🎊🥳',
+  ...'🏆🥇🏅👑💯🎓',
+  ...'🎀🌸🌷🍀🌈🦋',
+  ...'💖💕💗🐘🍓🍰',
+  ...'😎🥰🤩🤓💪👍',
+  '✌️', ...'🙌📚🔥✅', '✏️',
+]
+export type StampKind = 'good' | 'pass' | 'cert' | 'gold' | 'name'
+export const STAMPS: StampKind[] = ['good', 'pass', 'cert', 'gold', 'name']
+/** 도장 글자 말 (한국어판 · 라오스어판 = 한국어, 일본어판 = 일본어, 영어판 = 영어) */
+export type StampLang = 'ko' | 'ja' | 'en'
+/** 캔버스 위 꾸미기 하나: 가운데(x, y) · 크기 s(가로, 캔버스 px) · 기울기 r(도) */
+export interface Deco {
+  id: number
+  kind: 'emoji' | 'stamp'
+  v: string
+  x: number
+  y: number
+  s: number
+  r: number
+}
+export interface StampInfo {
+  lang: StampLang
+  name: string
+  date: string
+  /** 앱 이름 (Chang Korean …) */
+  app: string
+}
 
 export const TONES: Record<Tone, { a: string; b: string; deep: string; soft: string; ink: string }> = {
-  rose: { a: '#e8a7ba', b: '#a685c2', deep: '#b4506f', soft: '#f9ebef', ink: '#2f2529' },
+  rose: { a: '#f5b3c9', b: '#bfa6ea', deep: '#d9578b', soft: '#fdeef4', ink: '#33262d' },
   blue: { a: '#79a2f6', b: '#5a55c9', deep: '#2853b8', soft: '#e9effd', ink: '#1c2740' },
   mint: { a: '#8fd3c1', b: '#5a9fd6', deep: '#1f8c7b', soft: '#e6f6f3', ink: '#17302b' },
   gold: { a: '#f1d39a', b: '#c99a4b', deep: '#9c7330', soft: '#fbf3e4', ink: '#2e2618' },
@@ -21,7 +51,8 @@ export interface CertData {
   photo: HTMLImageElement | null
   /** 사진이 없을 때 가운데에 그릴 앱 로고(코끼리 등) */
   logo: HTMLImageElement | null
-  stickers: string[]
+  decos: Deco[]
+  stamp: StampInfo
   name: string
   caption: string
   /** 작은 글씨 줄 (예: 'TOPIK 1급 · Chang Korean') */
@@ -29,6 +60,8 @@ export interface CertData {
   stats: string[]
   date: string
   brand: string
+  /** 인증서 번호 (예: CK-20261201-4821) */
+  no: string
 }
 
 export const W = 1080
@@ -135,25 +168,36 @@ function pills(ctx: CanvasRenderingContext2D, items: string[], cy: number, bg: s
     x += widths[i] + gap
   })
 }
-function sticker(ctx: CanvasRenderingContext2D, e: string, x: number, y: number, size: number, rot: number) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate((rot * Math.PI) / 180)
-  ctx.font = `${size}px ${EMOJI}`
+function sticker(ctx: CanvasRenderingContext2D, e: string, size: number) {
+  ctx.font = `${Math.round(size * 0.86)}px ${EMOJI}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.shadowColor = 'rgba(0,0,0,0.18)'
   ctx.shadowBlur = 12
   ctx.shadowOffsetY = 4
-  ctx.fillText(e, 0, 0)
-  ctx.restore()
+  ctx.fillText(e, 0, size * 0.04)
 }
-// 프레임마다 스티커 자리 [x, y, 크기, 기울기]
-const SPOTS: Record<Frame, [number, number, number, number][]> = {
-  ribbon: [[190, 300, 92, -14], [890, 300, 92, 12], [150, 640, 70, 8], [930, 640, 70, -10], [220, 1080, 80, -8], [540, 245, 60, 0], [900, 470, 64, 16], [180, 470, 64, -16], [760, 1250, 56, 6], [320, 1250, 56, -6]],
-  polaroid: [[150, 170, 110, -16], [935, 210, 100, 14], [120, 1000, 96, 10], [960, 960, 104, -12], [880, 1235, 84, 8], [200, 1240, 84, -8], [540, 120, 70, 0], [990, 600, 70, 18], [90, 600, 70, -18], [540, 1290, 60, 0]],
-  booth: [[140, 330, 100, -14], [945, 330, 100, 14], [120, 820, 90, 10], [960, 800, 90, -10], [180, 1180, 80, -6], [900, 1180, 80, 6], [540, 330, 64, 0], [320, 260, 60, -10], [760, 260, 60, 10], [540, 1270, 56, 0]],
-  film: [[230, 230, 96, -12], [850, 230, 96, 12], [230, 860, 86, 10], [850, 760, 86, -10], [540, 1170, 70, 0], [340, 1240, 60, -8], [740, 1240, 60, 8], [540, 210, 60, 0], [400, 520, 56, -6], [680, 520, 56, 6]],
+
+/** 꾸미기 하나의 가로 · 세로 (캔버스 px) — 화면에서 손가락으로 잡는 칸도 같은 크기 */
+export function decoBox(d: Pick<Deco, 'kind' | 'v' | 's'>): [number, number] {
+  return [d.s, d.kind === 'stamp' ? d.s * (ASPECT[d.v as StampKind] ?? 1) : d.s]
+}
+/** 새로 붙일 때 크기 */
+export const DECO_SIZE: Record<StampKind | 'emoji', number> = { emoji: 130, good: 250, pass: 270, cert: 250, gold: 190, name: 180 }
+
+/** 프레임마다 처음 꾸미기 (도장 1~2개 + 스티커 2개) — 사용자가 옮기기 전까지는 프레임을 바꾸면 같이 바뀜 */
+export function defaultDecos(frame: Frame, main: 'good' | 'pass'): Deco[] {
+  const st = (v: string, x: number, y: number, s: number, r: number): Omit<Deco, 'id'> => ({ kind: 'stamp', v, x, y, s, r })
+  const em = (v: string, x: number, y: number, s: number, r: number): Omit<Deco, 'id'> => ({ kind: 'emoji', v, x, y, s, r })
+  const list: Omit<Deco, 'id'>[] =
+    frame === 'ribbon'
+      ? [st(main, 760, 548, main === 'good' ? 230 : 250, -12), st('gold', 878, 1196, 180, 0), em('✨', 186, 300, 100, -14), em('🎀', 892, 300, 100, 12)]
+      : frame === 'polaroid'
+        ? [st(main, 808, 790, main === 'good' ? 230 : 250, -14), em('✨', 150, 175, 120, -16), em('🎀', 935, 215, 110, 14)]
+        : frame === 'booth'
+          ? [st(main, 860, 760, main === 'good' ? 230 : 250, 12), em('✨', 140, 340, 110, -14), em('🎀', 945, 340, 110, 14)]
+          : [st(main, 300, 830, main === 'good' ? 220 : 240, -12), em('✨', 230, 240, 100, -12), em('🎀', 850, 240, 100, 12)]
+  return list.map((d, i) => ({ ...d, id: i + 1 }))
 }
 
 export function drawCert(ctx: CanvasRenderingContext2D, d: CertData) {
@@ -165,10 +209,25 @@ export function drawCert(ctx: CanvasRenderingContext2D, d: CertData) {
   else if (d.frame === 'booth') drawBooth(ctx, d, t)
   else drawFilm(ctx, d, t)
   ctx.restore()
-  d.stickers.forEach((e, i) => {
-    const s = SPOTS[d.frame][i % SPOTS[d.frame].length]
-    sticker(ctx, e, s[0], s[1], s[2], s[3])
-  })
+  for (const deco of d.decos) drawDeco(ctx, deco, d.stamp, t.deep)
+}
+
+export function drawDeco(ctx: CanvasRenderingContext2D, d: Deco, info: StampInfo, color: string) {
+  ctx.save()
+  ctx.translate(d.x, d.y)
+  ctx.rotate((d.r * Math.PI) / 180)
+  if (d.kind === 'emoji') sticker(ctx, d.v, d.s)
+  else {
+    const kind = d.v as StampKind
+    const [w, h] = decoBox(d)
+    if (kind === 'gold') {
+      ctx.shadowColor = 'rgba(60,40,10,0.28)'
+      ctx.shadowBlur = 16
+      ctx.shadowOffsetY = 6
+    } else ctx.globalAlpha = 0.93
+    ctx.drawImage(stampImage(kind, info, color), -w / 2, -h / 2, w, h)
+  }
+  ctx.restore()
 }
 
 /* 🏅 인증서: 상아색 종이 · 겹선 테두리 · 동그란 사진 · 금빛 도장 */
@@ -234,45 +293,8 @@ function drawRibbon(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TONES
   wrap(ctx, d.caption, 820, cf).forEach((line, i) => text(ctx, line, W / 2, 840 + i * 64, cf, t.deep, 'center', -0.5))
   text(ctx, d.sub, W / 2, 985, font(600, 28), '#8b7c82')
   if (d.stats.length) pills(ctx, d.stats, 1046, '#ffffff', t.ink, t.a)
-  // 도장 (오른쪽 아래)
-  const sx = 870
-  const sy = 1186
-  ctx.fillStyle = t.deep
-  ctx.beginPath()
-  ctx.moveTo(sx - 40, sy + 40)
-  ctx.lineTo(sx - 62, sy + 130)
-  ctx.lineTo(sx - 30, sy + 112)
-  ctx.lineTo(sx - 10, sy + 140)
-  ctx.lineTo(sx, sy + 50)
-  ctx.closePath()
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(sx + 40, sy + 40)
-  ctx.lineTo(sx + 62, sy + 130)
-  ctx.lineTo(sx + 30, sy + 112)
-  ctx.lineTo(sx + 10, sy + 140)
-  ctx.lineTo(sx, sy + 50)
-  ctx.closePath()
-  ctx.fill()
-  const seal = ctx.createRadialGradient(sx - 20, sy - 20, 10, sx, sy, 86)
-  seal.addColorStop(0, '#f6dea4')
-  seal.addColorStop(1, '#c99a4b')
-  ctx.beginPath()
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2
-    const rr = i % 2 ? 80 : 88
-    ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr)
-  }
-  ctx.closePath()
-  ctx.fillStyle = seal
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(sx, sy, 62, 0, Math.PI * 2)
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)'
-  ctx.lineWidth = 3
-  ctx.stroke()
-  text(ctx, 'PASS', sx, sy + 13, font(800, 38), '#ffffff', 'center', 4)
-  // 날짜 · 앱 (왼쪽 아래)
+  // 번호 · 날짜 · 앱 (왼쪽 아래)
+  text(ctx, `No. ${d.no}`, 120, 1150, font(600, 22), '#a3949a', 'left', 2)
   text(ctx, d.date, 120, 1196, font(700, 30), t.ink, 'left')
   text(ctx, d.brand, 120, 1240, font(600, 24), '#9a8c92', 'left', 1)
 }
@@ -400,4 +422,303 @@ function drawFilm(ctx: CanvasRenderingContext2D, d: CertData, t: (typeof TONES)[
   lines.forEach((line, i) => text(ctx, line, W / 2, 1080 + i * 66, cf, '#ffffff', 'center', -0.5))
   text(ctx, d.name, W / 2, 1080 + lines.length * 66 + 4, font(650, 34), t.a)
   if (d.stats.length) pills(ctx, d.stats, 1268, 'rgba(255,255,255,0.08)', '#f4f1ec', 'rgba(255,255,255,0.25)')
+}
+
+/* ═════════ 🔖 인증 도장 ═════════
+   도장마다 한 번 그려 둔 그림(가로 440px)을 늘리고 돌려서 찍음. 잉크가 덜 묻은 듯한 얼룩은 같은 도장이면 늘 같은 모양 */
+const ASPECT: Record<StampKind, number> = { good: 1, pass: 0.64, cert: 1, gold: 1.3, name: 1 }
+const INK = '#d23a4a'
+const BASE = 440
+const STAMP_TEXT: Record<StampLang, { good: [string, string]; pass: [string, string] }> = {
+  ko: { good: ['참', '잘했어요'], pass: ['합격', 'PASS'] },
+  ja: { good: ['よく', 'できました'], pass: ['合格', 'PASS'] },
+  en: { good: ['WELL', 'DONE!'], pass: ['PASSED', 'CERTIFIED'] },
+}
+const cache = new Map<string, HTMLCanvasElement>()
+/** 글꼴을 다 불러온 뒤 다시 그리게 (먼저 그린 도장은 기본 글꼴일 수 있음) */
+export const clearStampCache = () => cache.clear()
+
+function hash(s: string): number {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+function rng(seed: number) {
+  let a = seed || 1
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+/** 잉크 얼룩: 작은 빈 점 + 덜 찍힌 옅은 곳 */
+function inkify(c: HTMLCanvasElement, seed: number) {
+  const g = c.getContext('2d')!
+  const rnd = rng(seed)
+  g.save()
+  g.globalCompositeOperation = 'destination-out'
+  g.fillStyle = '#000'
+  const n = Math.round((c.width * c.height) / 700)
+  for (let i = 0; i < n; i++) {
+    g.globalAlpha = 0.3 + rnd() * 0.7
+    g.beginPath()
+    g.arc(rnd() * c.width, rnd() * c.height, 0.6 + rnd() * rnd() * 3.4, 0, Math.PI * 2)
+    g.fill()
+  }
+  for (let i = 0; i < 8; i++) {
+    const r = c.width * (0.08 + rnd() * 0.16)
+    const x = rnd() * c.width
+    const y = rnd() * c.height
+    const gr = g.createRadialGradient(x, y, 0, x, y, r)
+    gr.addColorStop(0, `rgba(0,0,0,${0.1 + rnd() * 0.18})`)
+    gr.addColorStop(1, 'rgba(0,0,0,0)')
+    g.globalAlpha = 1
+    g.fillStyle = gr
+    g.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  g.restore()
+}
+/** 글자 크기를 칸에 맞춤 */
+function fit(g: CanvasRenderingContext2D, s: string, weight: number, max: number, maxW: number, spacing = 0): number {
+  let px = max
+  g.font = font(weight, px)
+  const w = g.measureText(s).width + spacing * [...s].length
+  if (w > maxW) px = Math.max(12, Math.floor((max * maxW) / w))
+  return px
+}
+function star(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  g.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5
+    const rr = i % 2 ? r * 0.45 : r
+    g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr)
+  }
+  g.closePath()
+  g.fill()
+}
+/** 동그라미를 따라 글자 (고르게 한 바퀴) */
+function ringText(g: CanvasRenderingContext2D, s: string, cx: number, cy: number, r: number, px: number) {
+  g.font = font(800, px)
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  const chars = [...s]
+  const widths = chars.map((ch) => g.measureText(ch).width)
+  const gap = (Math.PI * 2 * r - widths.reduce((a, b) => a + b, 0)) / chars.length
+  let a = -Math.PI / 2
+  chars.forEach((ch, i) => {
+    const half = (widths[i] + gap) / 2 / r
+    a += half
+    g.save()
+    g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+    g.rotate(a + Math.PI / 2)
+    g.fillText(ch, 0, 0)
+    g.restore()
+    a += half
+  })
+}
+const isCjk = (s: string) => /^[぀-ヿ㐀-鿿가-힣]+$/.test(s)
+
+export function stampImage(kind: StampKind, info: StampInfo, color: string): HTMLCanvasElement {
+  const L = STAMP_TEXT[info.lang]
+  const key = [kind, info.lang, kind === 'name' ? info.name : '', kind === 'cert' ? `${info.app}|${info.date}` : '', kind === 'cert' || kind === 'gold' ? color : ''].join('|')
+  const hit = cache.get(key)
+  if (hit) return hit
+  const c = document.createElement('canvas')
+  c.width = BASE
+  c.height = Math.round(BASE * ASPECT[kind])
+  const g = c.getContext('2d')!
+  const w = c.width
+  const h = c.height
+  const cx = w / 2
+  g.textAlign = 'center'
+  g.textBaseline = 'alphabetic'
+  const ink = kind === 'cert' ? color : INK
+  g.fillStyle = ink
+  g.strokeStyle = ink
+  if (kind === 'good') {
+    // 참 잘했어요: 굵은 겹 동그라미 · 별 두 개 · 두 줄
+    const R = w / 2 - 12
+    g.lineWidth = 16
+    g.beginPath()
+    g.arc(cx, h / 2, R - 8, 0, Math.PI * 2)
+    g.stroke()
+    g.lineWidth = 5
+    g.beginPath()
+    g.arc(cx, h / 2, R - 34, 0, Math.PI * 2)
+    g.stroke()
+    star(g, cx - 70, h / 2 - R * 0.5, 15)
+    star(g, cx, h / 2 - R * 0.58, 20)
+    star(g, cx + 70, h / 2 - R * 0.5, 15)
+    const p1 = fit(g, L.good[0], 800, 74, R * 1.2)
+    g.font = font(800, p1)
+    g.fillText(L.good[0], cx, h / 2 - 2)
+    const p2 = fit(g, L.good[1], 900, 98, R * 1.42)
+    g.font = font(900, p2)
+    g.fillText(L.good[1], cx, h / 2 + R * 0.46)
+  } else if (kind === 'pass') {
+    // 합격: 겹 네모 · 큰 글자 · 아래 작은 영어
+    g.lineWidth = 14
+    rrect(g, 12, 12, w - 24, h - 24, 22)
+    g.stroke()
+    g.lineWidth = 4
+    rrect(g, 34, 34, w - 68, h - 68, 12)
+    g.stroke()
+    const big = L.pass[0]
+    const px = fit(g, big, 900, 132, w - 150, isCjk(big) ? 0 : 4)
+    g.font = font(900, px)
+    try {
+      ;(g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = isCjk(big) ? `${Math.round(px * 0.18)}px` : '4px'
+    } catch {
+      /* 오래된 브라우저 */
+    }
+    g.fillText(big, cx, h * 0.6)
+    try {
+      ;(g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '8px'
+    } catch {
+      /* 오래된 브라우저 */
+    }
+    g.font = font(800, 28)
+    g.fillText(L.pass[1], cx + 4, h - 54)
+    star(g, 74, h * 0.47, 15)
+    star(g, w - 74, h * 0.47, 15)
+  } else if (kind === 'cert') {
+    // 인증: 동그라미 둘레 글자 · 가운데 체크 · 날짜
+    const R = w / 2 - 10
+    g.lineWidth = 10
+    g.beginPath()
+    g.arc(cx, h / 2, R - 5, 0, Math.PI * 2)
+    g.stroke()
+    g.lineWidth = 4
+    g.beginPath()
+    g.arc(cx, h / 2, R - 66, 0, Math.PI * 2)
+    g.stroke()
+    ringText(g, `CERTIFIED ★ ${info.app.toUpperCase()} ★ `, cx, h / 2, R - 36, 30)
+    g.lineWidth = 20
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    g.beginPath()
+    g.moveTo(cx - 62, h / 2 - 14)
+    g.lineTo(cx - 16, h / 2 + 30)
+    g.lineTo(cx + 70, h / 2 - 64)
+    g.stroke()
+    g.textAlign = 'center'
+    g.textBaseline = 'alphabetic'
+    g.font = font(800, 30)
+    g.fillText(info.date, cx, h / 2 + 96)
+  } else if (kind === 'gold') {
+    // 금 메달: 리본 두 갈래 + 톱니 동그라미 + 별
+    const sy = w / 2
+    g.fillStyle = color
+    for (const side of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(cx + side * 30, sy + 40)
+      g.lineTo(cx + side * 118, h - 18)
+      g.lineTo(cx + side * 62, h - 50)
+      g.lineTo(cx + side * 28, h - 4)
+      g.lineTo(cx - side * 10, sy + 60)
+      g.closePath()
+      g.fill()
+    }
+    const seal = g.createRadialGradient(cx - 50, sy - 60, 20, cx, sy, w * 0.48)
+    seal.addColorStop(0, '#fbe7b5')
+    seal.addColorStop(0.6, '#e2b863')
+    seal.addColorStop(1, '#b8873a')
+    g.beginPath()
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2
+      const rr = i % 2 ? w * 0.43 : w * 0.47
+      g.lineTo(cx + Math.cos(a) * rr, sy + Math.sin(a) * rr)
+    }
+    g.closePath()
+    g.fillStyle = seal
+    g.fill()
+    g.beginPath()
+    g.arc(cx, sy, w * 0.35, 0, Math.PI * 2)
+    g.strokeStyle = 'rgba(255,255,255,0.8)'
+    g.lineWidth = 6
+    g.stroke()
+    g.beginPath()
+    g.arc(cx, sy, w * 0.31, 0, Math.PI * 2)
+    g.strokeStyle = 'rgba(150,105,35,0.45)'
+    g.lineWidth = 3
+    g.stroke()
+    g.fillStyle = '#ffffff'
+    star(g, cx, sy - 8, w * 0.17)
+    g.font = font(800, 34)
+    try {
+      ;(g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '6px'
+    } catch {
+      /* 오래된 브라우저 */
+    }
+    g.fillText('BEST', cx + 3, sy + w * 0.2)
+  } else {
+    // 이름 도장: 빨간 네모에 이름을 파냄 (한글 · 한자 · 가나는 2×2, 나머지는 한두 줄)
+    rrect(g, 14, 14, w - 28, h - 28, 34)
+    g.fill()
+    g.save()
+    g.globalCompositeOperation = 'destination-out'
+    g.strokeStyle = '#000'
+    g.fillStyle = '#000'
+    g.lineWidth = 7
+    rrect(g, 40, 40, w - 80, h - 80, 20)
+    g.stroke()
+    const nm = info.name.trim() || 'Me'
+    const inner = w - 120
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    if (isCjk(nm)) {
+      // 세 글자 이름은 옛 도장처럼 '인/印' 을 붙여 네 글자로 (한글 이름 → 인, 한자 · 가나 → 印)
+      let ch = [...nm].slice(0, 4)
+      if (ch.length === 3) ch = [...ch, /[\uac00-\ud7a3]/.test(nm) ? '인' : '印']
+      if (ch.length === 4) {
+        // 오른쪽 줄 위→아래, 다음 왼쪽 줄 (옛 도장 읽는 순서)
+        const px = inner * 0.46
+        g.font = font(900, px)
+        const pos = [[0.72, 0.29], [0.72, 0.71], [0.28, 0.29], [0.28, 0.71]]
+        ch.forEach((t, i) => g.fillText(t, w * pos[i][0], h * pos[i][1] + px * 0.04))
+      } else if (ch.length === 2) {
+        const px = inner * 0.46
+        g.font = font(900, px)
+        g.fillText(ch[0], cx, h * 0.29)
+        g.fillText(ch[1], cx, h * 0.71)
+      } else {
+        g.font = font(900, inner * 0.8)
+        g.fillText(ch[0], cx, h / 2)
+      }
+    } else {
+      const up = /^[\x20-\x7e]+$/.test(nm) ? nm.toUpperCase() : nm
+      const words = up.split(/\s+/).slice(0, 2)
+      const lines = words.length === 2 ? words : [up]
+      const px = Math.min(...lines.map((l) => fit(g, l, 900, lines.length === 2 ? 110 : 140, inner)))
+      g.font = font(900, px)
+      if (lines.length === 2) {
+        g.fillText(lines[0], cx, h * 0.36)
+        g.fillText(lines[1], cx, h * 0.66)
+      } else g.fillText(lines[0], cx, h / 2)
+    }
+    g.restore()
+  }
+  if (kind !== 'gold') inkify(c, hash(key))
+  // 이름을 칠 때마다 새로 그리므로 오래된 것은 버림
+  if (cache.size >= 24) cache.delete(cache.keys().next().value as string)
+  cache.set(key, c)
+  return c
+}
+
+/** 도장 고르기 칸의 작은 그림 */
+export function drawStampThumb(c: HTMLCanvasElement, kind: StampKind, info: StampInfo, color: string) {
+  const g = c.getContext('2d')
+  if (!g) return
+  g.clearRect(0, 0, c.width, c.height)
+  const img = stampImage(kind, info, color)
+  const pad = c.width * 0.08
+  const s = Math.min((c.width - pad * 2) / img.width, (c.height - pad * 2) / img.height)
+  const w = img.width * s
+  const h = img.height * s
+  g.save()
+  g.translate(c.width / 2, c.height / 2)
+  g.rotate(kind === 'gold' ? 0 : -0.14)
+  g.drawImage(img, -w / 2, -h / 2, w, h)
+  g.restore()
 }
