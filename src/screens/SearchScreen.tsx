@@ -1,6 +1,7 @@
 // 🔍 단어 찾기 (판: 라오스어 · 일본어 · 영어) — 모든 코스의 단어를 라오어(외국어) · 한국어 뜻 · 한글 발음으로 찾기
 // 누르면 '?' 설명 창 · 아래에 그 말이 들어간 문장(예문 · 상황 문장)을 낱말 풀이와 함께 · 없으면 운영자에게 물어보기
 import { useMemo, useState } from 'react'
+import { useStudyClock } from '../activity'
 import { useApp } from '../ctx'
 import { EDITION } from '../edition'
 import { ED_EXAMPLES, TRACKS } from '../data/tracks'
@@ -65,6 +66,8 @@ function allSentences(): Sent[] {
 
 export default function SearchScreen() {
   const { ui } = useApp()
+  // 단어 목록 보기 · 단어 찾기도 공부 시간으로 (마지막 조작 뒤 3분 안일 때만)
+  useStudyClock()
   const [q, setQ] = useState('')
   const [help, setHelp] = useState<Word | null>(null)
   const [ask, setAsk] = useState<string | null>(null)

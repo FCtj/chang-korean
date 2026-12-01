@@ -1,4 +1,5 @@
 import { findRound, roundSets, translation, type Word } from '../data/words'
+import { useStudyClock } from '../activity'
 import { useApp } from '../ctx'
 import { isQuizOpen, isStepKnown, passMark, setStepKnown, stepKnownCount, stepOf, stepSizesOf, useStore } from '../store'
 import { Icon, ProgressBar, TopBar, pastel, shuffle } from '../ui'
@@ -8,6 +9,8 @@ import { useState } from 'react'
 
 export default function RoundScreen({ roundId }: { roundId: string }) {
   const s = useStore()
+  // 단어 목록 보기 · 단어 찾기도 공부 시간으로 (마지막 조작 뒤 3분 안일 때만)
+  useStudyClock()
   const { t, tf, ui, push } = useApp()
   const [helpWord, setHelpWord] = useState<Word | null>(null)
   const round = findRound(roundId)

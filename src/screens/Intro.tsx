@@ -10,7 +10,8 @@ import { PACKS, ROUNDS, translation, type Purpose, type Word } from '../data/wor
 import { SHOP } from '../data/shop'
 import { JOB_TRACKS, TOPIK_TRACKS, findCourse, topikTrack, type CourseId } from '../data/courses'
 import { POINTS_ENABLED, WELCOME_POINTS } from '../config'
-import { finishIntro, setCourse, update, useStore, MIN_ANSWER_MS } from '../store'
+import { addActivity, finishIntro, setCourse, update, useStore, MIN_ANSWER_MS } from '../store'
+import { StudyClock } from '../activity'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { burstFrom, fireworks, floatFrom, sparkleRain } from '../fx'
 import { backendReady, FB_LOGIN_ON, signInPreferred, useAuth, useProviders } from '../backend'
@@ -168,6 +169,7 @@ export default function Intro() {
     if (picked !== null || !q) return
     if (timer.current) clearTimeout(timer.current)
     setPicked(a)
+    addActivity({ questions: 1 })
     const ok = a !== 'idk' && a !== 'timeout' && a.id === q.word.id
     const pay = ok && Date.now() - shownAt.current >= MIN_ANSWER_MS
     if (ok) {
@@ -336,6 +338,8 @@ export default function Intro() {
     const isRight = (o: Word) => o.id === q.word.id
     return (
       <div className="app">
+        {/* 실력 테스트도 공부 시간으로 (관리자 현황) */}
+        <StudyClock />
         <main className="intro test-page">
           {/* 지금 단계 (넘은 단계는 ✓) */}
           <ol className="test-steps test-steps-live" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${stages.length || 1}, minmax(0, 1fr))` }}>

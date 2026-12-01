@@ -1,5 +1,5 @@
 // 공부 시간 재기 + 앱 연 횟수 (하루 요약용)
-// - 공부 화면(외우기·문제)이 보이는 동안만, 마지막 조작/카드 넘김 뒤 3분 안일 때만 센다
+// - 공부 화면(외우기 · 문제 · 모의시험 · 실력 테스트 · 단원 단어 목록 · 단어 찾기)이 보이는 동안만, 마지막 조작/카드 넘김 뒤 3분 안일 때만 센다
 // - 1분마다, 그리고 앱을 떠날 때 저장 (store.flushActivity → 서버 log_activity)
 import { useEffect } from 'react'
 import { absorbActivityStash, addActivity, flushActivity } from './store'
@@ -24,6 +24,12 @@ export function useStudyClock() {
       flushActivity()
     }
   }, [])
+}
+
+/** 조건에 따라 보일 때만 공부 시간을 재고 싶을 때: {step === 'test' && <StudyClock />} */
+export function StudyClock() {
+  useStudyClock()
+  return null
 }
 
 let started = false

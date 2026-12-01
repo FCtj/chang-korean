@@ -6,7 +6,8 @@ import { ROUNDS, TIERS, translation, type Word } from '../data/words'
 import { makeT, type UiLang } from '../i18n'
 import { tierName } from '../mascot'
 import { RankAnimal } from '../rankAnimals'
-import { applyPlacement } from '../store'
+import { addActivity, applyPlacement } from '../store'
+import { StudyClock } from '../activity'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { Elephant, Icon, TIER_ACC, shuffle, useHeart, useMascot, Pron } from '../ui'
 import { Confetti } from './Player'
@@ -82,6 +83,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
     if (picked) return
     const ok = choice !== 'idk' && choice.id === q.word.id
     setPicked(choice)
+    addActivity({ questions: 1 })
     ok ? sfx.correct() : sfx.wrong()
     const r = right + (ok ? 1 : 0)
     const w = wrong + (ok ? 0 : 1)
@@ -205,10 +207,11 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
     )
   }
 
-  // 문제 풀기
+  // 문제 풀기 (공부 시간으로 셈)
   const cur = STAGES[stage]
   return (
     <div className="screen">
+      <StudyClock />
       <header className="topbar">
         <button className="bubble-btn" onClick={() => (onBack ? onBack() : setPhase('intro'))} aria-label={t('back')}>
           <Icon name="back" />
