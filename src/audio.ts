@@ -71,9 +71,10 @@ export function stopSpeaking() {
 
 // ───────── 미리 만든 소리: 라오스어판(폰에 라오어 음성이 거의 없어서) · 한국어판(기기 음성보다 자연스럽게) ─────────
 // 갤럭시 앱(APK)에는 소리 파일을 넣지 않음 → 웹 사이트의 것을 씀 (인터넷이 없거나 아직 없는 말은 기기 음성)
-const PRE_DIR = EDITION === 'lo' ? 'lo/audio-lo/' : IS_KO ? 'audio-ko/' : ''
-// 웹은 그 앱 폴더 안(audio-lo/ · audio-ko/), 갤럭시 앱은 needslab.co.kr/lo/audio-lo/ · /ko/audio-ko/
-const LO_AUDIO = !PRE_DIR ? '' : native ? `${SITE_URL}${EDITION === 'lo' ? 'lo/audio-lo/' : 'ko/audio-ko/'}` : PRE_DIR.replace(/^lo\//, '')
+// 일본어판(2026-12-01): ja-JP-NanamiNeural (tools/tts/gen-ja.mjs · ja-audio 브랜치) — 단어는 가나 읽기, 예문은 문장 그대로
+const PRE_DIR = EDITION === 'lo' ? 'lo/audio-lo/' : EDITION === 'ja' ? 'ja/audio-ja/' : IS_KO ? 'audio-ko/' : ''
+// 웹은 그 앱 폴더 안(audio-lo/ · audio-ja/ · audio-ko/), 갤럭시 앱은 needslab.co.kr/lo/audio-lo/ · /ja/audio-ja/ · /ko/audio-ko/
+const LO_AUDIO = !PRE_DIR ? '' : native ? `${SITE_URL}${EDITION === 'lo' ? 'lo/audio-lo/' : EDITION === 'ja' ? 'ja/audio-ja/' : 'ko/audio-ko/'}` : PRE_DIR.replace(/^(lo|ja)\//, '')
 let loIndex: Promise<Set<string>> | null = null
 function loAudioIndex(): Promise<Set<string>> {
   loIndex ??= fetch(`${LO_AUDIO}index.json`, { cache: 'no-cache' })
@@ -86,7 +87,7 @@ function loAudioIndex(): Promise<Set<string>> {
   return loIndex
 }
 // 라오스어판은 앱을 열 때 목록을 미리 받아 둠 (첫 카드부터 바로 소리)
-if (EDITION === 'lo' && typeof window !== 'undefined') void loAudioIndex()
+if ((EDITION === 'lo' || EDITION === 'ja') && typeof window !== 'undefined') void loAudioIndex()
 
 // 곧 나올 카드의 소리 파일을 미리 받아 둠 → 카드가 나오는 순간 바로 재생 (최근 16개만 기억)
 const preloaded = new Map<string, HTMLAudioElement>()
@@ -205,7 +206,8 @@ export async function speakWord(w: Word, rate = 0.9): Promise<void> {
   return speakText(speechOf(w), 'ko', rate)
 }
 
-/** 소리 내어 읽을 글자: 일본어판은 가나 읽기(한자 읽기 실수 · 기호 건너뜀 방지), 물결표 ～ 와 괄호 메모는 뺌 */
+/** 소리 내어 읽을 글자: 일본어판은 가나 읽기(한자 읽기 실수 · 기호 건너뜀 방지), 물결표 ～ 와 괄호 메모는 뺌
+ *  (tools/tts/gen-ja.mjs wordSpeech 와 같은 규칙 — 바꾸면 둘 다: 소리 파일 이름이 이 글자로 정해짐) */
 function speechOf(w: Word): string {
   if (IS_KO) return w.ko
   if (EDITION === 'ja' && w.kind !== 'phrase' && w.rom) {

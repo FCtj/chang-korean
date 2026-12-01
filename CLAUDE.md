@@ -45,7 +45,7 @@ git push origin wip-examples
 git push origin wip-examples:main     # main 에 올리면 검사·빌드 관문 + 예전 주소 '다리' 배포 (.github/workflows/pages.yml)
 node scripts/bump-needslab.mjs        # needslab.co.kr 바로 배포 (안 해도 15분 안에 FCtj/needslab-site 워크플로가 main 을 받아 배포)
 ```
-- needslab.co.kr 은 저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 `build:single` → `build:editions` → `build:needslab` + 원어민 소리(lao-audio · ko-audio 브랜치)로 만듦. 배포 확인: `https://needslab.co.kr/ko/version.json` 의 build = main 커밋 앞 12자리.
+- needslab.co.kr 은 저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 `build:single` → `build:editions` → `build:needslab` + 소리(lao-audio · ko-audio · ja-audio 브랜치, Azure 신경망 음성 — tools/tts/gen-*.mjs)로 만듦. 배포 확인: `https://needslab.co.kr/ko/version.json` 의 build = main 커밋 앞 12자리.
 - 예전 주소 `fctj.github.io/chang-korean` = 이 저장소 Pages: `npm test` → 빌드 4개(관문, 하나라도 실패하면 배포 안 됨) → `dist-bridge`(기기 학습 기록을 `#ck-import=` 로 담아 새 주소로 넘김, 예전 APK 용 소리 파일은 그대로) — `scripts/make-bridge.mjs`.
 - 점검: `npm run build:single && npm run build:editions && npm run build:needslab && npm run build:bridge && node tools/smoke/needslab-move.mjs`
 
