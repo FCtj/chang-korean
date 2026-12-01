@@ -19,7 +19,15 @@ export default defineConfig(({ mode }) => ({
   base: './',
   plugins: mode === 'single' ? [react(), viteSingleFile(), buildMeta] : [react(), buildMeta],
   // 일본어·영어판은 그 판의 단어 모음만 넣음 (src/data/edition-data.ts → edition-data-ja.ts / -en.ts)
-  resolve: { alias: ED ? [{ find: /^\.\/edition-data\.ts$/, replacement: fileURLToPath(new URL(`./src/data/edition-data-${ED}.ts`, import.meta.url)) }] : [] },
+  // 한국어판 문장 낱말 맞춤(ko-align, 약 0.5MB)은 한국어판에서만 — 다른 판은 빈 것
+  resolve: {
+    alias: ED
+      ? [
+          { find: /^\.\/edition-data\.ts$/, replacement: fileURLToPath(new URL(`./src/data/edition-data-${ED}.ts`, import.meta.url)) },
+          { find: /^\.\/data\/ko-align$/, replacement: fileURLToPath(new URL('./src/data/ko-align-none.ts', import.meta.url)) },
+        ]
+      : [],
+  },
   build: {
     outDir: (mode === 'single' ? 'dist-single' : 'dist') + (ED ? `-${ED}` : ''),
     emptyOutDir: true,

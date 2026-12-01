@@ -17,15 +17,14 @@ import { COMMUNITY_ENABLED, POINTS_ENABLED, RANKING_ENABLED, SCORE_SHOWN, SIMPLE
 import { unitProgress } from './UnitList'
 import { CourseSheet, courseProgress } from './CoursePicker'
 import { RewardTicker } from './RecentRewards'
-import { MASCOT_EMOJI, RANK_ANIMALS, mascotOf, tierName } from '../mascot'
+import { MASCOT_EMOJI, RANK_ANIMALS, mascotOf, rankAnimal, rankAnimalNo, rankStars, tierName } from '../mascot'
 import { RankAnimal } from '../rankAnimals'
 
 export default function Home() {
   const s = useStore()
   const { t, tf, ui, push, home } = useApp()
-  // 계급 = 기초 과정 승급 또는 다른 코스 외운 단어 수 (rankOf)
-  const tierNo = rankOf(s)
-  const tier = TIERS.find((x) => x.no === tierNo)!
+  // 내 계급 1~20 = 기초 과정 단계 또는 외운 단어 수 (rankOf)
+  const rank = rankOf(s)
   const cur = nextUnit(s)
   const course = currentCourse(s)
   const mascot = mascotOf(s.country)
@@ -41,7 +40,7 @@ export default function Home() {
     <div className="page">
       <header className="home-head">
         <span className="head-avatar">
-          <Elephant size={68} acc={TIER_ACC[tier.no - 1]} />
+          <Elephant size={68} acc={TIER_ACC[rankAnimalNo(rank) - 1]} />
           {(auth.me?.avatar || s.photo) && (
             <span className="head-photo">
               <Avatar src={auth.me?.avatar || s.photo} name={auth.me?.name ?? s.nickname} size={30} />
@@ -51,8 +50,8 @@ export default function Home() {
         <div className="home-head-text">
           <div className="home-hi">{tf('hi', s.nickname)}</div>
           {IS_KO && <div className="tier-tag">
-            <RankAnimal tier={tier.no} size={24} className="tier-tag-animal" />
-            {tf('tierN', tier.no)} · {loc(tierName(tier, mascot)!, ui)}
+            <RankAnimal tier={rankAnimalNo(rank)} size={24} className="tier-tag-animal" />
+            {tf('tierN', rank)} · {loc(rankAnimal(rank).name, ui)} <span className="rank-stars">{rankStars(rank)}</span>
           </div>}
         </div>
         <div className="pills">
@@ -241,7 +240,7 @@ function RankLadder() {
           return (
             <li key={no} className={`rank-step ${state}`} aria-current={state === 'now' ? 'step' : undefined}>
               <RankAnimal tier={no} size={state === 'now' ? 56 : 44} locked={state === 'next'} />
-              <span className="rank-step-no">{tf('tierN', no)}</span>
+              <span className="rank-step-no">{tf('stageN', no)}</span>
               <span className="rank-step-name">{loc(a.name, ui)}</span>
             </li>
           )
@@ -297,7 +296,7 @@ function BasicBody() {
               <div className="tier-head">
                 <RankAnimal tier={tr.no} size={54} locked={!open} />
                 <div className="tier-head-text">
-                  <div className="tier-no">{tf('tierN', tr.no)}</div>
+                  <div className="tier-no">{tf('stageN', tr.no)}</div>
                   <h2 className="tier-name">
                     {loc(tierName(tr, mascotOf(s.country))!, ui)} <span className="chip tiny tier-level">{loc(tr.level, ui)}</span>
                   </h2>
@@ -358,7 +357,7 @@ function BasicBody() {
                         className={done ? 'promo-card passed' : 'promo-card'}
                         onClick={() => {
                           const pool = tr.rounds.flatMap((r) => r.words)
-                          push({ name: 'quiz', kind: 'promo', tierNo: tr.no, pool, words: shuffle(pool).slice(0, PROMO_QUESTIONS), label: `${t('promo')} · ${tf('tierN', tr.no)}` })
+                          push({ name: 'quiz', kind: 'promo', tierNo: tr.no, pool, words: shuffle(pool).slice(0, PROMO_QUESTIONS), label: `${t('promo')} · ${tf('stageN', tr.no)}` })
                         }}
                       >
                         <span className="promo-icon" aria-hidden="true">🏆</span>

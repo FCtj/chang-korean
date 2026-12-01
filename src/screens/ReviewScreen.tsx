@@ -26,7 +26,7 @@ export default function ReviewScreen() {
     () => [
       ...TRACKS.filter((tr) => tr.units.length).map((tr) => ({ label: `${tr.icon} ${loc(tr.title, ui)}`, units: tr.units })),
       { label: `⚡ ${t('packsTitle')}`, units: PACKS },
-      ...TIERS.map((tier) => ({ label: `${rankEmoji(tier.no)} ${tf('tierN', tier.no)}`, units: tier.rounds })),
+      ...TIERS.map((tier) => ({ label: `${rankEmoji(tier.no)} ${tf('stageN', tier.no)}`, units: tier.rounds })),
     ],
     [ui, t, tf],
   )

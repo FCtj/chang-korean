@@ -135,7 +135,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <li key={tr.no}>
                 <Elephant size={34} acc={TIER_ACC[tr.no - 1]} />
                 <span className="ll-name">
-                  {tf('tierN', tr.no)} · {loc(tierName(tr, mascot)!, ui)}
+                  {tf('stageN', tr.no)} · {loc(tierName(tr, mascot)!, ui)}
                 </span>
                 <span className="chip tiny">{loc(tr.level, ui)}</span>
               </li>
@@ -177,7 +177,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <RankAnimal tier={tier.no} size={72} className="level-rank-animal" />
             </span>
             <div className="level-tier">
-              {tf('tierN', tier.no)} · {loc(tierName(tier, mascot)!, ui)}
+              {tf('stageN', tier.no)} · {loc(tierName(tier, mascot)!, ui)}
             </div>
             <span className="chip chip-pink">{loc(tier.level, ui)}</span>
             <p className="level-from">{all ? t('allKnown') : passedStages === 0 ? t('fromStart') : tf('placedFrom', startRound.no)}</p>
@@ -188,7 +188,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <li key={tr.no} className={i < passedStages ? 'done' : i === passedStages ? 'here' : ''}>
                 <span className="level-map-no num">{i < passedStages ? '✓' : tr.no}</span>
                 <span className="level-map-title">
-                  {tf('tierN', tr.no)} · {loc(tierName(tr, mascot)!, ui)} <span className="muted">({loc(tr.level, ui)})</span>
+                  {tf('stageN', tr.no)} · {loc(tierName(tr, mascot)!, ui)} <span className="muted">({loc(tr.level, ui)})</span>
                 </span>
                 {i === passedStages && <span className="chip chip-pink tiny">START</span>}
               </li>

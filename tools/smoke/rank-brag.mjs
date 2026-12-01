@@ -1,5 +1,5 @@
 // 랭킹 '📸 자랑하기' 점검: 로그인 · 랭킹 서버를 흉내 냄 → 내 순위 2위 → 축하 창(또는 내 순위 카드)의 📸 자랑하기 →
-// 포토존(상장)이 '오늘 랭킹 2위!' · 🏆 2위 · ⭐ 점수로 열림 (금 메달 도장)
+// 포토존(상장)이 '이번 달 랭킹 2위!'(랭킹 기본 탭 = 이번 달) · 🏆 2위 · ⭐ 점수로 열림 (금 메달 도장)
 // 빌드 후 저장소 루트에서: node tools/smoke/rank-brag.mjs  (스크린샷: tools/_work/shots/rank-brag-*.png)
 import { createRequire } from 'module'
 import { mkdirSync } from 'fs'
@@ -63,8 +63,8 @@ check((await p.locator('.screen.pz').count()) === 1, '포토존(상장)이 열�
 await p.locator('.pz-tab').nth(3).click()
 await p.waitForTimeout(200)
 const achv = await p.locator('.pz-chip-row[role=radiogroup] .cchip').allTextContents()
-check(achv[0] === '오늘 랭킹 2위!', `첫 문구: ${achv[0]}`)
-check((await p.locator('.pz-chip-row .cchip.on').textContent()) === '오늘 랭킹 2위!', '처음 고른 문구 = 순위')
+check(achv[0] === '이번 달 랭킹 2위!', `첫 문구: ${achv[0]}`)
+check((await p.locator('.pz-chip-row .cchip.on').textContent()) === '이번 달 랭킹 2위!', '처음 고른 문구 = 순위')
 check((await p.locator('.pz-frame.on, .pz-item').count()) >= 1, '도장 · 꾸미기 있음')
 await p.locator('.pz-tab').nth(0).click()
 await p.waitForTimeout(400)

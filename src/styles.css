@@ -10358,7 +10358,8 @@ body {
 }
 .ka-chip {
   display: inline-grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
   align-items: baseline;
   column-gap: 3px;
   padding: 4px 9px;
@@ -10399,4 +10400,46 @@ body {
   margin-right: 4px;
   background: var(--pc);
   vertical-align: middle;
+}
+.dm-sets {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--pink-deep);
+}
+.dm-sets i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pink) 25%, transparent);
+}
+.dm-sets i.on {
+  background: var(--mint-deep, #3f9a80);
+}
+.dm-sets i.now {
+  background: var(--pink-deep);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink-deep) 22%, transparent);
+}
+.dm-sets .num {
+  margin-left: 3px;
+}
+.dm-swap {
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  padding: 4px 2px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.dm-swap:active {
+  transform: rotate(90deg);
+}
+.dm-swap-hint {
+  font-size: 0.8rem;
+}
+.dm-done-all {
+  font-size: 1rem;
+  padding: 8px 0;
 }

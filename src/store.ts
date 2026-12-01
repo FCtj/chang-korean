@@ -224,7 +224,7 @@ function initial(): State {
     hidePhoto: false,
     cheat: { correct: 0, fast: 0, hourCaps: 0 },
     totalPoints: 0,
-    today: { day: '', cards: 0, marks: 0, correct: 0, sec: 0, missions: [], done: [] },
+    today: { day: '', cards: 0, marks: 0, correct: 0, sec: 0, groups: 0, set: 0, missions: [], done: [], swapped: false },
     rankSeen: 0,
   }
   // 일본어·영어판: 화면·뜻은 한국어, 시작 화면(언어·나라 고르기) 없이 바로 체험 → 시험 코스
@@ -580,9 +580,12 @@ export function currentTierNo(s: State): number {
   return Math.min(t, TIERS.length)
 }
 
-/** 계급(🐣 → 🐰 → 🦊 → 🐯 → 🐲)을 올리는 외운 단어 수 — 기초 과정 계급마다 단어 수(112 · 321 · 554 · 760 누적)와 비슷하게 */
-export const RANK_WORDS = [0, 100, 300, 550, 750]
-/** 내 계급: 기초 과정은 승급시험(currentTierNo), 다른 코스(TOPIK · 일·알바 · 육아 · 국적 …)는 외운 단어 수 — 둘 중 높은 것
+/** 내 계급 1~20 을 올리는 외운 단어 수 (2026-12-01 20단계) — 동물이 바뀌는 5 · 9 · 13 · 17계급은 기초 과정 단계 단어 수(112 · 321 · 554 · 760 누적)와 비슷하게,
+ *  처음엔 금방(20 · 45 · 70) 오르고 높을수록 천천히 */
+export const RANK_WORDS = [0, 20, 45, 70, 100, 150, 200, 250, 300, 360, 420, 480, 550, 600, 650, 700, 750, 1000, 1300, 1700]
+/** 기초 과정 단계(승급시험) n → 적어도 이 계급 (그 단계 동물의 첫 계급) */
+const BASIC_RANK_FLOOR = [1, 5, 9, 13, 17]
+/** 내 계급 1~20: 기초 과정 단계(승급시험) 또는 다른 코스(TOPIK · 일·알바 · 육아 · 국적 …)에서 외운 단어 수 — 둘 중 높은 것
  *  (예전에는 기초 과정 승급시험으로만 올라서 다른 코스 사람은 늘 1계급이었음). 기초 과정 단원 열림은 그대로 currentTierNo */
 export function rankOf(s: State): number {
   const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
@@ -590,12 +593,12 @@ export function rankOf(s: State): number {
   RANK_WORDS.forEach((n, i) => {
     if (words >= n) byWords = i + 1
   })
-  return Math.max(currentTierNo(s), Math.min(byWords, TIERS.length))
+  return Math.max(BASIC_RANK_FLOOR[currentTierNo(s) - 1] ?? 1, byWords)
 }
 /** 다음 계급까지 남은 단어 (다른 코스 기준, 마지막이면 0) */
 export function wordsToNextRank(s: State): number {
   const r = rankOf(s)
-  if (r >= TIERS.length) return 0
+  if (r >= RANK_WORDS.length) return 0
   const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
   return Math.max(0, RANK_WORDS[r] - words)
 }
@@ -829,6 +832,7 @@ export function recordGroupPass(roundId: string, chunk: number, total: number, v
   })
   // 묶음을 다 봐도 포인트 없음 (진도만)
   if (viewed > 0) update((s) => markStudyDay(s))
+  if (viewed > 0) bumpToday('groups')
   return 0
 }
 
@@ -956,14 +960,17 @@ export function daysLeftInMonth(d = new Date()): number {
   return last - d.getDate()
 }
 
-// ───────── 오늘의 미션 (작고 쉬운 목표 3개 · 날마다 바뀜) ─────────
-// 하나 끝낼 때마다 +3 ⭐, 셋 다 끝내면 +5 ⭐ 더 (공부 점수와 같은 하루 · 1시간 상한 안에서 — 랭킹에도 올라감)
-// 미션은 그날 처음 셀 때 정해서 저장 (중간에 문제가 열려도 오늘 미션은 그대로)
-export type MissionKind = 'cards' | 'marks' | 'min' | 'correct'
+// ───────── 오늘의 미션 (2026-12-01 v2) ─────────
+// 하루 3세트 × 미션 3개: 한 세트를 다 끝내면 새 미션 3개 (세트마다 조금 더 큰 목표). 세트마다 '바꾸기' 1번
+// 계급이 높을수록 목표가 조금 크고(1계급 ×1 → 20계급 ×2쯤) 점수도 조금 더. 미션 점수는 공부 점수 상한(하루 300 · 1시간 60)과 따로
+// — 서버(award_points 'study')는 하루 400점까지라 미션을 다 해도(하루 최대 약 120점) 넘지 않게
+export type MissionKind = 'cards' | 'marks' | 'min' | 'groups' | 'correct'
 export interface Mission {
   id: string
   kind: MissionKind
   goal: number
+  /** 이 미션을 받았을 때 센 값 (진행 = 지금 값 − base, 공부 시간은 초) */
+  base: number
 }
 export interface TodayCount {
   day: string
@@ -971,33 +978,57 @@ export interface TodayCount {
   marks: number
   correct: number
   sec: number
+  groups: number
+  /** 지금 세트 1~3, 4 = 오늘 다 끝냄 */
+  set: number
   missions: Mission[]
   done: string[]
+  /** 이 세트에서 바꾸기를 썼는지 */
+  swapped: boolean
 }
-export const MISSION_POINT = 3
-export const MISSION_ALL_BONUS = 5
+export const MISSION_SETS = 3
+/** 미션 하나 점수 (계급 1~5: 5 · 6~10: 6 · 11~15: 7 · 16~20: 8) */
+export const missionPoints = (rank: number) => 5 + Math.floor((Math.max(1, rank) - 1) / 5)
+/** 세트를 다 끝냈을 때 더 주는 점수 (세트 1 · 2 · 3 = 10 · 15 · 20, 계급 4마다 +2) */
+export const setBonus = (set: number, rank: number) => [10, 15, 20][Math.min(3, Math.max(1, set)) - 1] + Math.floor((Math.max(1, rank) - 1) / 4) * 2
 
-const mission = (kind: MissionKind, goal: number): Mission => ({ id: `${kind}-${goal}`, kind, goal })
-/** 그날의 미션 3개: ① 카드 보기 ② 외웠어요 또는 공부 시간 ③ 문제 맞히기(문제가 열렸으면) 또는 남은 하나 — 날짜로 돌아가며 */
-export function pickMissions(s: State, day = todayKey()): Mission[] {
-  const n = Math.floor(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 86400000)
-  const one = mission('cards', [10, 15, 20][n % 3])
-  const marksFirst = n % 2 === 0
-  const two = marksFirst ? mission('marks', [5, 8][Math.floor(n / 2) % 2]) : mission('min', [5, 10][Math.floor(n / 2) % 2])
-  const quiz = s.quizOpen.length > 0
-  const three = quiz ? mission('correct', [5, 10][n % 2]) : marksFirst ? mission('min', 10) : mission('marks', 10)
-  return [one, two, three]
+const BASE_GOAL: Record<MissionKind, number> = { cards: 8, marks: 4, min: 5, groups: 1, correct: 4 }
+/** 목표 = 기본 × 계급(1계급 ×1 · 20계급 ×2.1) × 세트(×1 · ×1.5 · ×2), 보기 좋은 수로 */
+export function missionGoal(kind: MissionKind, set: number, rank: number): number {
+  const raw = BASE_GOAL[kind] * (1 + (Math.max(1, rank) - 1) * 0.06) * [1, 1.5, 2][Math.min(3, Math.max(1, set)) - 1]
+  if (kind === 'groups') return Math.max(1, Math.round(raw))
+  if (raw >= 20) return Math.round(raw / 5) * 5
+  return Math.max(3, Math.round(raw))
 }
-/** 화면에 보일 오늘의 미션과 센 것 (오늘 아직 아무것도 안 했으면 미리 고른 것 · 0) */
-export function todayOf(s: State): TodayCount {
-  const day = todayKey()
-  return s.today?.day === day ? s.today : { day, cards: 0, marks: 0, correct: 0, sec: 0, missions: pickMissions(s, day), done: [] }
+function countOf(t: TodayCount, kind: MissionKind): number {
+  return kind === 'min' ? t.sec : t[kind]
 }
 export function missionProgress(t: TodayCount, m: Mission): number {
-  return m.kind === 'min' ? Math.floor(t.sec / 60) : t[m.kind]
+  const v = countOf(t, m.kind) - m.base
+  return m.kind === 'min' ? Math.floor(v / 60) : v
+}
+const missionKinds = (s: State): MissionKind[] => (s.quizOpen.length > 0 ? ['cards', 'marks', 'min', 'groups', 'correct'] : ['cards', 'marks', 'min', 'groups'])
+const dayNo = (day: string) => Math.floor(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 86400000)
+const makeMission = (kind: MissionKind, set: number, rank: number, t: TodayCount): Mission => {
+  const goal = missionGoal(kind, set, rank)
+  return { id: `${kind}-${goal}-${set}`, kind, goal, base: countOf(t, kind) }
+}
+/** 세트의 미션 3개: 날짜 · 세트마다 돌아가는 순서에서 앞 3개 (같은 종류 없이) */
+function pickSet(s: State, t: TodayCount, set: number): Mission[] {
+  const kinds = missionKinds(s)
+  const shift = (dayNo(t.day) + set * 2) % kinds.length
+  const rank = rankOf(s)
+  return [...kinds.slice(shift), ...kinds.slice(0, shift)].slice(0, 3).map((k) => makeMission(k, set, rank, t))
+}
+/** 화면에 보일 오늘의 미션 (오늘 아직 아무것도 안 했으면 첫 세트를 미리 고름) */
+export function todayOf(s: State): TodayCount {
+  const day = todayKey()
+  if (s.today?.day === day && s.today.set) return s.today
+  const t: TodayCount = { day, cards: 0, marks: 0, correct: 0, sec: 0, groups: 0, set: 1, missions: [], done: [], swapped: false }
+  return { ...t, missions: pickSet(s, t, 1) }
 }
 
-export type MissionEvent = { mission?: Mission; pts: number; all: boolean; rank?: number }
+export type MissionEvent = { mission?: Mission; pts: number; all: boolean; rank?: number; setDone?: number }
 const missionCbs = new Set<(e: MissionEvent) => void>()
 /** 미션을 끝냈을 때 알림 (App 의 미션 알림 띠) */
 export function onMission(cb: (e: MissionEvent) => void): () => void {
@@ -1005,24 +1036,58 @@ export function onMission(cb: (e: MissionEvent) => void): () => void {
   return () => missionCbs.delete(cb)
 }
 
-function bumpToday(k: 'cards' | 'marks' | 'correct' | 'sec', n = 1) {
+/** 미션 점수: 공부 점수 상한과 따로 (이번 달 · 모두 점수 + 서버 'study') */
+function addMissionPoints(pts: number): number {
+  if (pts <= 0) return 0
+  update((st) => markStudyDay({ ...rollover(st), monthPoints: rollover(st).monthPoints + pts, totalPoints: st.totalPoints + pts }))
+  report('study', null, pts)
+  return pts
+}
+
+/** 미션 하나 바꾸기 (세트마다 1번): 이 세트에 없는 종류로, 지금부터 다시 셈 */
+export function swapMission(id: string): boolean {
+  let ok = false
+  update((s) => {
+    const t = todayOf(s)
+    if (t.swapped || t.set > MISSION_SETS || t.done.includes(id)) return s
+    const old = t.missions.find((m) => m.id === id)
+    const kinds = missionKinds(s).filter((k) => !t.missions.some((m) => m.kind === k))
+    if (!old || !kinds.length) return s
+    const kind = kinds[dayNo(t.day) % kinds.length]
+    const m = makeMission(kind, t.set, rankOf(s), t)
+    ok = true
+    return { ...s, today: { ...t, swapped: true, missions: t.missions.map((x) => (x.id === id ? m : x)) } }
+  })
+  return ok
+}
+
+function bumpToday(k: 'cards' | 'marks' | 'correct' | 'sec' | 'groups', n = 1) {
   let newly: Mission[] = []
-  let all = false
+  let setDone = 0
   update((s) => {
     const t0 = todayOf(s)
-    const t: TodayCount = { ...t0, [k]: t0[k] + n }
+    let t: TodayCount = { ...t0, [k]: t0[k] + n }
+    if (t.set > MISSION_SETS) return { ...s, today: t }
     newly = t.missions.filter((m) => !t.done.includes(m.id) && missionProgress(t, m) >= m.goal)
     if (!newly.length) return { ...s, today: t }
     const done = [...t.done, ...newly.map((m) => m.id)]
-    all = t.missions.every((m) => done.includes(m.id))
-    return { ...s, today: { ...t, done } }
+    t = { ...t, done }
+    if (t.missions.every((m) => done.includes(m.id))) {
+      // 세트 끝 → 다음 세트 미션 3개 (지금부터 셈) 또는 오늘 끝
+      setDone = t.set
+      const next = t.set + 1
+      t = next > MISSION_SETS ? { ...t, set: next } : { ...t, set: next, done: [], swapped: false, missions: pickSet(s, { ...t, set: next }, next) }
+    }
+    return { ...s, today: t }
   })
+  if (!newly.length) return
+  const rank = rankOf(state)
   for (const m of newly) {
-    const pts = addCapped(MISSION_POINT)
+    const pts = addMissionPoints(missionPoints(rank))
     missionCbs.forEach((cb) => cb({ mission: m, pts, all: false }))
   }
-  if (all) {
-    const pts = addCapped(MISSION_ALL_BONUS)
-    missionCbs.forEach((cb) => cb({ pts, all: true }))
+  if (setDone) {
+    const pts = addMissionPoints(setBonus(setDone, rank))
+    missionCbs.forEach((cb) => cb({ pts, all: setDone >= MISSION_SETS, setDone }))
   }
 }

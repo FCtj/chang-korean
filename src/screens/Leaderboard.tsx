@@ -19,7 +19,8 @@ export default function Leaderboard() {
   const pub = useMyPublic()
   const { t, tf, ui, home, push } = useApp()
   const [ceremony, setCeremony] = useState<Ceremony | null>(null)
-  const [period, setPeriod] = useState<Period>('today')
+  // 랭킹 = 이번 달에 모은 점수 합계가 먼저 (오늘만 보는 '실시간'은 두 번째 탭)
+  const [period, setPeriod] = useState<Period>('month')
   // 테스트 기간엔 사람이 적어서 '전체'부터 (나라를 다르게 고른 친구도 바로 보이게)
   const [scope, setScope] = useState<'country' | 'all'>('all')
   const [rows, setRows] = useState<RankRow[] | null>(null)
@@ -128,8 +129,8 @@ export default function Leaderboard() {
         value={period}
         onChange={setPeriod}
         options={[
-          { id: 'today', label: `⚡ ${t('rankLive')}` },
           { id: 'month', label: `📅 ${t('rankMonth')}` },
+          { id: 'today', label: `⚡ ${t('rankLive')}` },
         ]}
       />
       {IS_KO && (

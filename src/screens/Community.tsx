@@ -8,7 +8,7 @@ import { LoginButtons } from './SettingsScreen'
 import { learningRecord, useStore } from '../store'
 import { sfx } from '../audio'
 import { burstFrom } from '../fx'
-import { mascotOf, rankEmoji, tierName } from '../mascot'
+import { mascotOf, rankAnimal, rankEmoji, rankStars, tierName } from '../mascot'
 import { Avatar, Segmented } from '../ui'
 import { TIERS } from '../data/words'
 import { PostCard, ThreadSheet, WriteSheet, useBragOptions, useDescribe } from './communityParts'
@@ -209,7 +209,7 @@ function RecordCard() {
           <span className="record-label">CHANG KOREAN · RECORD</span>
           <span className="record-name">{pub.name}</span>
           <span className="record-tier">
-            {rankEmoji(r.tier)} {tf('tierN', r.tier)} · {loc(tierName(tier, mascotOf(s.country)), ui)} · {tf('roundsPassedN', r.rounds)}
+            {rankAnimal(r.tier).emoji} {tf('tierN', r.tier)} · {loc(rankAnimal(r.tier).name, ui)} {rankStars(r.tier)} · {tf('roundsPassedN', r.rounds)}
           </span>
         </div>
       </div>
