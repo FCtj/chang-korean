@@ -1,6 +1,9 @@
-# 웹 버전을 GitHub Pages에 자동으로 올립니다 (main에 push할 때마다)
-# 처음 한 번: 저장소 Settings → Pages → Source를 "GitHub Actions"로 선택
-name: Deploy web (GitHub Pages)
+# 예전 주소 fctj.github.io/chang-korean = needslab.co.kr 로 넘겨 주는 '다리' (니즈랩 통합, 2026-12-01)
+#   진짜 앱은 needslab.co.kr (/ko /ja /en /lo) — 저장소 FCtj/needslab-site 의 워크플로가 이 저장소 main 을 받아 배포
+#   (15분마다 바뀐 것 확인 · 바로 올리려면 node scripts/bump-needslab.mjs)
+# 여기서는: 검사(npm test)와 빌드가 통과하는지 확인(관문) → 다리 페이지(scripts/make-bridge.mjs) 올림
+#   예전 주소를 열면 그 기기의 학습 기록을 담아 새 주소로 보냄 · 예전 갤럭시 앱(APK)이 받는 소리 파일은 그대로 둠
+name: Deploy web (예전 주소 → needslab.co.kr 다리)
 
 on:
   push:
@@ -27,35 +30,27 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # 새 주소에 올라갈 것이 만들어지는지 확인 (실패하면 다리도 안 바뀜)
       - run: npm run build:single
-      # 일본어판(/ja/) · 영어판(/en/) — 한국인이 배우는 판
       - run: npm run build:editions
-      # 라오스어판 원어민 소리 (lao-tts.yml 이 'lao-audio' 브랜치에 만들어 둔 mp3, 있으면)
-      - name: 라오어 원어민 소리 넣기
+      - run: npm run build:needslab
+      - run: npm run build:bridge
+      # 예전 갤럭시 앱(APK)은 소리 파일을 예전 주소에서 받음 → 그대로 넣어 둠
+      - name: 예전 앱용 소리 파일 (라오어 · 한국어)
         run: |
-          if git ls-remote --exit-code --heads origin lao-audio >/dev/null; then
-            git fetch --depth 1 origin lao-audio
-            mkdir -p dist-web/lo/audio-lo
-            git archive FETCH_HEAD | tar -x -C dist-web/lo/audio-lo
-            echo "라오어 소리 $(ls dist-web/lo/audio-lo/*.mp3 2>/dev/null | wc -l)개"
-          else
-            echo "아직 lao-audio 브랜치 없음 — 기기 음성으로 읽음"
-          fi
-      # 한국어판 자연스러운 소리 (ko-tts.yml 이 'ko-audio' 브랜치에 만들어 둔 mp3, 있으면)
-      - name: 한국어 소리 넣기
-        run: |
-          if git ls-remote --exit-code --heads origin ko-audio >/dev/null; then
-            git fetch --depth 1 origin ko-audio
-            mkdir -p dist-web/audio-ko
-            git archive FETCH_HEAD | tar -x -C dist-web/audio-ko
-            echo "한국어 소리 $(ls dist-web/audio-ko/*.mp3 2>/dev/null | wc -l)개"
-          else
-            echo "아직 ko-audio 브랜치 없음 — 기기 음성으로 읽음"
-          fi
+          for pair in "lao-audio:dist-bridge/lo/audio-lo" "ko-audio:dist-bridge/audio-ko"; do
+            b="${pair%%:*}"; d="${pair#*:}"
+            if git ls-remote --exit-code --heads origin "$b" >/dev/null; then
+              git fetch -q --depth 1 origin "$b"
+              mkdir -p "$d"
+              git archive FETCH_HEAD | tar -x -C "$d"
+              echo "$b: $(ls "$d"/*.mp3 2>/dev/null | wc -l)개"
+            fi
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-web
+          path: dist-bridge
 
   deploy:
     needs: build

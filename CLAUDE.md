@@ -16,9 +16,9 @@
 - 시험을 끄거나 건너뛰어서 통과시키지 않음.
 
 ## 앱 구조 (요약)
-- React 19 + Vite + TypeScript + Capacitor(안드로이드·iOS). 웹은 GitHub Pages.
+- React 19 + Vite + TypeScript + Capacitor(안드로이드·iOS). 웹은 GitHub Pages — needslab.co.kr (아래 배포).
 - **판(edition)** — 같은 코드로 4개 앱을 빌드 (`VITE_EDITION`, `src/edition.ts`):
-  - `ko` (기본, `/`): 외국인(라오스·태국·베트남·몽골·레바논)이 한국어를 배움
+  - `ko` (기본, `/ko/`): 외국인(라오스·태국·베트남·몽골·레바논)이 한국어를 배움
   - `ja` (`/ja`): 한국인이 일본어 — JLPT N5~N3 + 학교·생활 일본어
   - `en` (`/en`): 한국인이 영어 — TOEIC 450~900+ + 교육부 기본 어휘 3,000
   - `lo` (`/lo`): 한국인이 라오스어 — 입문·필수①·초급·필수②·중급 + 상황별
@@ -38,12 +38,16 @@ node tools/smoke/<이름>.mjs   # 화면 점검 (Playwright, 빌드 후 저장�
 ```
 
 ## 배포
+앱 주소는 **https://needslab.co.kr** (`/` 회사 소개 · `/ko/` 한국어판 · `/ja/` · `/en/` · `/lo/`, 2026-12-01 니즈랩 통합).
 작업 브랜치는 `wip-examples`. 끝나면:
 ```bash
 git push origin wip-examples
-git push origin wip-examples:main     # main 에 올라가면 GitHub Pages 가 배포 (.github/workflows/pages.yml)
+git push origin wip-examples:main     # main 에 올리면 검사·빌드 관문 + 예전 주소 '다리' 배포 (.github/workflows/pages.yml)
+node scripts/bump-needslab.mjs        # needslab.co.kr 바로 배포 (안 해도 15분 안에 FCtj/needslab-site 워크플로가 main 을 받아 배포)
 ```
-Pages 워크플로는 `npm test` → `build:single` → `build:editions` 순서로 돌고, 하나라도 실패하면 배포되지 않습니다.
+- needslab.co.kr 은 저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 `build:single` → `build:editions` → `build:needslab` + 원어민 소리(lao-audio · ko-audio 브랜치)로 만듦. 배포 확인: `https://needslab.co.kr/ko/version.json` 의 build = main 커밋 앞 12자리.
+- 예전 주소 `fctj.github.io/chang-korean` = 이 저장소 Pages: `npm test` → 빌드 4개(관문, 하나라도 실패하면 배포 안 됨) → `dist-bridge`(기기 학습 기록을 `#ck-import=` 로 담아 새 주소로 넘김, 예전 APK 용 소리 파일은 그대로) — `scripts/make-bridge.mjs`.
+- 점검: `npm run build:single && npm run build:editions && npm run build:needslab && npm run build:bridge && node tools/smoke/needslab-move.mjs`
 
 ## 데이터 규칙
 - 단어는 **출처가 있는 목록**을 바탕으로 (AI 가 임의로 고른 목록 X). 출처는 각 판 `SOURCES.md` 와 설정 화면 '단어 출처'.

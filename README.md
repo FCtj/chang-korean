@@ -63,9 +63,11 @@ npm run build:single   # 웹 버전 한 파일 → dist-web/index.html (글꼴 �
 
 ### 웹 버전 (GitHub Pages)
 
-main에 push하면 `.github/workflows/pages.yml` 이 웹 버전을 자동으로 올립니다.
-주소: **https://fctj.github.io/chang-korean/**
-(처음 한 번만 저장소 Settings → Pages → Source를 **GitHub Actions** 로 선택)
+주소: **https://needslab.co.kr** — `/` 회사 소개 · `/ko/` 한국어판 · `/ja/` 일본어판 · `/en/` 영어판 · `/lo/` 라오스어판 (2026-12-01 니즈랩 통합)
+
+저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 만들어 올립니다 (15분마다 확인, 바로 올리려면 `node scripts/bump-needslab.mjs`).
+이 저장소의 `.github/workflows/pages.yml` 은 검사·빌드를 관문으로 돌린 뒤, 예전 주소 `fctj.github.io/chang-korean` 에
+기기 학습 기록을 담아 새 주소로 넘겨 주는 '다리'(`scripts/make-bridge.mjs`)를 올립니다.
 
 ### 웹 버전을 다른 사람에게 공유하기
 

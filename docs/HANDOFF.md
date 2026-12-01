@@ -1,25 +1,32 @@
-# 인수인계 — 지금 상태와 남은 일 (2026-11-23)
+# 인수인계 — 지금 상태와 남은 일 (2026-12-01)
 
 다른 Claude 세션(Claude Code · Cowork)이 이어서 작업할 수 있게 정리한 문서입니다. 작업 규칙은 [`CLAUDE.md`](../CLAUDE.md), 단어 데이터 도구는 [`tools/README.md`](../tools/README.md).
 
 ## 사이트
 | 앱 | 주소 | 대상 |
 |---|---|---|
-| 한국어판 (Chang Korean) | https://fctj.github.io/chang-korean/ | 라오스·태국·베트남·몽골·레바논 사람이 한국어 |
-| 일본어판 (Chang Japanese) | https://fctj.github.io/chang-korean/ja/ | 한국인이 일본어 |
-| 영어판 (Chang English) | https://fctj.github.io/chang-korean/en/ | 한국인이 영어 |
-| 라오스어판 (Chang Lao) | https://fctj.github.io/chang-korean/lo/ | 한국인이 라오스어 |
+| 회사 소개 (니즈랩 NeedsLab) | https://needslab.co.kr/ | |
+| 한국어판 (Chang Korean) | https://needslab.co.kr/ko/ | 라오스·태국·베트남·몽골·레바논 사람이 한국어 |
+| 일본어판 (Chang Japanese) | https://needslab.co.kr/ja/ | 한국인이 일본어 |
+| 영어판 (Chang English) | https://needslab.co.kr/en/ | 한국인이 영어 |
+| 라오스어판 (Chang Lao) | https://needslab.co.kr/lo/ | 한국인이 라오스어 |
+
+**니즈랩 통합 (2026-12-01)**: 회사 소개와 앱 4개를 needslab.co.kr 한 사이트로 묶음.
+- 배포: 저장소 `FCtj/needslab-site` 의 워크플로(push · 손으로 · 15분마다 이 저장소 main/lao-audio/ko-audio 가 바뀌었을 때)가 이 저장소 main 을 받아 `build:single` · `build:editions` · `build:needslab`(`scripts/make-needslab.mjs`) + 소리 파일 → Pages. 바로 올리려면 `node scripts/bump-needslab.mjs`. 개인정보처리방침 `/privacy.html` · `/delete-data.html`, `sitemap.xml`.
+- 예전 주소 `fctj.github.io/chang-korean` 은 '다리'(`scripts/make-bridge.mjs`, 이 저장소 Pages): 열면 그 기기의 기록(localStorage `chang…` · `ck…` 키, `ck-upd` · `chang-login-pending` 제외)을 `#ck-import=`(base64url JSON)로 담아 같은 판의 새 주소로 보냄 → 새 앱(`scripts/make-standalone.mjs` IMPORT_JS)이 받아 저장(새 주소 쪽이 더 길면 그대로 둠)하고 주소에서 지움. 예전 서비스 워커는 지우고 version.json 을 바꿔 열려 있던 앱도 다리로 옴. `?code=` · `#access_token=` · `#admin` 도 그대로 넘김.
+- 예전 갤럭시 앱(APK)은 소리 파일을 예전 주소(`lo/audio-lo/` · `audio-ko/`)에서 받으므로 다리에도 그대로 넣어 둠. 새 APK 는 `src/config.ts` `SITE_URL`(needslab.co.kr) 아래 `lo/audio-lo/` · `ko/audio-ko/`.
+- 로그인: 웹은 지금 주소로 돌아옴 → Supabase Auth → URL Configuration 에 Site URL `https://needslab.co.kr/ko/` · Redirect URLs `https://needslab.co.kr/**` 필요 (예전 `https://fctj.github.io/chang-korean/**` 는 남겨 둬도 됨). 로그인 정보(토큰)는 주소로 옮기지 않음 → 새 주소에서 한 번 다시 로그인.
+- 점검: `node tools/smoke/needslab-move.mjs` (두 주소를 브라우저 안에서 흉내 내어 기록이 따라오는지 9가지 확인).
 
 ## 회사 소개 사이트 (니즈랩 NeedsLab)
-- 원본 `site/needslab/` (한 파일 HTML · 한국어/English · 밝게/어둡게) → 빌드 때 `dist-web/needslab/` 로 복사 (`scripts/make-standalone.mjs`), 앱 아이콘은 `store/`.
-- 지금 주소(미리보기): https://fctj.github.io/chang-korean/needslab/
+- 원본 `site/needslab/` (한 파일 HTML · 한국어/English · 밝게/어둡게) → `scripts/make-needslab.mjs` 가 needslab.co.kr 맨 위로, 앱 아이콘은 `store/`. 앱 링크는 `/ko/` `/ja/` `/en/` `/lo/`.
 - 회사 정보(사업자등록증명 2026-11-23 발급 기준, 공개 정보만): 상호 니즈랩 · 대표 임태준 · 사업자등록번호 540-10-03426 · 경기도 성남시 중원구 자혜로113번길 3, B2호(은행동) · 개업 2026-06-01 · 정보통신업 / 응용 소프트웨어 개발 및 공급업. 주민번호·발급번호는 어디에도 넣지 않음.
   - 회사 사이트 아래쪽(`site/needslab/index.html` footer + JSON-LD), 개인정보처리방침 '9. 문의'(`scripts/make-standalone.mjs` 의 `operator` · `operatorEn`) 두 곳에 같은 내용 — 바뀌면 둘 다 고칠 것.
   - 문의 메일은 앱과 같은 `iamexample2@gmail.com` (`src/config.ts` `CONTACT_EMAIL`, 회사 사이트 스크립트 `CONTACT_EMAIL`).
   - 지금은 무료 앱이라 통신판매업 신고 번호 없음. 유료 결제를 붙이면 신고 후 아래쪽에 번호 추가.
 - 도메인 **needslab.co.kr** (2026-11-29 가비아에서 삼, 예전 needslab.kro.kr 은 HTTPS 인증서가 안 나와서 바꿈): 저장소 `FCtj/needslab-site` (Pages Source = GitHub Actions, CNAME needslab.co.kr). 가비아 DNS: `@` A 4개(185.199.108~111.153) + `www` CNAME fctj.github.io. 연결 순서는 `site/needslab/README.md`.
-  - 고치는 순서: 이 저장소 `site/needslab/` 를 고침 → 미리보기(/needslab/) 확인 → 같은 파일을 needslab-site 저장소 맨 위에 복사해 main 에 push (그 저장소의 워크플로가 배포).
-  - **주의**: 저장소 이름을 `FCtj.github.io` 로 하고 도메인을 붙이면 앱 주소(fctj.github.io/chang-korean)까지 needslab.co.kr 로 옮겨져 로그인·학습 기록이 끊김. 별도 이름 저장소만 쓸 것.
+  - 고치는 순서: 이 저장소 `site/needslab/` 를 고침 → main 에 push → `node scripts/bump-needslab.mjs` (needslab-site 저장소에는 워크플로 · README 만 있음).
+  - **주의**: 저장소 이름을 `FCtj.github.io` 로 하고 도메인을 붙이면 예전 주소(fctj.github.io/chang-korean, 다리)까지 needslab.co.kr 로 옮겨져 예전 기기의 기록을 못 넘겨 줌. 별도 이름 저장소만 쓸 것.
 
 ## 한국어판 TOPIK 급 (2026-11-28 넓힘)
 - 모든 단원이 **단어 25 + 문장 5**. 급마다 '필수 단어 ①…' 단원(`src/data/track-topik-core.ts`)을 이어 붙임: 1급 23단원 · 2급 23 · 3~5급 13 · 6급 12.
@@ -63,7 +70,7 @@
 - **관리자 현황판 앱별 보기 (2026-11-30)**: 맨 위 전체 · 한국어 · 일본어 · 영어 · 라오스어 → 현황 · 앱·로그인 · 사람 · 요청 탭이 그 앱 기준. **Supabase SQL 편집기에서 `20261130000000_admin_app_filter.sql` 실행 필요** (admin_overview · admin_users · admin_access_places 에 p_app). 실행 전에는 '전체'만 되고 앱을 고르면 안내가 나옴.
 - **목적 분석 판마다 (2026-11-30)**: 앱이 모든 판에서 '어디에 쓰실 거예요?' 답을 기기 기록(device_activity.purposes)에 같이 보냄 + `admin_purpose_overview(p_days, p_app default 'ko')` (SQL `20261130010000_purpose_all_apps.sql` 실행 필요 — 그 판의 기기 기록 + edition_progress). 관리자 📊 현황: 전체면 한국어판 · 라오스어판 목적 둘 다, 앱을 고르면 그 판만 (목적 · 코스 이름도 그 판 것으로). 예전(이 변경 전) 라오스어판 답은 로그인한 사람의 edition_progress 에만 있음
 - **통역사 코스 의료 7단원 추가 (2026-11-30)**: 의료 ⑥~⑨ = 보건부 국가영양센터 영양 용어집(2023, suncsalaos.org) 표제어 77 (`NUT:p<쪽>`, `tools/lao/nutrition-sources.py`) · ⑩~⑫ = 약사법(`LAW:drug:<조>`, gazette-econ.py 에 drug 추가 — 조 번호를 순서로 바로잡음, 기존 DRUG:<조> 35개도 같은 번호인지 확인함) + 교재 색인. 통역사 코스 34단원 · 721단어
-- **갤럭시(안드로이드) APK 판마다 (2026-11-30)**: `.github/workflows/android-apk.yml` 이 한국어 · 라오스어 · 일본어 · 영어 APK 를 따로 빌드(`scripts/android-edition.mjs` 가 앱 이름 · ID com.changkorean.{app,lo,ja,en} · versionCode 1000+실행번호), main 이면 GitHub 릴리스 `android` 에 올림 → 받는 주소 `https://github.com/FCtj/chang-korean/releases/download/android/chang-lao.apk` (chang-korean · chang-japanese · chang-english). 서명 키: 비밀값 `ANDROID_DEBUG_KEYSTORE`(base64) 가 있으면 그것, 없으면 Actions 캐시의 키(7일 동안 빌드 없으면 사라질 수 있음 → 그때는 지우고 다시 설치). 라오스어 원어민 소리는 APK 에 넣지 않고 웹(`fctj.github.io/chang-korean/lo/audio-lo/`)에서 받음(`src/audio.ts` LO_AUDIO). 로그인 돌아오기 주소는 모든 판이 com.changkorean.app://auth-callback 그대로
+- **갤럭시(안드로이드) APK 판마다 (2026-11-30)**: `.github/workflows/android-apk.yml` 이 한국어 · 라오스어 · 일본어 · 영어 APK 를 따로 빌드(`scripts/android-edition.mjs` 가 앱 이름 · ID com.changkorean.{app,lo,ja,en} · versionCode 1000+실행번호), main 이면 GitHub 릴리스 `android` 에 올림 → 받는 주소 `https://github.com/FCtj/chang-korean/releases/download/android/chang-lao.apk` (chang-korean · chang-japanese · chang-english). 서명 키: 비밀값 `ANDROID_DEBUG_KEYSTORE`(base64) 가 있으면 그것, 없으면 Actions 캐시의 키(7일 동안 빌드 없으면 사라질 수 있음 → 그때는 지우고 다시 설치). 라오스어 원어민 소리는 APK 에 넣지 않고 웹(`needslab.co.kr/lo/audio-lo/`, 예전 APK 는 예전 주소 — 다리에 그대로 있음)에서 받음(`src/audio.ts` LO_AUDIO). 로그인 돌아오기 주소는 모든 판이 com.changkorean.app://auth-callback 그대로
 - **통역사 코스 경제 9단원 추가 (2026-11-30)**: 라오스 관보 현행 경제 법률 15개(2019~2025)를 받아 글자 인식(`python3 tools/lao/gazette-econ.py` → tools/_work/sources/laws.json: 조 제목 + '용어 풀이' 조 낱말, 영어본 있으면 영어 제목) → 경제 ①~⑨ (ve-01~09) 186단어 · 문장 54, 출처 `LAW:<코드>:<조>` (한국어 용어가 한국은행 700선에 있으면 `|BOK:<용어>`, '?' 창에 '라오어: … · 한국어 용어: …'). 통역사 코스 전체 27단원 · 596단어. 조 번호는 글자 인식 숫자 오류를 증가 수열 + 앞뒤 번호로 바로잡음 (개정 소득세법 2025 는 고친 조만 실려 번호가 건너뜀 — 정상). tesseract 는 OMP_THREAD_LIMIT=1 로 (여러 쪽 동시에 돌리면 스레드끼리 CPU 를 뺏어 수십 배 느려짐)
 - **통역사 코스 출처 기반으로 교체 (2026-11-30)**: 출처 없이 고른 32단원 → 법률(라오스 형법전 관보 원문 조 제목) · 의료(고용허가제 교재 라오스어판 2019 + 약사법 2025) · 노동·행정(교재 색인) 18단원 · 410단어, 단어마다 출처(`SRC`, '?' 창). 원본 `tools/lao/situ/interp2/*.mjs`(6번째 칸 = 출처) · 검사 `tools/lao/check-src-part.mjs` · 자료 받기 `tools/lao/fetch-sources.sh` · `extract-sources.py` · `gazette-sources.py`(관보 법령 받기 + tesseract lao 글자 인식). 경제는 라오어 쪽을 관보(라오스 중앙은행 · 재무부 법령)로 다시 맞추는 중. 보건부 영양 용어집 2023 은 suncsalaos.org 허용 필요. 예전 단원 키(d7-*) 진도는 이어지지 않음
 - **통역사 코스 확장 (2026-11-30)**: 12단원 148단어 → **32단원 · 단어 589 · 문장 228**. 원본 = `tools/lao/situ/daily-7-base.mjs`(처음 12단원) + `tools/lao/situ/interp/{medical,legal,business,public,field}.mjs`(분야별 20단원, 단원 key d7-13~32) → `daily-7.mjs` 가 합치고 분야끼리 정렬(ORDER) · 겹치는 말은 앞 단원만. 파일마다 `node tools/lao/check-part.mjs <파일>`. 사전 영어 뜻이 의학 뜻과 다른 말(ແພ້ທ້ອງ 입덧 · ຢາທາ 연고 · ຍັກຍອກ 횡령 등)과 사전 단어를 이은 말(ກຳນົດເກີດ · ບັດພັກເຊົາ · ໜັງສືສິນເຊື່ອ 등)은 원어민 검수 때 먼저 볼 것
@@ -119,7 +126,7 @@
 5. 뜻·예문 초안 검수 — 수정 요청(관리자 화면 📮)으로 들어오는 것 반영.
 6. 포인트 정책 정하기 (`POINTS_ENABLED=false`, 점수는 랭킹에만 씀). 테스트가 끝나면 `ALWAYS_MASK=false`.
 7. Facebook 로그인 버튼은 지금 숨김 (`src/config.ts` `FACEBOOK_LOGIN=false`, 카카오만 보임). 주소 끝에 `?fb=1` 을 붙이면 그 기기에서만 보임(Meta 검수·관리자용, `?fb=0` 으로 다시 숨김). Meta 앱이 Live 가 되면 true 로.
-   Facebook 앱이 '개발 모드'면 역할 없는 사람은 로그인 못 함 → Meta 대시보드에서 Live 로 (개인정보처리방침·데이터 삭제 안내 페이지는 준비됨). 카카오는 Supabase 에 Kakao provider 켜기·Redirect URL `https://fctj.github.io/chang-korean/**` 확인.
+   Facebook 앱이 '개발 모드'면 역할 없는 사람은 로그인 못 함 → Meta 대시보드에서 Live 로 (개인정보처리방침·데이터 삭제 안내 페이지는 준비됨). 카카오는 Supabase 에 Kakao provider 켜기·Redirect URL `https://needslab.co.kr/**` 확인 (니즈랩 통합 후).
 8. 예전 사진 4장 git 기록 지우기 — 사용자 명시 승인 필요 (보류).
 
 ## 환경 메모 (클라우드 세션)
