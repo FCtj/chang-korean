@@ -3,7 +3,8 @@ import { IS_KO } from '../edition'
 import { useApp } from '../ctx'
 import { translation, type Word } from '../data/words'
 import { useExample } from '../examples'
-import { ED_SRC } from '../data/tracks'
+import { ED_LALA, ED_LALA_LAWS, ED_SRC } from '../data/tracks'
+import { laoNormalize } from '../lao'
 import { colorTranslation, GlossRow, laoLine, laoTokens } from '../laoSentence'
 import type { ExampleLine } from '../data/example-types'
 import { localPron } from '../pron'
@@ -24,6 +25,57 @@ function highlight(sentence: string, ko: string) {
       <mark>{sentence.slice(at, at + stem.length)}</mark>
       {sentence.slice(at + stem.length)}
     </>
+  )
+}
+
+/** 라오스어판: 라-라 사전 — 라오스 법이 정한 뜻(라오어로) · 정부 통신사(KPL) 기사 속 쓰임 (tools/lao/build-lala.mjs) */
+function LalaBox({ term }: { term: string }) {
+  const [all, setAll] = useState(false)
+  const e = ED_LALA[laoNormalize(term)]
+  if (!e) return null
+  const defs = e.d ?? []
+  return (
+    <div className="wh-lala">
+      <span className="wh-label">📖 라-라 사전 · 정부 공문서 속 뜻</span>
+      {(all ? defs : defs.slice(0, 1)).map(([d, li, art], i) => {
+        const law = ED_LALA_LAWS[li]
+        return (
+          <div key={i} className="lala-def">
+            <p className="lala-text ko" lang="lo">
+              {d}
+            </p>
+            <p className="lala-src">
+              ⚖️ {law?.[0]} 제{art}조{law?.[1] ? ` · ${law[1]}` : ''} ·{' '}
+              <a href={law?.[2]} target="_blank" rel="noopener noreferrer">
+                관보 원문
+              </a>
+            </p>
+          </div>
+        )
+      })}
+      {defs.length > 1 && !all && (
+        <button className="link-btn" onClick={() => setAll(true)}>
+          다른 법이 정한 뜻 {defs.length - 1}개 더 보기
+        </button>
+      )}
+      <p className="lala-use">
+        📰 라오스 국영 통신사(KPL) 기사 {e.k}건 · 관보 법률 {e.l}건에 나와요
+      </p>
+      {e.x && (
+        <div className="lala-ex">
+          <p className="ko" lang="lo">
+            {e.x[0]}
+          </p>
+          <p className="lala-src">
+            — {e.x[1]} ({e.x[2]}) ·{' '}
+            <a href={`https://kpl.gov.la/detail.aspx?id=${e.x[3]}`} target="_blank" rel="noopener noreferrer">
+              기사 보기
+            </a>
+          </p>
+        </div>
+      )}
+      <p className="lala-note">관보 법령은 스캔 글자를 읽은 것이라 철자가 조금 틀릴 수 있어요 — 원문으로 확인</p>
+    </div>
   )
 }
 
@@ -79,6 +131,8 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
         </div>
         {/* 판: 이 말의 출처 (통역사 코스) */}
         {!IS_KO && srcOf(word) && <div className="wh-src">📚 출처: {srcOf(word)}</div>}
+        {/* 라오스어판: 정부 공문서 속 뜻 · 쓰임 (라-라 사전) */}
+        {!IS_KO && <LalaBox term={word.ko} />}
         {/* 라오스어판 상황 문장: 낱말 풀이 (낱말 · 발음 · 뜻 같은 색) */}
         {word.kind === 'phrase' && !IS_KO && <PhraseParts text={word.ko} tr={translation(word)} />}
         {word.kind !== 'phrase' && (

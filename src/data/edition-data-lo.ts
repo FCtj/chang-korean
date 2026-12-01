@@ -4,3 +4,4 @@ export { SEG as ED_SEG } from './lo/seg.ts' // 예문 · 문장 낱말 나누기
 export { LEVELS as ED_LEVELS } from './lo/index.ts'
 export { DAILY as ED_DAILY } from './lo/daily.ts'
 export { ED_EX_MORE } from './edition-data' // 예문 ②③ 아직 없음
+export { LALA as ED_LALA, LALA_LAWS as ED_LALA_LAWS } from './lo/lala.ts' // 라-라 사전 (tools/lao/build-lala.mjs)

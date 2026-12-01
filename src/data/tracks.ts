@@ -2,7 +2,7 @@
 // 원본: track-restaurant.ts (🍜 식당·카페 알바), track-work-a/b.ts (🏭 한국 일자리)
 // ⚠️ 라오어·태국어·베트남어는 초안 — 원어민 검수 필요
 import { ED_DAILY, ED_EX_MORE, ED_LEVELS } from './edition-data.ts'
-export { ED_SEG } from './edition-data.ts'
+export { ED_SEG, ED_LALA, ED_LALA_LAWS } from './edition-data.ts'
 import type { EdUnit } from './edition-types.ts'
 import { ED_INFO, IS_KO, levelName } from '../edition.ts'
 import type { ExampleEntry } from './example-types.ts'

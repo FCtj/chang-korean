@@ -15,3 +15,17 @@ export const ED_DAILY: EdLevel[] = []
 export const ED_EX_MORE: EdExampleMoreMap = {}
 /** 문장 낱말 나누기 (라오스어판만 — tools/lao/build-seg.mjs) */
 export const ED_SEG: Record<string, string> = {}
+/** 라-라 사전 한 낱말 (라오스어판만 — tools/lao/build-lala.mjs) */
+export interface LalaEntry {
+  /** 법이 정한 뜻: [뜻(라오어), 법(ED_LALA_LAWS 번호), 조] */
+  d?: [def: string, law: number, art: number][]
+  /** 라오스 국영 통신사(KPL) 기사 몇 건 · 관보 법률 몇 건에 나오는지 */
+  k: number
+  l: number
+  /** KPL 기사 속 쓰임: [문장, 기사 제목, 날짜, 기사 id] */
+  x?: [text: string, title: string, date: string, id: number]
+}
+/** 라-라 사전: 라오어 낱말 → 정부 공문서 속 뜻 · 쓰임 (다른 판은 비어 있음) */
+export const ED_LALA: Record<string, LalaEntry> = {}
+/** 라-라 사전의 법률 목록: [라오어 이름, 공포일, 관보 PDF 주소] */
+export const ED_LALA_LAWS: [title: string, issued: string, url: string][] = []

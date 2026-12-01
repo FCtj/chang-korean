@@ -8644,6 +8644,54 @@ body {
   word-break: keep-all;
 }
 
+/* 📖 라-라 사전 (라오스어판 '?' 창) */
+.wh-lala {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--sky-soft);
+  border: 1px solid color-mix(in srgb, var(--sky) 35%, transparent);
+}
+.lala-def,
+.lala-ex {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lala-text {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+.lala-ex p:first-child {
+  margin: 0;
+  line-height: 1.7;
+}
+.lala-src,
+.lala-use,
+.lala-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.lala-src a {
+  color: var(--sky-deep);
+  font-weight: 700;
+}
+.lala-use {
+  font-weight: 600;
+  color: var(--ink);
+}
+.lala-note {
+  font-size: 0.72rem;
+}
+.wh-lala .link-btn {
+  align-self: flex-start;
+}
+
 /* ═════════ 🔍 단어 찾기 (판) ═════════ */
 .search-entry {
   display: flex;
