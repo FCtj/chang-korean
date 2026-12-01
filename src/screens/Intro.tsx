@@ -4,6 +4,7 @@
 // → (한국어판) 환영 선물 → 포인트 교환소 미리보기 → 코스 고르기 / (판) 추천 코스로 바로 시작 · 다른 코스 고르기
 // 포인트(맞힌 문제 × 10 + 환영 선물)는 끝까지 마쳤을 때 한 번에 들어감
 import { ED_INFO, EDITION, IS_KO, LEVELS, levelLabel, levelName } from '../edition'
+import { loc } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../ctx'
 import { PACKS, ROUNDS, translation, type Purpose, type Word } from '../data/words'
@@ -457,14 +458,14 @@ export default function Intro() {
             <div className="test-card">
               <span className="test-card-label">{t('recCourse')}</span>
               <span className="test-card-value">
-                {course.icon} {lv.topik ? (IS_KO ? `TOPIK ${tf('topikLevel', lv.topik)}` : levelName(lv.topik)) : course.title[ui]}
+                {course.icon} {lv.topik ? (IS_KO ? `TOPIK ${tf('topikLevel', lv.topik)}` : levelName(lv.topik)) : loc(course.title, ui)}
               </span>
             </div>
             {purposeTrack && (
               <div className="test-card test-card-wide">
                 <span className="test-card-label">🎯 {purpose!.label}에 맞는 코스</span>
                 <span className="test-card-value">
-                  {purposeTrack.icon} {purposeTrack.title[ui]}
+                  {purposeTrack.icon} {loc(purposeTrack.title, ui)}
                 </span>
               </div>
             )}
@@ -500,7 +501,7 @@ export default function Intro() {
                   finishEd(purposeTrack?.id)
                 }}
               >
-                ▶ {purposeTrack ? `${purposeTrack.icon} ${purposeTrack.title[ui]}` : levelName(lv.topik ?? 1)} 시작하기
+                ▶ {purposeTrack ? `${purposeTrack.icon} ${loc(purposeTrack.title, ui)}` : levelName(lv.topik ?? 1)} 시작하기
               </button>
               {purposeTrack && (
                 <button
@@ -629,7 +630,7 @@ export function ShopGrid({ points }: { points: number }) {
             <span className="shop-icon" aria-hidden="true">
               {item.icon}
             </span>
-            <span className="shop-name">{item.name[ui === 'ko' ? 'ko' : ui]}</span>
+            <span className="shop-name">{loc(item.name, ui === 'ko' ? 'ko' : ui)}</span>
             <span className="shop-price num">{tf('pointsN', item.points)}</span>
             <span className="pack-bar" aria-hidden="true">
               <span style={{ width: `${pct}%` }} />

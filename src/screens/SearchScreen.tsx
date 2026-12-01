@@ -2,6 +2,7 @@
 // 누르면 '?' 설명 창 · 아래에 그 말이 들어간 문장(예문 · 상황 문장)을 낱말 풀이와 함께 · 없으면 운영자에게 물어보기
 import { useMemo, useState } from 'react'
 import { useStudyClock } from '../activity'
+import { loc, type UiLang } from '../i18n'
 import { useApp } from '../ctx'
 import { EDITION } from '../edition'
 import { ED_EXAMPLES, TRACKS } from '../data/tracks'
@@ -32,7 +33,7 @@ function allEntries(ui: string): Entry[] {
       for (const w of u.words) {
         if (seen.has(w.ko)) continue
         seen.add(w.ko)
-        const title = (u.title as Record<string, string>)[ui] || (u.title as Record<string, string>).ko || ''
+        const title = loc(u.title, ui as UiLang) ?? ''
         ALL.push({ w, unit: title, key: norm(w.ko), pron: (EDITION === 'lo' ? laoHangul(w.ko) : w.rom).replace(/\s+/g, '').toLowerCase(), mean: w.lo })
       }
   return ALL

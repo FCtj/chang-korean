@@ -1,5 +1,6 @@
 // 목적별 트랙: 단원 목록 (단원 = 단어 25 + 상황 문장)
 import { useApp } from '../ctx'
+import { loc } from '../i18n'
 import { findTrack } from '../data/tracks'
 import { stepsDone, useStore } from '../store'
 import { TopBar } from '../ui'
@@ -14,9 +15,9 @@ export default function TrackScreen({ trackId }: { trackId: string }) {
   const total = Math.max(1, track.units.length)
   return (
     <div className="screen">
-      <TopBar title={`${track.icon} ${track.title[ui]}`} sub={tf('unitsDone', done, track.units.length)} />
+      <TopBar title={`${track.icon} ${loc(track.title, ui)}`} sub={tf('unitsDone', done, track.units.length)} />
       <div className="page">
-        <p className="note">{track.desc[ui]}</p>
+        <p className="note">{loc(track.desc, ui)}</p>
         <div className="track-progress" aria-hidden="true">
           <span style={{ width: `${Math.round((done / total) * 100)}%` }} />
         </div>

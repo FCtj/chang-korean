@@ -5,6 +5,7 @@
 // STEP마다 처음엔 모두 '못 외움'에서 시작 (다시 확인하며 외우기)
 // review=true: 외운 단어까지 5개씩 계속 복습
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { findRound, translation, type Word } from '../data/words'
 import { useApp } from '../ctx'
 import { nativeInfo } from '../i18n'
@@ -50,7 +51,7 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
   const startStep = stepOf(getState(), roundId)
   const [step] = useState(() => Math.min(startStep, final))
   const size = review ? 5 : sizes[step - 1]
-  const unitTitle = round.pack ? `${round.pack.icon} ${round.title[getState().ui]}` : null
+  const unitTitle = round.pack ? `${round.pack.icon} ${loc(round.title, getState().ui)}` : null
   const batches = useMemo(() => chunkBy(round.words, size), [round, size])
   const total = batches.length
   const resumeKey = stepKey(roundId, review ? 0 : step)
@@ -253,7 +254,7 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
     const all = view === 'allDone'
     return (
       <div className="screen">
-        <TopBar title={unitTitle ?? tf('roundN', round.no)} sub={round.pack ? round.pack.desc[s.ui] : round.title[s.ui]} />
+        <TopBar title={unitTitle ?? tf('roundN', round.no)} sub={round.pack ? loc(round.pack.desc, s.ui) : loc(round.title, s.ui)} />
         <Confetti />
         <div className="page">
           <div className="result-hero pass">

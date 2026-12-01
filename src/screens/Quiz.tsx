@@ -7,6 +7,7 @@
 //   내 언어→한국어: 문제 = 그림 + 뜻,     보기 = 한국어
 //   듣기:          문제 = 소리,          보기 = 그림
 import { useEffect, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { findRound, translation, type Word } from '../data/words'
 import { findTrack } from '../data/tracks'
 import { pickDistractors } from '../quizOptions'
@@ -372,7 +373,7 @@ function ResultView({
             <span>/{r.total}</span>
           </div>
           {isTest && r.passed && kind === 'exam' && r.bonus > 0 && <p className="result-line">{t('unlockedNext')}</p>}
-          {kind === 'promo' && r.passed && tierNo && tierNo < 5 ? <p className="result-line rank-up-line">{rankEmoji(tierNo + 1)} {tf('becameAnimal', RANK_ANIMALS[tierNo].name[ui] ?? RANK_ANIMALS[tierNo].name.ko)}</p> : null}
+          {kind === 'promo' && r.passed && tierNo && tierNo < 5 ? <p className="result-line rank-up-line">{rankEmoji(tierNo + 1)} {tf('becameAnimal', loc(RANK_ANIMALS[tierNo].name, ui) ?? RANK_ANIMALS[tierNo].name.ko)}</p> : null}
           {COMMUNITY_ENABLED && isTest && r.passed && r.bonus > 0 && <p className="note">👥 {t('autoShareNote')}</p>}
         </div>
 

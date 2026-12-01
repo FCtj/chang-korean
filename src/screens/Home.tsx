@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { loc } from '../i18n'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
 import { hasVoice, openVoiceInstall } from '../audio'
 import { Capacitor } from '@capacitor/core'
@@ -47,7 +48,7 @@ export default function Home() {
           <div className="home-hi">{tf('hi', s.nickname)}</div>
           {IS_KO && <div className="tier-tag">
             <RankAnimal tier={tier.no} size={24} className="tier-tag-animal" />
-            {tf('tierN', tier.no)} · {tierName(tier, mascot)![ui]}
+            {tf('tierN', tier.no)} · {loc(tierName(tier, mascot)!, ui)}
           </div>}
         </div>
         <div className="pills">
@@ -109,13 +110,13 @@ export default function Home() {
           <button className="continue" onClick={() => push({ name: 'player', roundId: cur.id, startChunk: -1 })}>
             <span className="continue-top">
               <span className="continue-label">
-                {cur.track ? `${findTrack(cur.track)?.title[ui] ?? ''} · ` : cur.pack ? `${t('packsTitle')} · ` : ''}
+                {cur.track ? `${loc(findTrack(cur.track)?.title, ui) ?? ''} · ` : cur.pack ? `${t('packsTitle')} · ` : ''}
                 {tf('stepName', step)} · {tf('stepSize', sizes[step - 1])}
               </span>
               {stampedToday && <span className="continue-stamp">✅ {t('todayDonePlain')}</span>}
             </span>
             <span className="continue-title">
-              {cur.track ? `${cur.pack!.icon} ${tf('unitN', cur.no)} · ${cur.title[ui]}` : cur.pack ? `${cur.pack.icon} ${cur.title[ui]}` : `${tf('roundN', cur.no)} · ${cur.title[ui]}`}
+              {cur.track ? `${cur.pack!.icon} ${tf('unitN', cur.no)} · ${loc(cur.title, ui)}` : cur.pack ? `${cur.pack.icon} ${loc(cur.title, ui)}` : `${tf('roundN', cur.no)} · ${loc(cur.title, ui)}`}
             </span>
             <span className="continue-foot">
               <ProgressBar value={done} max={need} tone="butter" />
@@ -194,9 +195,9 @@ function CourseHead({ onChange }: { onChange: () => void }) {
       </span>
       <span className="course-head-body">
         <span className="course-head-label">{t('myCourse')}</span>
-        <span className="course-head-title">{spreadJob ? lv!.title[ui] : c.title[ui]}</span>
+        <span className="course-head-title">{spreadJob ? loc(lv!.title, ui) : loc(c.title, ui)}</span>
         {/* 지금 고른 일 종류 · 급 (한 줄) → 진행 (한 줄) */}
-        {(id === 'topik' || (id === 'job' && lv && !spreadJob)) && <span className="course-head-sub">{id === 'topik' ? `📘 ${tf('topikLevel', s.topikLevel)}` : `${lv!.icon} ${lv!.title[ui]}`}</span>}
+        {(id === 'topik' || (id === 'job' && lv && !spreadJob)) && <span className="course-head-sub">{id === 'topik' ? `📘 ${tf('topikLevel', s.topikLevel)}` : `${lv!.icon} ${loc(lv!.title, ui)}`}</span>}
         <span className="course-head-meta num">{total ? tf('unitsDone', done, total) : t('comingSoon')}</span>
         <span className="pack-bar" aria-hidden="true">
           <span style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
@@ -227,7 +228,7 @@ function RankLadder() {
             <li key={no} className={`rank-step ${state}`} aria-current={state === 'now' ? 'step' : undefined}>
               <RankAnimal tier={no} size={state === 'now' ? 56 : 44} locked={state === 'next'} />
               <span className="rank-step-no">{tf('tierN', no)}</span>
-              <span className="rank-step-name">{a.name[ui]}</span>
+              <span className="rank-step-name">{loc(a.name, ui)}</span>
             </li>
           )
         })}
@@ -243,7 +244,7 @@ export function BasicScreen() {
   const c = findCourse('basic')
   return (
     <div className="screen">
-      <TopBar title={`${MASCOT_EMOJI[mascotOf(s.country)]} ${c.title[ui]}`} />
+      <TopBar title={`${MASCOT_EMOJI[mascotOf(s.country)]} ${loc(c.title, ui)}`} />
       <div className="page">
         <BasicBody />
       </div>
@@ -284,7 +285,7 @@ function BasicBody() {
                 <div className="tier-head-text">
                   <div className="tier-no">{tf('tierN', tr.no)}</div>
                   <h2 className="tier-name">
-                    {tierName(tr, mascotOf(s.country))![ui]} <span className="chip tiny tier-level">{tr.level[ui]}</span>
+                    {loc(tierName(tr, mascotOf(s.country))!, ui)} <span className="chip tiny tier-level">{loc(tr.level, ui)}</span>
                   </h2>
                 </div>
                 {done ? (
@@ -314,7 +315,7 @@ function BasicBody() {
                           <span className={`round-no num c-${pastel(i + tr.no)}`}>{passed ? <Icon name="check" size={20} /> : ro ? r.no : <Icon name="lock" size={18} />}</span>
                           <span className="round-body">
                             <span className="round-title">{tf('roundN', r.no)}</span>
-                            <span className="round-sub">{r.title[ui]}</span>
+                            <span className="round-sub">{loc(r.title, ui)}</span>
                             {s.placedRounds.includes(r.id) ? (
                               <span className="round-prog">
                                 <span className="chip chip-mint tiny">✓ {t('placedBadge')}</span>
@@ -357,7 +358,7 @@ function BasicBody() {
                 </ol>
               ) : (
                 <p className="tier-coming">
-                  {tr.topics[ui]} · {t('tierComing')}
+                  {loc(tr.topics, ui)} · {t('tierComing')}
                 </p>
               )}
             </section>
@@ -382,7 +383,7 @@ function WalletCard() {
       </span>
       <span className="wallet-points num">{tf('pointsN', s.totalPoints)}</span>
       <span className="wallet-goal">
-        <span aria-hidden="true">{next.icon}</span> {tf('toReward', next.name[ui], Math.max(0, next.points - s.totalPoints))}
+        <span aria-hidden="true">{next.icon}</span> {tf('toReward', loc(next.name, ui), Math.max(0, next.points - s.totalPoints))}
       </span>
       <span className="wallet-bar" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
@@ -401,8 +402,8 @@ function PackCard({ pack, badge }: { pack: Round; badge?: string }) {
     <button className={done ? 'pack-card done' : 'pack-card'} onClick={() => push({ name: 'round', roundId: pack.id })}>
       {done ? <span className="pack-badge done">✓ {t('done')}</span> : badge && <span className="pack-badge">{badge}</span>}
       <span className="pack-icon" aria-hidden="true">{pack.pack!.icon}</span>
-      <span className="pack-title">{pack.title[ui]}</span>
-      <span className="pack-desc">{pack.pack!.desc[ui]}</span>
+      <span className="pack-title">{loc(pack.title, ui)}</span>
+      <span className="pack-desc">{loc(pack.pack!.desc, ui)}</span>
       <span className="pack-bar" aria-hidden="true">
         <span style={{ width: `${Math.round(pct * 100)}%` }} />
       </span>

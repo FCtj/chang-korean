@@ -1,4 +1,5 @@
 import { ROUNDS } from '../data/words'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { daysLeftInMonth, isCollected, todayKey, useStore, STAMPS_PER_TICKET } from '../store'
 import Leaderboard from './Leaderboard'
@@ -79,7 +80,7 @@ export default function Rewards() {
             <div key={r.id} className="sticker-round">
               <div className="sticker-title">
                 <span>
-                  {tf('roundN', r.no)} · {r.title[ui]}
+                  {tf('roundN', r.no)} · {loc(r.title, ui)}
                 </span>
                 <span className="num">
                   {got}/{r.words.length}

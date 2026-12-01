@@ -1,5 +1,6 @@
 // 테스트 기간 예시: 최근 포인트 교환 내역 (포인트 탭 목록 · 홈 지갑 카드 한 줄)
 import { useEffect, useState } from 'react'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { SAMPLE_DATA } from '../config'
 import { SAMPLE_REDEMPTIONS, type SampleRedemption } from '../data/sample-rewards'
@@ -28,7 +29,7 @@ export default function RecentRewards() {
             <span className="rr-body">
               <span className="rr-name">{r.person.name}</span>
               <span className="rr-what">
-                <span aria-hidden="true">{r.item.icon}</span> {r.item.name[ui]} · {t('exchanged')}
+                <span aria-hidden="true">{r.item.icon}</span> {loc(r.item.name, ui)} · {t('exchanged')}
               </span>
             </span>
             <span className="rr-time">{ago(r.hoursAgo)}</span>
@@ -55,7 +56,7 @@ export function RewardTicker() {
   return (
     <span className="reward-ticker" aria-live="off">
       <span key={i} className="reward-ticker-line">
-        🎉 <b>{r.person.name}</b> · {r.item.icon} {r.item.name[ui]} {t('exchanged')} · {ago(r.hoursAgo)}
+        🎉 <b>{r.person.name}</b> · {r.item.icon} {loc(r.item.name, ui)} {t('exchanged')} · {ago(r.hoursAgo)}
       </span>
       <span className="reward-ticker-tag">{t('demoBadge')}</span>
     </span>

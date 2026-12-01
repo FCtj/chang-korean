@@ -1,5 +1,6 @@
 // 트랙 단원 목록 (홈의 코스 화면 · 트랙 화면에서 같이 씀)
 import { useApp } from '../ctx'
+import { loc } from '../i18n'
 import { stepOf, stepsDone, stepKnownCount, stepSizesOf, unitPassed, useStore } from '../store'
 import type { Round } from '../data/words'
 import type { Track } from '../data/tracks'
@@ -49,7 +50,7 @@ export default function UnitList({ track }: { track: Track }) {
               </span>
               <span className="unit-body">
                 <span className="unit-no">{tf('unitN', u.no)}</span>
-                <span className="unit-title">{u.title[ui]}</span>
+                <span className="unit-title">{loc(u.title, ui)}</span>
                 <span className="unit-meta">{tf('itemsCount', u.words.length - phrases, phrases)}</span>
                 <span className="pack-bar" aria-hidden="true">
                   <span style={{ width: `${Math.round(pct * 100)}%` }} />

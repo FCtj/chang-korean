@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { loc } from '../i18n'
 import { ED_INFO, EDITION, IS_KO } from '../edition'
 import { MASCOT_EMOJI, mascotOf } from '../mascot'
 import { Capacitor } from '@capacitor/core'
@@ -91,7 +92,7 @@ export default function SettingsScreen() {
 
       <SetGroup title={t('groupMine')}>
         <SetRow icon="👤" title={t('account')} value={IS_KO ? `${COUNTRIES.find((c) => c.code === s.country)?.flag ?? ''} ${s.nickname}`.trim() : s.nickname} onClick={() => go('profile')} />
-        {IS_KO && <SetRow icon="🌏" title={t('langs')} value={`${me.flag} ${me.name}${uiInfo && s.ui !== s.native ? ` · ${t('uiLang')} ${uiInfo.flag}` : s.ui === 'ko' ? ` · ${t('uiLang')} 🇰🇷` : ''}`} onClick={() => go('lang')} />}
+        {IS_KO && <SetRow icon="🌏" title={t('langs')} value={`${me.flag} ${me.name}${uiInfo && s.ui !== s.native ? ` · ${t('uiLang')} ${uiInfo.flag}` : s.ui === 'ko' ? ` · ${t('uiLang')} 🇰🇷` : s.ui === 'en' ? ` · ${t('uiLang')} 🇬🇧` : ''}`} onClick={() => go('lang')} />}
         <SetRow icon="📖" title={t('study')} value={`${t('cardSec')} ${s.settings.cardSec}${t('sec')} · ${dirLabel}`} onClick={() => go('study')} />
         <SetRow icon="🔊" title={t('voice')} onClick={() => go('voice')} />
         <SetRow icon="🎨" title={t('screenLook')} value={themeLabel} onClick={() => go('screen')} />
@@ -225,7 +226,7 @@ function ProfileSection() {
             <div className="country-chips" role="radiogroup" aria-label={t('country')}>
               {COUNTRIES.map((c) => (
                 <button key={c.code} role="radio" aria-checked={s.country === c.code} className={s.country === c.code ? 'cchip on' : 'cchip'} onClick={() => setCountry(c.code)}>
-                  <span className="flag">{c.flag}</span> {c[s.ui]}
+                  <span className="flag">{c.flag}</span> {loc(c, s.ui)}
                 </button>
               ))}
             </div>
@@ -263,6 +264,7 @@ function LangSection() {
           options={[
             // 화면 언어만 바뀜 (단어 뜻 언어는 위의 '내 언어')
             ...NATIVE_INFO.map((n) => ({ id: n.id as UiLang, label: `${n.flag} ${n.name}` })),
+            { id: 'en', label: '🇬🇧 English' },
             { id: 'ko', label: '🇰🇷 한국어' },
           ]}
         />

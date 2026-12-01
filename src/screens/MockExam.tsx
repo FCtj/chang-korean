@@ -59,7 +59,8 @@ export default function MockExam() {
   const [result, setResult] = useState<{ score: number; points: number } | null>(null)
   const optRefs = useRef<(HTMLButtonElement | null)[]>([])
   const native = s.native
-  const lang = ui === 'ko' ? native : ui
+  // 한국어 · 영어 화면: 문항 번역은 내 언어(뜻 언어)로
+  const lang = ui === 'ko' || ui === 'en' ? native : ui
   const isExtra = (x: string): x is 'mn' | 'ar' => x === 'mn' || x === 'ar'
   // 몽골어·아랍어는 따로 번역한 파일에서 (문항 id 로)
   const tr = (l: { ko: string; lo: string; th: string; vi: string }, id: string, part: 'q' | 'explain') =>

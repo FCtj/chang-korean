@@ -6,8 +6,9 @@ import { ED_INFO, IS_KO, levelLabel, levelName } from './edition'
 import { S_TH, F_TH } from './i18n-th'
 import { S_VI, F_VI } from './i18n-vi'
 import type { Native } from './data/words'
+import { EN_TITLES } from './data/en-titles'
 
-export type UiLang = 'lo' | 'th' | 'vi' | 'mn' | 'ar' | 'ko'
+export type UiLang = 'lo' | 'th' | 'vi' | 'mn' | 'ar' | 'en' | 'ko'
 type Base = 'lo' | 'ko'
 type Str = Record<Base, string>
 type Fn = Record<Base, (...a: any[]) => string>
@@ -612,6 +613,20 @@ export const NATIVE_INFO: { id: Native; flag: string; name: string; country: str
 ]
 export const nativeInfo = (n: Native) => NATIVE_INFO.find((x) => x.id === n) ?? NATIVE_INFO[0]
 
+/**
+ * 내용(코스 · 단원 · 계급 · 보상 · 나라 이름 …)의 여러 말 칸 { ko, lo, th, vi, mn?, ar? } 을 화면 언어로.
+ * 영어 화면은 영어 칸(en)이 있으면 그것, 없으면 영어 제목표(EN_TITLES, 한국어 → 영어), 그것도 없으면 한국어.
+ * 다른 언어는 그 칸, 비어 있으면 한국어.
+ */
+export function loc<T extends { ko: string }>(x: T, ui: UiLang): string
+export function loc<T extends { ko: string }>(x: T | undefined | null, ui: UiLang): string | undefined
+export function loc<T extends { ko: string }>(x: T | undefined | null, ui: UiLang): string | undefined {
+  if (!x) return undefined
+  const r = x as unknown as Record<string, string | undefined>
+  if (ui === 'en') return r.en || EN_TITLES[x.ko] || x.ko
+  return r[ui] || x.ko
+}
+
 export type StrKey = keyof typeof S
 export type FnKey = keyof typeof F
 /** 다른 언어 파일(i18n-th.ts, i18n-vi.ts)이 채워야 하는 함수 문구 모양 */
@@ -621,11 +636,14 @@ export type FnTable = { [K in FnKey]: (typeof F)[K]['ko'] }
 const MN_MOD = Object.values(import.meta.glob<{ S_MN: Record<StrKey, string>; F_MN: FnTable }>('./i18n-mn.ts', { eager: true }))[0]
 const AR_MOD = Object.values(import.meta.glob<{ S_AR: Record<StrKey, string>; F_AR: FnTable }>('./i18n-ar.ts', { eager: true }))[0]
 
-const MORE: Partial<Record<'th' | 'vi' | 'mn' | 'ar', { s: Record<StrKey, string>; f: FnTable }>> = {
+const EN_MOD = Object.values(import.meta.glob<{ S_EN: Record<StrKey, string>; F_EN: FnTable }>('./i18n-en.ts', { eager: true }))[0]
+
+const MORE: Partial<Record<'th' | 'vi' | 'mn' | 'ar' | 'en', { s: Record<StrKey, string>; f: FnTable }>> = {
   th: { s: S_TH, f: F_TH },
   vi: { s: S_VI, f: F_VI },
   ...(MN_MOD ? { mn: { s: MN_MOD.S_MN, f: MN_MOD.F_MN } } : {}),
   ...(AR_MOD ? { ar: { s: AR_MOD.S_AR, f: AR_MOD.F_AR } } : {}),
+  ...(EN_MOD ? { en: { s: EN_MOD.S_EN, f: EN_MOD.F_EN } } : {}),
 }
 
 // 일본어·영어판: '한국어' 가 들어간 화면 문구를 배울 말로 (화면은 한국어만)
@@ -650,7 +668,7 @@ if (!IS_KO) {
 
 export function makeT(ui: UiLang) {
   // 아직 없는 몽골어 문구는 한국어로 (라오어보다 나음)
-  const fb: 'lo' | 'ko' = ui === 'mn' || ui === 'ar' ? 'ko' : 'lo'
+  const fb: 'lo' | 'ko' = ui === 'mn' || ui === 'ar' || ui === 'en' ? 'ko' : 'lo'
   const t = (k: StrKey): string => (ui === 'lo' || ui === 'ko' ? S[k][ui] : (MORE[ui]?.s[k] ?? S[k][fb]))
   const tf = <K extends FnKey>(k: K, ...args: Parameters<FnTable[K]>): string => {
     const fn = ui === 'lo' || ui === 'ko' ? F[k][ui] : (MORE[ui]?.f[k] ?? F[k][fb])

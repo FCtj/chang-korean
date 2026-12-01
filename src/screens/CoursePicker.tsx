@@ -1,5 +1,6 @@
 // 코스 고르기: 처음 체험 끝 · 홈 '코스 바꾸기' 창 · 홈 아래 '다른 코스' 줄
 import { useApp } from '../ctx'
+import { loc } from '../i18n'
 import { COURSES, JOB_TRACKS, TOPIK_LEVELS, courseTracks, findCourse, topikTrack, type CourseId } from '../data/courses'
 import { ED_INFO, IS_KO } from '../edition'
 import { useState } from 'react'
@@ -42,8 +43,8 @@ export default function CoursePicker({ current, recommend, recommendTrack, onPic
                 {c.icon}
               </span>
               <span className="course-body">
-                <span className="course-title">{c.title[ui]}</span>
-                <span className="course-desc">{c.desc[ui]}</span>
+                <span className="course-title">{loc(c.title, ui)}</span>
+                <span className="course-desc">{loc(c.desc, ui)}</span>
                 <span className="course-meta num">{tf('unitsDone', done, tr.units.length)}</span>
               </span>
             </button>
@@ -60,8 +61,8 @@ export default function CoursePicker({ current, recommend, recommendTrack, onPic
               {c.id === 'basic' ? MASCOT_EMOJI[mascotOf(s.country)] : c.icon}
             </span>
             <span className="course-body">
-              <span className="course-title">{c.title[ui]}</span>
-              <span className="course-desc">{c.desc[ui]}</span>
+              <span className="course-title">{loc(c.title, ui)}</span>
+              <span className="course-desc">{loc(c.desc, ui)}</span>
               <span className="course-meta num">{total ? tf('unitsDone', done, total) : t('comingSoon')}</span>
             </span>
           </button>
@@ -107,7 +108,7 @@ export function CourseSheet({ onClose }: { onClose: () => void }) {
                 ← {t('back')}
               </button>
               <h2 className="h3">
-                {findCourse(sub).icon} {findCourse(sub).title[ui]}
+                {findCourse(sub).icon} {loc(findCourse(sub).title, ui)}
               </h2>
             </div>
             <p className="note">{t('pickOne')}</p>
@@ -120,7 +121,7 @@ export function CourseSheet({ onClose }: { onClose: () => void }) {
                       <span className="job-tr-icon" aria-hidden="true">
                         {tr.icon}
                       </span>
-                      <span className="job-tr-name">{tr.title[ui]}</span>
+                      <span className="job-tr-name">{loc(tr.title, ui)}</span>
                       <span className="job-tr-sub num">
                         {tr.units.filter((u) => unitPassed(s, u.id)).length}/{tr.units.length}
                       </span>
@@ -180,7 +181,7 @@ export function OtherCourses() {
               <span className="other-icon" aria-hidden="true">
                 {c.id === 'basic' ? MASCOT_EMOJI[mascotOf(s.country)] : c.icon}
               </span>
-              <span className="other-title">{c.title[ui]}</span>
+              <span className="other-title">{loc(c.title, ui)}</span>
               <span className="pack-bar" aria-hidden="true">
                 <span style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
               </span>

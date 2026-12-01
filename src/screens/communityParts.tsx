@@ -1,6 +1,7 @@
 // 커뮤니티 공통 조각: 글 카드 · 댓글 창 · 글쓰기 창 · 신고/차단/삭제 메뉴
 // 전체 공개 글은 🌏 공개, 그룹 글은 🔒 그룹 이름 · 멤버만 으로 항상 구분해서 보여 줌
 import { useEffect, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { useAuth } from '../backend'
 import { LoginButtons } from './SettingsScreen'
@@ -89,16 +90,16 @@ export function useDescribe() {
         return { icon: '⭐', text: tf('bragPoints', d.n ?? 0) }
       case 'tier': {
         const tr = TIERS.find((x) => x.no === d.n)
-        return { icon: rankEmoji(d.n ?? 1), text: `${tf('bragTier', d.n ?? 1)}${tr ? ` ${tierName(tr, mascotOf(country))![ui]}` : ''}` }
+        return { icon: rankEmoji(d.n ?? 1), text: `${tf('bragTier', d.n ?? 1)}${tr ? ` ${loc(tierName(tr, mascotOf(country))!, ui)}` : ''}` }
       }
       case 'step': {
         const r = d.unit ? findRound(d.unit) : undefined
-        const unit = r ? (r.pack ? `${r.pack.icon} ${r.title[ui]}` : tf('roundN', r.no)) : ''
+        const unit = r ? (r.pack ? `${r.pack.icon} ${loc(r.title, ui)}` : tf('roundN', r.no)) : ''
         return { icon: '✅', text: tf('bragStep', unit, d.n ?? 1) }
       }
       case 'pack': {
         const r = d.unit ? findRound(d.unit) : undefined
-        return { icon: r?.pack?.icon ?? '🎒', text: tf('bragPack', r ? (r.title[ui] ?? r.title.ko) : '') }
+        return { icon: r?.pack?.icon ?? '🎒', text: tf('bragPack', r ? loc(r.title, ui) : '') }
       }
       case 'exam': {
         const r = d.ref ? findRound(d.ref) : undefined

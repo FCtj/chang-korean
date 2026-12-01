@@ -375,7 +375,7 @@ export function resetAll() {
 /** 학습자 언어 바꾸기: 화면 언어도 같이 (운영자용 한국어 화면이면 그대로) */
 export function setLanguage(native: Native, opts: { country?: boolean } = {}) {
   // 나라를 따로 바꾼 적이 없으면(= 이전 언어의 기본 나라) 언어를 따라 나라·마스코트도 바뀜
-  update((s) => ({ ...s, native, ui: s.ui === 'ko' ? 'ko' : native, ...(opts.country || s.country === COUNTRY_OF[s.native] ? { country: COUNTRY_OF[native] } : {}) }))
+  update((s) => ({ ...s, native, ui: s.ui === 'ko' || s.ui === 'en' ? s.ui : native, ...(opts.country || s.country === COUNTRY_OF[s.native] ? { country: COUNTRY_OF[native] } : {}) }))
 }
 
 /** 체험 중 외운 단어 포인트 (기기 포인트. 랭킹 점수와는 별개) */

@@ -2,6 +2,7 @@
 // 계급(1~5단계) 순서대로 단계마다 6문제: 5개 이상 맞히면 다음 단계, 2개 틀리면 그 계급의 첫 회차부터 시작.
 // '몰라요'를 누르면 틀린 것으로 처리 (찍기 방지). 최대 30문제.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { ROUNDS, TIERS, translation, type Word } from '../data/words'
 import { makeT, type UiLang } from '../i18n'
 import { tierName } from '../mascot'
@@ -134,9 +135,9 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <li key={tr.no}>
                 <Elephant size={34} acc={TIER_ACC[tr.no - 1]} />
                 <span className="ll-name">
-                  {tf('tierN', tr.no)} · {tierName(tr, mascot)![ui]}
+                  {tf('tierN', tr.no)} · {loc(tierName(tr, mascot)!, ui)}
                 </span>
-                <span className="chip tiny">{tr.level[ui]}</span>
+                <span className="chip tiny">{loc(tr.level, ui)}</span>
               </li>
             ))}
           </ol>
@@ -176,9 +177,9 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <RankAnimal tier={tier.no} size={72} className="level-rank-animal" />
             </span>
             <div className="level-tier">
-              {tf('tierN', tier.no)} · {tierName(tier, mascot)![ui]}
+              {tf('tierN', tier.no)} · {loc(tierName(tier, mascot)!, ui)}
             </div>
-            <span className="chip chip-pink">{tier.level[ui]}</span>
+            <span className="chip chip-pink">{loc(tier.level, ui)}</span>
             <p className="level-from">{all ? t('allKnown') : passedStages === 0 ? t('fromStart') : tf('placedFrom', startRound.no)}</p>
             {at > 0 && <span className="chip chip-mint">✓ {tf('skipped', at)}</span>}
           </div>
@@ -187,7 +188,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
               <li key={tr.no} className={i < passedStages ? 'done' : i === passedStages ? 'here' : ''}>
                 <span className="level-map-no num">{i < passedStages ? '✓' : tr.no}</span>
                 <span className="level-map-title">
-                  {tf('tierN', tr.no)} · {tierName(tr, mascot)![ui]} <span className="muted">({tr.level[ui]})</span>
+                  {tf('tierN', tr.no)} · {loc(tierName(tr, mascot)!, ui)} <span className="muted">({loc(tr.level, ui)})</span>
                 </span>
                 {i === passedStages && <span className="chip chip-pink tiny">START</span>}
               </li>
@@ -219,7 +220,7 @@ export default function Placement({ ui, mode, onDone, onBack }: { ui: UiLang; mo
         <div className="topbar-title">
           <div className="topbar-main">{t('levelTest')}</div>
           <div className="topbar-sub num">
-            {tf('testStage', stage + 1, STAGES.length)} · {cur.level[ui]}
+            {tf('testStage', stage + 1, STAGES.length)} · {loc(cur.level, ui)}
           </div>
         </div>
       </header>

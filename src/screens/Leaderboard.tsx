@@ -2,6 +2,7 @@
 // 서버가 연결돼 있으면 실제 랭킹(누가 점수를 얻으면 바로 갱신), 아니면 예시 랭킹
 // 실제 가입자만 보여 줌 (점수 0인 가입자도 아래쪽에)
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { backendReady, countryOf, fetchLeaderboard, fetchMyRank, subscribeLeaderboard, useAuth, useMyPublic, type Period, type RankRow } from '../backend'
 import { shownName } from '../privacy'
@@ -137,7 +138,7 @@ export default function Leaderboard() {
           value={scope}
           onChange={setScope}
           options={[
-            { id: 'country', label: `${c.flag} ${c[ui]}` },
+            { id: 'country', label: `${c.flag} ${loc(c, ui)}` },
             { id: 'all', label: `🌏 ${t('scopeAll')}` },
           ]}
         />
@@ -207,7 +208,7 @@ export default function Leaderboard() {
                 <span className="board-name-text">{shownName(r.name)}</span>
                 {r.me && <span className="me-tag">{t('me')}</span>}
               </span>
-              {IS_KO && scope === 'all' && <span className="board-flag" title={countryOf(r.country)[ui]}>{countryOf(r.country).flag}</span>}
+              {IS_KO && scope === 'all' && <span className="board-flag" title={loc(countryOf(r.country), ui)}>{countryOf(r.country).flag}</span>}
               <span className="board-pts num">{r.points.toLocaleString()}</span>
             </li>
           ))}

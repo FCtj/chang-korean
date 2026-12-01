@@ -1,5 +1,6 @@
 // 시작 화면: 내 언어(라오어·태국어·베트남어 베타) + 닉네임 → 목적 → 수준 테스트(또는 '처음이에요') → 학습 시작
 import { useState } from 'react'
+import { loc } from '../i18n'
 import { makeT, nativeInfo, type UiLang } from '../i18n'
 import { getState, setLanguage, update } from '../store'
 import type { Native, Purpose } from '../data/words'
@@ -63,7 +64,7 @@ export default function Onboarding() {
     <div className="app">
       <main className="onboard">
         <div className="lang-toggle" role="radiogroup" aria-label="language">
-          {([native, 'ko'] as UiLang[]).map((l) => (
+          {([native, 'en', 'ko'] as UiLang[]).map((l) => (
             <button
               key={l}
               role="radio"
@@ -74,7 +75,7 @@ export default function Onboarding() {
                 update((s) => ({ ...s, ui: l }))
               }}
             >
-              {l === 'ko' ? '한국어' : nativeInfo(native).name}
+              {l === 'ko' ? '한국어' : l === 'en' ? 'English' : nativeInfo(native).name}
             </button>
           ))}
         </div>
@@ -97,7 +98,7 @@ export default function Onboarding() {
               value={native}
               onChange={(n) => {
                 setNativeState(n)
-                if (ui !== 'ko') setUi(n)
+                if (ui !== 'ko' && ui !== 'en') setUi(n)
                 setCountry(nativeInfo(n).country)
                 setLanguage(n, { country: true })
               }}
@@ -117,7 +118,7 @@ export default function Onboarding() {
                     update((s) => ({ ...s, country: c.code }))
                   }}
                 >
-                  <span className="flag">{c.flag}</span> {c[ui]}
+                  <span className="flag">{c.flag}</span> {loc(c, ui)}
                 </button>
               ))}
             </div>
@@ -179,7 +180,7 @@ export default function Onboarding() {
           <button
             className="btn btn-pink btn-block"
             onClick={() => {
-              const nickname = loggedIn ? auth.me!.name : name.trim() || (ui === 'ko' ? '나' : nativeInfo(native).me)
+              const nickname = loggedIn ? auth.me!.name : name.trim() || (ui === 'ko' ? '나' : ui === 'en' ? 'Me' : nativeInfo(native).me)
               // 간단 모드: 목적·수준 테스트를 건너뛰고 바로 30초 체험으로 (설정에서 나중에 할 수 있음)
               if (SIMPLE_MODE) update((s) => ({ ...s, ui, native, country, nickname, placementDone: true, started: true }))
               else {

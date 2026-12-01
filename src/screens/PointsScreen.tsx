@@ -1,5 +1,6 @@
 // 포인트 탭 (간단 모드): 내 포인트 · 교환소(오픈 예정) · 최근 교환 내역(테스트 예시) · 모으는 법
 import { useApp } from '../ctx'
+import { loc } from '../i18n'
 import { backendReady, useAuth } from '../backend'
 import { DAILY_CAP, DAILY_DONE_BONUS, EXAM_BONUS, HOURLY_CAP, PRACTICE_POINT, PROMO_BONUS, useStore } from '../store'
 import { nextShopItem } from '../data/shop'
@@ -20,7 +21,7 @@ export default function PointsScreen() {
       <section className="wallet-card big" aria-label={t('myPoints')}>
         <span className="wallet-points num">{tf('pointsN', pts)}</span>
         <span className="wallet-goal">
-          <span aria-hidden="true">{next.icon}</span> {tf('toReward', next.name[ui], Math.max(0, next.points - pts))}
+          <span aria-hidden="true">{next.icon}</span> {tf('toReward', loc(next.name, ui), Math.max(0, next.points - pts))}
         </span>
         <span className="wallet-bar" aria-hidden="true">
           <span style={{ width: `${pct}%` }} />

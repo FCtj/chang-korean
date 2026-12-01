@@ -1,6 +1,7 @@
 // 번역 검수: 원어민이 단어·문장의 뜻을 보고 [맞아요] / [고칠게요]
 // 결과는 Supabase translation_reviews (본인 것만 보임). 운영자는 SQL Editor 에서 모아 봄
 import { useEffect, useMemo, useState } from 'react'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { backendReady, supabase, useAuth } from '../backend'
 import { NATIVE_INFO } from '../i18n'
@@ -23,7 +24,7 @@ export default function ReviewScreen() {
   const [langOrder] = useState(() => [...NATIVE_INFO].sort((a, b) => Number(b.id === s.native) - Number(a.id === s.native)))
   const groups = useMemo(
     () => [
-      ...TRACKS.filter((tr) => tr.units.length).map((tr) => ({ label: `${tr.icon} ${tr.title[ui]}`, units: tr.units })),
+      ...TRACKS.filter((tr) => tr.units.length).map((tr) => ({ label: `${tr.icon} ${loc(tr.title, ui)}`, units: tr.units })),
       { label: `⚡ ${t('packsTitle')}`, units: PACKS },
       ...TIERS.map((tier) => ({ label: `${rankEmoji(tier.no)} ${tf('tierN', tier.no)}`, units: tier.rounds })),
     ],
@@ -108,7 +109,7 @@ export default function ReviewScreen() {
               <optgroup key={g.label} label={g.label}>
                 {g.units.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.track ? tf('unitN', u.no) : u.pack ? u.pack.icon : tf('roundN', u.no)} · {u.title[ui]}
+                    {u.track ? tf('unitN', u.no) : u.pack ? u.pack.icon : tf('roundN', u.no)} · {loc(u.title, ui)}
                   </option>
                 ))}
               </optgroup>

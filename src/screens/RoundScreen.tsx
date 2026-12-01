@@ -1,4 +1,5 @@
 import { findRound, roundSets, translation, type Word } from '../data/words'
+import { loc } from '../i18n'
 import { useStudyClock } from '../activity'
 import { useApp } from '../ctx'
 import { isQuizOpen, isStepKnown, passMark, setStepKnown, stepKnownCount, stepOf, stepSizesOf, useStore } from '../store'
@@ -24,7 +25,7 @@ export default function RoundScreen({ roundId }: { roundId: string }) {
   const known = done ? round.words.length : stepKnownCount(s, round, step)
   const isK = (w: Word) => done || isStepKnown(s, w, step)
 
-  const label0 = round.pack ? round.title[ui] : tf('roundN', round.no)
+  const label0 = round.pack ? loc(round.title, ui) : tf('roundN', round.no)
   // 문제 풀어 통과하기: 다 외웠는데 아직 통과 전이면 맨 위에, 통과했으면 아래에
   const examCard = quizOpen ? (
           <section className={passed ? 'exam-card passed' : 'exam-card'}>
@@ -66,7 +67,7 @@ export default function RoundScreen({ roundId }: { roundId: string }) {
 
   return (
     <div className="screen">
-      <TopBar title={round.pack ? `${round.pack.icon} ${round.title[ui]}` : tf('roundN', round.no)} sub={round.pack ? round.pack.desc[ui] : round.title[ui]} />
+      <TopBar title={round.pack ? `${round.pack.icon} ${loc(round.title, ui)}` : tf('roundN', round.no)} sub={round.pack ? loc(round.pack.desc, ui) : loc(round.title, ui)} />
       <div className="page">
         <section className="round-hero">
           <div className="round-hero-emojis" aria-hidden="true">

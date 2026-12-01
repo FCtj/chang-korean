@@ -1,6 +1,7 @@
 // 커뮤니티 탭: 🌏 전체 공개 게시판 · 🔒 내 그룹(멤버만: 랭킹 · 자랑하기 · 글 · 댓글) · 🙋 내 활동(이력 · 내 글 · 내 댓글)
 // 공개 글과 그룹 글은 카드마다 🌏 공개 / 🔒 그룹 이름 · 멤버만 으로 구분
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { loc } from '../i18n'
 import { useApp } from '../ctx'
 import { backendReady, useAuth, useMyPublic } from '../backend'
 import { LoginButtons } from './SettingsScreen'
@@ -208,7 +209,7 @@ function RecordCard() {
           <span className="record-label">CHANG KOREAN · RECORD</span>
           <span className="record-name">{pub.name}</span>
           <span className="record-tier">
-            {rankEmoji(r.tier)} {tf('tierN', r.tier)} · {tierName(tier, mascotOf(s.country))?.[ui]} · {tf('roundsPassedN', r.rounds)}
+            {rankEmoji(r.tier)} {tf('tierN', r.tier)} · {loc(tierName(tier, mascotOf(s.country)), ui)} · {tf('roundsPassedN', r.rounds)}
           </span>
         </div>
       </div>

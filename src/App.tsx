@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { loc } from './i18n'
 import { ED_INFO, EDITION, IS_KO } from './edition'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
@@ -250,7 +251,7 @@ export default function App() {
                   <span className="news-icon" aria-hidden="true">
                     {n.icon}
                   </span>
-                  <span>{n.text[ui]}</span>
+                  <span>{loc(n.text, ui)}</span>
                 </li>
               ))}
             </ul>
