@@ -1,5 +1,6 @@
 # 라오스 국회(na.gov.la) · 재무부(mof.gov.la) 글 모으기 → 라-라 사전의 깨끗한 글자(사람이 입력한 웹 글) 재료
 # 사용: 저장소 루트에서 python3 tools/lao/gov-sites.py na   (또는 mof) — 오래 걸림 → setsid nohup … &
+#   국회는 쪽이 많아(7천여) 나눠 돌림: python3 tools/lao/gov-sites.py na 0 3 · na 1 3 · na 2 3 (n번째 일꾼 / 모두 몇)
 #   na : sitemap(Yoast) 의 글 · 법령 쪽 → gov/na-lo.jsonl {src, url, date, title, text} + 법령 PDF 주소 gov/na-pdf.json
 #   mof: news_detail/1 … 최신 번호 → gov/mof-lo.jsonl
 #   robots.txt: 두 곳 모두 모든 쪽 허용 (2026-12-01 확인) · 천천히(1초에 한 번쯤) · 이미 받은 주소는 건너뜀
@@ -10,6 +11,8 @@ D = 'tools/_work/sources/gov'
 os.makedirs(D, exist_ok=True)
 LAO = re.compile(r'[຀-໿]')
 SITE = sys.argv[1] if len(sys.argv) > 1 else 'na'
+PART = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+PARTS = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 
 
 def get(url, minlen=2000):
@@ -43,14 +46,15 @@ def title_of(s):
     return re.sub(r'\s+', ' ', html.unescape(t)).split(' – ')[0].split(' - ')[0].strip()
 
 
-out_path = f'{D}/{SITE}-lo.jsonl'
+out_path = f'{D}/{SITE}-lo.jsonl' if PARTS == 1 else f'{D}/{SITE}-lo-{PART}.jsonl'
 have = set()
-if os.path.exists(out_path):
-    for line in open(out_path, encoding='utf-8'):
-        try:
-            have.add(json.loads(line)['url'])
-        except Exception:
-            pass
+for f in os.listdir(D):
+    if re.match(rf'{SITE}-lo(-\d+)?\.jsonl$', f):
+        for line in open(f'{D}/{f}', encoding='utf-8'):
+            try:
+                have.add(json.loads(line)['url'])
+            except Exception:
+                pass
 out = open(out_path, 'a', encoding='utf-8')
 n = 0
 
@@ -77,7 +81,8 @@ if SITE == 'na':
         time.sleep(1)
     print(f'na: 쪽 {len(urls)}개 · 이미 {len(have)}', flush=True)
     pdfs = {}
-    pdf_path = f'{D}/na-pdf.json'
+    urls = [u for i, u in enumerate(urls) if i % PARTS == PART]
+    pdf_path = f'{D}/na-pdf.json' if PARTS == 1 else f'{D}/na-pdf-{PART}.json'
     if os.path.exists(pdf_path):
         pdfs = json.load(open(pdf_path, encoding='utf-8'))
     for u in urls:

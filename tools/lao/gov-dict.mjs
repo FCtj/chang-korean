@@ -1,7 +1,9 @@
 // 라-라 사전(라오어를 라오어로 풀이): 라오스 정부 공문서에서 '쓸 수 있는 말'만 골라 출처와 함께 → tools/_work/sources/gov/lala.json
 // 재료 (모두 tools/_work, 저장소 밖):
 //   · 관보 법률 글자(OCR): sources/law/gz/<번호>-ocr.txt + index.json — tools/lao/gazette-list.py → gazette-all.py
-//   · KPL(라오스 국영 통신사) 기사: sources/gov/kpl-lo.jsonl — tools/lao/kpl-corpus.py (사람이 입력한 깨끗한 글자)
+//   · 정부 웹 글(사람이 입력한 깨끗한 글자): KPL(국영 통신사) 기사 gov/kpl-lo*.jsonl — tools/lao/kpl-corpus.py
+//     + 국회(na.gov.la) gov/na-lo*.jsonl · 재무부(mof.gov.la) gov/mof-lo*.jsonl — tools/lao/gov-sites.py (메뉴 · 바닥글 문단은 뺌)
+//     아래 'KPL' 이라 쓴 곳은 이 세 곳을 합친 것
 //   · 맞춤법 확인용 사전: lao/dl/whl/laonlp/corpus (라오스 정부 라-영 사전 · 위키낱말사전 · Lao-Dictionary · 맞춤법 사전)
 // 하는 일:
 //   1) OCR 고치기: 스캔 글자는 성조 부호(່ ້)가 자주 빠짐(ຄ່າ→ຄາ, ທີ່→ທີ) → 사전 · KPL 에 있는 같은 꼴(성조 뺀 모양)로 바꿈
@@ -50,15 +52,36 @@ for (const f of ['wiktionary-20210720.txt', 'Lao-Dictionary.txt', 'lo_spellcheck
 const STOP = new Set(readFileSync(`${C}/stopwords_lao.txt`, 'utf8').split('\n').map((w) => N(w.trim())).filter(Boolean))
 const MAXW = 8
 
-// ───────── KPL 기사 (깨끗한 글자) ─────────
-// (kpl-lo.jsonl + 나눠서 모은 kpl-lo-b.jsonl …)
-const kpl = readdirSync(OUT)
-  .filter((f) => /^kpl-lo(-\w+)?\.jsonl$/.test(f))
-  .flatMap((f) => readFileSync(`${OUT}/${f}`, 'utf8').split('\n'))
-  .filter(Boolean)
-      .map((l) => JSON.parse(l))
-      .filter((a) => a.text && a.text.length > 200)
-      .map((a) => ({ ...a, text: N(a.text), url: `https://kpl.gov.la/detail.aspx?id=${a.id}` }))
+// ───────── 정부 웹 글 (사람이 입력한 깨끗한 글자) ─────────
+// kpl-lo*.jsonl(국영 통신사 KPL 기사) · na-lo*.jsonl(국회) · mof-lo*.jsonl(재무부) — tools/lao/kpl-corpus.py · gov-sites.py
+const SRCS = ['kpl', 'na', 'mof']
+let kpl = []
+for (const f of readdirSync(OUT)) {
+  const m = /^(kpl|na|mof)-lo(-\w+)?\.jsonl$/.exec(f)
+  if (!m) continue
+  for (const line of readFileSync(`${OUT}/${f}`, 'utf8').split('\n')) {
+    if (!line) continue
+    let a
+    try {
+      a = JSON.parse(line)
+    } catch {
+      continue
+    }
+    if (!a.text || a.text.length < 200) continue
+    kpl.push({ src: m[1], title: a.title ?? '', date: a.date ?? '', url: a.url ?? `https://kpl.gov.la/detail.aspx?id=${a.id}`, text: N(a.text) })
+  }
+}
+// 메뉴 · 바닥글 · 표어처럼 같은 곳(국회 · 재무부)의 여러 쪽에 똑같이 나오는 문단은 지움
+for (const src of SRCS) {
+  const pages = kpl.filter((a) => a.src === src)
+  const cnt = new Map()
+  for (const a of pages) for (const p of new Set(a.text.split('\n'))) cnt.set(p, (cnt.get(p) ?? 0) + 1)
+  const lim = Math.max(3, pages.length * 0.05)
+  for (const a of pages) a.text = a.text.split('\n').filter((p) => (cnt.get(p) ?? 0) <= lim).join('\n')
+}
+kpl = kpl.filter((a) => a.text.length > 150)
+// 같은 주소가 두 번 모였으면 하나만
+kpl = [...new Map(kpl.map((a) => [a.url, a])).values()]
 
 // 음절 나누기 + 사전으로 가장 적은 조각 (모르는 음절은 벌점)
 function segment(syl, known) {
@@ -163,8 +186,9 @@ for (const law of laws) {
 }
 
 // ───────── 3) 쓸 수 있는 말만 ─────────
-const kplAll = kpl.map((a) => a.text)
-const inKpl = (w) => kplAll.reduce((n, t) => n + (t.includes(w) ? 1 : 0), 0)
+const inKpl = (w) => kpl.reduce((n, a) => n + (a.text.includes(w) ? 1 : 0), 0)
+/** 곳마다 몇 쪽: [KPL, 국회, 재무부] */
+const bySrc = (w) => SRCS.map((src) => kpl.reduce((n, a) => n + (a.src === src && a.text.includes(w) ? 1 : 0), 0))
 const lawKeys = laws.map((l) => key(l.text))
 const inLaws = (w) => lawKeys.reduce((n, t) => n + (t.includes(key(w)) ? 1 : 0), 0)
 const okTerm = (w, tconf) => {
@@ -183,7 +207,7 @@ function example(w) {
     if (i < 0) continue
     for (const sent of a.text.split(/(?<=[.!?])\s+|\n+/)) {
       if (!sent.includes(w) || sent.length < 40 || sent.length > 160) continue
-      if (!best || Math.abs(sent.length - 90) < Math.abs(best.text.length - 90)) best = { text: sent.trim(), title: a.title, date: a.date, url: a.url }
+      if (!best || Math.abs(sent.length - 90) < Math.abs(best.text.length - 90)) best = { text: sent.trim(), title: a.title, date: a.date, url: a.url, src: a.src }
     }
   }
   return best
@@ -218,6 +242,7 @@ for (const [w, n] of kplDf) {
 }
 for (const e of entries.values()) {
   e.kpl = inKpl(e.term)
+  e.src = bySrc(e.term)
   e.laws = inLaws(e.term)
   e.ex = example(e.term)
 }
@@ -233,13 +258,13 @@ for (const [w, e] of entries) {
   }
 }
 const list = [...entries.values()].filter((e) => e.kind === 'common' || e.defs.length || e.kpl > 0).sort((a, b) => b.kpl - a.kpl || b.laws - a.laws)
-writeFileSync(`${OUT}/lala.json`, JSON.stringify({ made: new Date().toISOString(), laws: laws.length, kpl: kpl.length, entries: list }, null, 1))
+writeFileSync(`${OUT}/lala.json`, JSON.stringify({ made: new Date().toISOString(), laws: laws.length, kpl: kpl.length, pages: SRCS.map((src) => kpl.filter((a) => a.src === src).length), entries: list }, null, 1))
 writeFileSync(
   `${OUT}/lala.tsv`,
   ['낱말\t종류\tKPL기사\t법률\t영어\t법이 정한 뜻(첫째)\t출처'].concat(list.map((e) => [e.term, e.kind, e.kpl, e.laws, e.en, e.defs[0]?.def ?? '', e.defs[0] ? `${e.defs[0].title} 제${e.defs[0].art}조` : ''].join('\t'))).join('\n'),
 )
 const nDef = list.filter((e) => e.defs.length).length
-console.log(`법률 ${laws.length}건 · KPL 기사 ${kpl.length}건 · 사전 ${dict.size}낱말`)
+console.log(`법률 ${laws.length}건 · 정부 웹 글 ${kpl.length}쪽 (KPL ${kpl.filter((a) => a.src === 'kpl').length} · 국회 ${kpl.filter((a) => a.src === 'na').length} · 재무부 ${kpl.filter((a) => a.src === 'mof').length}) · 사전 ${dict.size}낱말`)
 console.log(`용어 풀이 ${defs.length}개 → 철자 확인 안 된 낱말 ${dropTerm}개 뺌 · 뜻 글이 흐린 것 ${dropDef}개 뺌`)
 console.log(`더 긴 말의 앞부분이라 뺀 말 ${bound}개`)
 console.log(`라-라 사전: ${list.length}낱말 (법이 뜻을 정한 말 ${nDef} · 공문서에 자주 나오는 말 ${list.filter((e) => e.kind === 'common').length})`)

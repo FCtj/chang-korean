@@ -28,7 +28,7 @@ function highlight(sentence: string, ko: string) {
   )
 }
 
-/** 라오스어판: 라-라 사전 — 라오스 법이 정한 뜻(라오어로) · 정부 통신사(KPL) 기사 속 쓰임 (tools/lao/build-lala.mjs) */
+/** 라오스어판: 라-라 사전 — 라오스 법이 정한 뜻(라오어로) · 정부 누리집(KPL · 국회 · 재무부) 글 속 쓰임 (tools/lao/build-lala.mjs) */
 function LalaBox({ term }: { term: string }) {
   const [all, setAll] = useState(false)
   const e = ED_LALA[laoNormalize(term)]
@@ -59,7 +59,7 @@ function LalaBox({ term }: { term: string }) {
         </button>
       )}
       <p className="lala-use">
-        📰 라오스 국영 통신사(KPL) 기사 {e.k}건 · 관보 법률 {e.l}건에 나와요
+        📰 라오스 정부 글 {e.k}쪽{e.s ? ` (국영 통신사 KPL ${e.s[0]} · 국회 ${e.s[1]} · 재무부 ${e.s[2]})` : ''} · 관보 법률 {e.l}건에 나와요
       </p>
       {e.x && (
         <div className="lala-ex">
@@ -68,8 +68,8 @@ function LalaBox({ term }: { term: string }) {
           </p>
           <p className="lala-src">
             — {e.x[1]} ({e.x[2]}) ·{' '}
-            <a href={`https://kpl.gov.la/detail.aspx?id=${e.x[3]}`} target="_blank" rel="noopener noreferrer">
-              기사 보기
+            <a href={e.x[3]} target="_blank" rel="noopener noreferrer">
+              원문 보기
             </a>
           </p>
         </div>

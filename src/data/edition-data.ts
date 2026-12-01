@@ -19,11 +19,13 @@ export const ED_SEG: Record<string, string> = {}
 export interface LalaEntry {
   /** 법이 정한 뜻: [뜻(라오어), 법(ED_LALA_LAWS 번호), 조] */
   d?: [def: string, law: number, art: number][]
-  /** 라오스 국영 통신사(KPL) 기사 몇 건 · 관보 법률 몇 건에 나오는지 */
+  /** 정부 웹 글 몇 쪽 · 관보 법률 몇 건에 나오는지 */
   k: number
   l: number
-  /** KPL 기사 속 쓰임: [문장, 기사 제목, 날짜, 기사 id] */
-  x?: [text: string, title: string, date: string, id: number]
+  /** 곳마다 몇 쪽: [KPL 국영 통신사, 국회, 재무부] */
+  s?: [kpl: number, na: number, mof: number]
+  /** 정부 웹 글 속 쓰임: [문장, 글 제목, 날짜, 주소] */
+  x?: [text: string, title: string, date: string, url: string]
 }
 /** 라-라 사전: 라오어 낱말 → 정부 공문서 속 뜻 · 쓰임 (다른 판은 비어 있음) */
 export const ED_LALA: Record<string, LalaEntry> = {}

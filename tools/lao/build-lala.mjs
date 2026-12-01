@@ -79,9 +79,9 @@ const lawRef = (d) => {
 const dict = {}
 for (const e of entries) {
   if (!e.defs.length && e.kpl < 3) continue
-  const v = { k: e.kpl, l: e.laws }
+  const v = { k: e.kpl, l: e.laws, s: e.src }
   if (e.defs.length) v.d = e.defs.slice(0, 4).map((d) => [d.def.length > 320 ? d.def.slice(0, 318) + '…' : d.def, lawRef(d), d.art])
-  if (e.ex) v.x = [e.ex.text.length > 220 ? excerpt(e.ex.text, e.term) : e.ex.text, e.ex.title, e.ex.date, Number(e.ex.url.split('id=')[1])]
+  if (e.ex) v.x = [e.ex.text.length > 220 ? excerpt(e.ex.text, e.term) : e.ex.text, e.ex.title, e.ex.date, e.ex.url]
   dict[N(e.term)] = v
 }
 const esc = (s) => JSON.stringify(s)
@@ -89,7 +89,7 @@ writeFileSync(
   `${ROOT}/src/data/lo/lala.ts`,
   `// 라-라 사전 (라오어를 라오어로 풀이 — 라오스 정부 공문서 속 뜻 · 쓰임) — tools/lao/build-lala.mjs 가 만듦 (직접 고치지 말 것)
 // 출처: 라오스 관보(laoofficialgazette.gov.la, 법무부) 현행 법률 ${LALA.laws}건의 '용어 풀이' 조(스캔 글자 인식 → 정부 사전 · 기사 글자로 철자 고침)
-//       + 라오스 국영 통신사 KPL(kpl.gov.la) 기사 ${LALA.kpl}건 (나오는 기사 수 · 예문). ${LALA.made.slice(0, 10)} 모음
+//       + 라오스 정부 누리집 글 ${LALA.kpl}쪽 — 국영 통신사 KPL(kpl.gov.la) ${LALA.pages?.[0] ?? 0} · 국회(na.gov.la) ${LALA.pages?.[1] ?? 0} · 재무부(mof.gov.la) ${LALA.pages?.[2] ?? 0} (나오는 쪽 수 · 예문). ${LALA.made.slice(0, 10)} 모음
 import type { LalaEntry } from '../edition-data'
 
 export const LALA_LAWS: [title: string, issued: string, url: string][] = ${esc(laws)}
@@ -132,7 +132,8 @@ for (const [key, icon, title] of TOPICS) {
       EX[r.term] = { ex: r.ex, rom: laoHangul(r.ex), ko: r.exKo }
       const e = byTerm.get(r.term)
       const d = e?.defs?.[0]
-      SRC[r.term] = [d ? `라오스 관보 「${d.title}」 제${d.art}조 용어 풀이` : '', e ? `라오스 국영 통신사 KPL 기사 ${e.kpl}건${e.ex ? ` (예문: ${e.ex.title}, ${e.ex.date})` : ''}` : ''].filter(Boolean).join(' · ')
+      const where = e?.ex ? { kpl: 'KPL 기사', na: '국회 누리집', mof: '재무부 누리집' }[e.ex.src] ?? 'KPL 기사' : ''
+      SRC[r.term] = [d ? `라오스 관보 「${d.title}」 제${d.art}조 용어 풀이` : '', e ? `라오스 정부 글 ${e.kpl}쪽 (KPL ${e.src[0]} · 국회 ${e.src[1]} · 재무부 ${e.src[2]})${e.ex ? ` — 예문: ${where} 「${e.ex.title}」 ${e.ex.date}` : ''}` : ''].filter(Boolean).join(' · ')
     }
   }
 }
