@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM 체험판 · NeedsLab</title>
+<meta name="description" content="CRM이 어떻게 생겼는지 직접 눌러보며 익히는 연습용 화면입니다.">
+<meta name="theme-color" content="#1d2140">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday learning; a calm, exact product mock with a teacher's note beside it
+   IDEA a real SaaS CRM seen through a browser window, address bar and all
+   PICTURE the live pipeline board inside the browser frame; a live data map in the notes
+   COLOUR white panels, oxford blue band #0b1f4b, magenta #e0115f for what matters; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text, Noto Sans KR for Hangul
+   LAYOUT blue band with title and three layer tabs; browser frame left, notes right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0d1a3a);--soft:light-dark(#f1f3f9,#13234b);--line:light-dark(#dce1ee,#24376c);--ink:light-dark(#0d1530,#e9edf8);--mute:light-dark(#56607c,#9ba7c8);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff5a93);--blue:light-dark(#2350c4,#86a8ff);--ok:light-dark(#137a55,#4fd1a0);--hd:"Red Hat Display","Noto Sans KR",sans-serif;--tx:"Red Hat Text","Noto Sans KR",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--tx);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--hd);letter-spacing:-.02em;line-height:1.1;margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.top{background:var(--band);color:#fff;padding:clamp(22px,3vw,40px) max(4vw,16px) 0}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:8px 0 0;max-width:64ch;color:#c9d3ee}
+.layers{display:flex;gap:6px;margin-top:22px;overflow-x:auto}
+.layers button{flex:none;border:0;background:transparent;color:#c9d3ee;padding:12px 18px 14px;border-radius:10px 10px 0 0;cursor:pointer;text-align:left;min-height:44px}
+.layers b{display:block;font-family:var(--hd);font-size:17px;color:#fff}
+.layers span{font-size:13px}
+.layers button[aria-pressed=true]{background:var(--bg);color:var(--mute)}
+.layers button[aria-pressed=true] b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1480px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.frame{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.url{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;overflow:hidden}
+.url svg{flex:none}
+#url{overflow:hidden;text-overflow:ellipsis}
+#url b{color:var(--acc)}
+.app{display:grid;grid-template-columns:170px minmax(0,1fr)}
+.tbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--hd);font-weight:700;font-size:18px}
+.logo i{font-style:normal;color:var(--acc)}
+.tsel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+select,input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;min-height:44px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+.me{margin-left:auto;font-size:14px;color:var(--mute)}
+.side{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.side button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;font-size:15px}
+.side button:hover{background:var(--soft)}
+.side button[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:700}
+.main{padding:18px clamp(14px,2vw,24px) 24px}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+.vh h2{font-size:28px}
+.vh p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
+.vh .btn{margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.s{min-height:38px;padding:5px 10px;font-size:14px;white-space:nowrap}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side button{flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-family:var(--hd);font-size:clamp(22px,2.4vw,28px);white-space:nowrap}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.a b{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px}
+.box h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;background:var(--blue)}
+.track i.w{background:var(--ok)}.track i.l{background:var(--mute)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.late{color:var(--acc);font-weight:700}
+.leg{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;margin:8px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue)}.leg i.w{background:var(--ok)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.a{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.tag.o{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{background:var(--soft);border-radius:10px;padding:10px;scroll-snap-align:start;min-height:300px}
+.col.over{outline:2px dashed var(--acc)}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.ch b{font-family:var(--hd);font-size:16px}
+.ch span{font-size:13px;color:var(--mute);white-space:nowrap}
+.col.won .ch b{color:var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:grab}
+.card h4{font-size:15px;line-height:1.3;margin-bottom:4px}
+.card p{margin:0;font-size:13px;color:var(--mute)}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.amt{font-weight:700;white-space:nowrap;font-size:15px}
+.mv{display:flex;gap:4px}
+.mv button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:18px}
+.empty{font-size:13px;color:var(--mute);margin:4px 2px}
+.card.just{animation:pop 1.4s ease-out}
+@keyframes pop{from{background:color-mix(in srgb,var(--acc) 22%,var(--panel))}to{background:var(--panel)}}
+@media(prefers-reduced-motion:reduce){.card.just{animation:none}}
+.acts{list-style:none;margin:0;padding:0}
+.acts li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acts input,.tg input{width:22px;height:22px;min-height:0;margin:0}
+.dn{color:var(--mute);text-decoration:line-through}
+.lnk{border:0;background:none;color:var(--blue);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}
+.lnk.plain{color:inherit;text-decoration:none;font-weight:700}
+.lst{list-style:none;padding:0;margin:0 0 16px}
+.lst li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tg{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.notes{position:sticky;top:16px}
+@media(max-width:1020px){.notes{position:static}}
+.cap{font-size:14px;color:var(--mute);font-family:var(--tx);font-weight:700;letter-spacing:0;margin-bottom:8px}
+.map{display:grid;margin-bottom:20px}
+.nd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);cursor:pointer;text-align:left;min-height:48px;width:100%}
+.nd b{font-family:var(--hd);font-size:16px}
+.nd span{font-family:var(--hd);font-size:22px;font-variant-numeric:tabular-nums}
+.nd small{font-size:13px;opacity:.85}
+.nd.on{background:var(--band);color:#fff;border-color:var(--band)}
+.lk{font-size:13px;color:var(--mute);padding:5px 0 5px 16px;border-left:2px solid var(--line);margin-left:22px}
+.notes h2{font-size:26px;margin-bottom:10px}
+.notes p{margin:0 0 10px}
+.terms{margin:14px 0}
+.terms dt{font-weight:700}
+.terms dd{margin:0 0 10px;color:var(--mute)}
+.cmp{background:color-mix(in srgb,var(--acc) 8%,var(--panel));border-radius:10px;padding:12px 14px;margin:14px 0 18px}
+.cmp p{margin:4px 0 0}
+.site .hero{padding:clamp(24px,4vw,48px);display:grid;gap:14px;background:var(--soft)}
+.hero h2{font-size:clamp(30px,4vw,44px);max-width:15ch}
+.hero p{margin:0;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;padding:24px}
+.feat h3{font-size:18px;margin-bottom:6px}.feat p{margin:0;color:var(--mute)}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;padding:0 24px 24px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:16px}
+.plan.hot{border:2px solid var(--acc)}
+.plan b{font-family:var(--hd);font-size:26px;display:block;margin-top:8px}
+.plan ul{margin:10px 0 0;padding-left:18px;font-size:14px}
+.foot{border-top:1px solid var(--line);padding:16px 24px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 18px}
+.adm .tbar{background:var(--band);color:#fff;border-color:var(--band)}
+.adm .me{color:#c9d3ee}
+.scrim{position:fixed;inset:0;background:rgba(5,10,30,.45);z-index:4}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);padding:18px 20px 32px;overflow-y:auto;z-index:5}
+.drawer .x{float:right}
+.drawer h2{font-size:24px;margin:6px 0 4px}
+.drawer h3{font-size:17px;margin:18px 0 8px}
+dl.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px 12px;margin:14px 0;align-items:center}
+dl.kv dt{color:var(--mute);font-size:14px}
+dl.kv dd{margin:0}
+.f{display:grid;gap:10px}
+.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:6;width:max-content;max-width:calc(100% - 32px);font-size:15px}
+.toast button{background:none;border:1px solid #ffffff80;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;flex:none;min-height:38px}
+[hidden]{display:none!important}
+@media(max-width:600px){.layers button{padding:10px 12px 12px}.layers span{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}.dots{display:none}}
+/* NeedsLab skin: cream and navy grounds, coral accent, Pretendard, soft round cards */
+:root{--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f4efe6,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--band:light-dark(#1d2140,#151829);--acc:light-dark(#d6375b,#ff6f8a);--blue:light-dark(#3e6ae1,#86a3ff);--ok:light-dark(#11806d,#3fd0b5);--hd:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--tx:var(--hd)}
+body{-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,h4{letter-spacing:-.025em}
+.top{background:var(--band)}
+.top h1{font-weight:800}
+.top h1 em{font-style:normal;background:linear-gradient(90deg,#ff5c7a,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:-6px 0 22px;font-size:14px}
+.topnav a{color:#c9cde4;text-decoration:none;padding:6px 0}
+.topnav a:hover{color:#fff}
+.topnav a[aria-current=page]{color:#fff;font-weight:700}
+.topnav .brand{font-weight:800;color:#fff;font-size:17px;margin-right:auto;letter-spacing:-.02em}
+.topnav .brand span{color:#c9cde4;font-weight:500;margin-left:4px;font-size:14px}
+.layers button{border-radius:16px 16px 0 0}
+.frame{border-radius:24px;box-shadow:0 18px 40px rgba(29,33,64,.08)}
+.box,.kpi,.col,.plan{border-radius:18px}
+.card{border-radius:14px}
+.btn,.tabs button,.toast button{border-radius:999px}
+.mv button{border-radius:50%}
+select,input,textarea{border-radius:12px}
+.url{background:var(--panel)}
+.nd{border-radius:16px}
+.cmp{border-radius:16px}
+.side button{border-radius:12px}
+.drawer{border-radius:24px 0 0 24px}
+.toast{border-radius:16px}
+.btn.p{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 28%,transparent)}
+.sitefoot{max-width:1480px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.sitefoot a{color:inherit}
+@media(max-width:600px){.topnav{gap:4px 14px}.topnav .brand{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="topnav" aria-label="사이트"><a class="brand" href="../index.html"><svg viewBox="10 14 100 100" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="currentColor"/><circle cx="32" cy="31" r="11.5" fill="#FF6B4A"/><circle cx="88" cy="31" r="11.5" fill="currentColor"/></svg>NeedsLab<span>니즈랩</span></a><a href="index.html">업무 시스템 체험관</a><a href="crm.html" aria-current="page">CRM</a><a href="oa-rental.html">OA 렌탈</a><a href="groupware.html">그룹웨어</a><a href="hr.html">인력관리</a></nav>
+  <h1><em>CRM</em> 체험판</h1>
+  <p>CRM이 어떻게 생겼는지 직접 눌러보며 익히는 연습용 화면입니다.</p>
+  <nav class="layers" id="layers" aria-label="CRM의 세 부분">
+    <button data-act="layer" data-v="site"><b>홍보 사이트</b><span>누구나 보는 곳</span></button>
+    <button data-act="layer" data-v="app"><b>고객용 앱</b><span>가입한 회사가 쓰는 곳</span></button>
+    <button data-act="layer" data-v="admin"><b>운영자 화면</b><span>CRM 회사 직원만</span></button>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="frame" aria-label="CRM 화면">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/></svg><span id="url"></span></span></div>
+    <div id="screen"></div>
+  </section>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</main>
+<footer class="sitefoot"><span>© 2026 NeedsLab 니즈랩</span><span>모든 회사, 사람, 금액은 가상의 예시입니다. 입력한 내용은 이 브라우저에만 저장됩니다.</span><a href="index.html">체험관 처음으로</a><a href="../index.html">니즈랩 홈</a></footer>
+<div class="scrim" id="scrim" data-act="close" hidden></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=iso(new Date());
+const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const STAGES=['상담','제안','견적','협상','성사','실패'],OPEN=STAGES.slice(0,4);
+const man=n=>{n=+n||0;return n>=10000?(n/10000).toFixed(n%10000?1:0)+'억 원':n.toLocaleString('ko-KR')+'만 원'};
+const sum=a=>a.reduce((s,d)=>s+(+d.amount||0),0);
+const md=s=>{if(!s)return'';if(s===TODAY)return'오늘';const x=Math.round((new Date(s)-new Date(TODAY))/864e5);if(x===1)return'내일';if(x===-1)return'어제';return `${+s.slice(5,7)}월 ${+s.slice(8,10)}일`};
+const mk=(k,rows)=>rows.map(r=>Object.fromEntries(k.map((x,i)=>[x,r[i]])));
+const AK=['id','name','ind','city','emp'],CK=['id','name','title','acc','phone','email'],DK=['id','title','acc','con','amount','stage','owner','close'],VK=['id','type','deal','con','text','date','done'],LK=['id','name','comp','src','want','status'];
+const PLAN={Basic:{p:15000,f:['연락처 2,000건까지','파이프라인 1개','메일 연동']},Standard:{p:30000,f:['연락처 무제한','파이프라인 여러 개','메일·캘린더 연동','보고서']},Premium:{p:50000,f:['Standard 기능 전부','권한 세분화','회계 프로그램 연동','API 제공']}};
+const EXTRA=[{name:'다온식품',sub:'daon',plan:'Basic',users:4,rec:1240,st:'이용 중',since:'2025-06'},{name:'해밀건설',sub:'haemil',plan:'Premium',users:12,rec:8930,st:'이용 중',since:'2023-11'},{name:'누리교육',sub:'nuri',plan:'Standard',users:6,rec:2115,st:'결제 실패',since:'2025-01'}];
+function seed(){return{layer:'app',view:'pipeline',tenant:'hanbit',seq:100,t:{
+ hanbit:{name:'한빛물산',sub:'hanbit',plan:'Standard',since:'2024-03',
+  users:mk(['name','role'],[['김민수','관리자'],['이서연','영업'],['박지훈','영업']]),
+  accounts:mk(AK,[['a1','그린마트','유통','서울',120],['a2','대성병원','의료','대전',800],['a3','미래학원','교육','부산',45],['a4','오션호텔','숙박','제주',300],['a5','한결건설','건설','인천',260],['a6','바른회계법인','전문 서비스','서울',60]]),
+  contacts:mk(CK,[['c1','강민지','구매팀장','a1','010-555-0101','minji@greenmart.example'],['c2','윤태호','총무과장','a2','010-555-0102','taeho@daesung.example'],['c3','서지아','원무과장','a2','010-555-0103','jia@daesung.example'],['c4','한도윤','원장','a3','010-555-0104','doyun@mirae.example'],['c5','오세린','시설팀장','a4','010-555-0105','serin@ocean.example'],['c6','임재현','현장소장','a5','010-555-0106','jh@hangyeol.example'],['c7','문가은','대표 회계사','a6','010-555-0107','gaeun@bareun.example'],['c8','배성훈','구매 담당','a1','010-555-0108','sh@greenmart.example']]),
+  deals:mk(DK,[['d1','본사 사무용 의자 200개 교체','a1','c1',3200,'협상','이서연',D(9)],['d2','병동 간호사실 책상 40세트','a2','c2',5400,'견적','박지훈',D(21)],['d3','원무과 상담 부스 리모델링','a2','c3',2100,'제안','박지훈',D(35)],['d4','강의실 책걸상 12개 반','a3','c4',1800,'상담','이서연',D(40)],['d5','객실 업무용 가구 교체 1차','a4','c5',8700,'협상','이서연',D(14)],['d6','현장 사무실 가구 일체','a5','c6',950,'성사','박지훈',D(-12)],['d7','회의실 테이블 3세트','a6','c7',640,'성사','이서연',D(-25)],['d8','매장 계산대 의자 80개','a1','c8',720,'실패','박지훈',D(-18)],['d9','로비 소파·테이블 세트','a4','c5',1300,'상담','박지훈',D(50)]]),
+  acts:mk(VK,[['v1','미팅','d1','c1','의자 샘플 3종 시연, 팔걸이 모델 선호',D(-6),true],['v2','메일','d1','c1','수량 할인 조건 보내기',D(0),false],['v3','전화','d2','c2','책상 규격 다시 확인',D(-2),true],['v4','할 일','d2','c2','견적서 수정본 보내기',D(1),false],['v5','미팅','d5','c5','객실 2개 층 현장 실측',D(3),false],['v6','전화','d3','c3','리모델링 예산 범위 묻기',D(-1),false],['v7','메일','d6','c6','납품 완료 확인서 받음',D(-12),true],['v8','할 일','d4','c4','방학 전 설치 일정 제안',D(5),false],['v9','전화','d8','c8','다른 업체로 정했다는 연락',D(-18),true],['v10','미팅','d9','c5','로비 디자인 시안 공유',D(12),false]]),
+  leads:mk(LK,[['l1','조하린','라온카페','홈페이지 문의','매장 테이블 20개','신규'],['l2','남궁현','새봄어린이집','소개','교실 수납장','신규'],['l3','표지훈','그린마트','전시회 명함','지점 휴게실 소파','연락함'],['l4','유다솜','하늘치과','홈페이지 문의','대기실 의자','신규']]),
+  fields:['사업자번호','납품 지역','결제 조건'],links:{mail:true,cal:true,acct:false}},
+ saesol:{name:'새솔테크',sub:'saesol',plan:'Basic',since:'2025-09',
+  users:mk(['name','role'],[['최유진','관리자'],['정하늘','영업']]),
+  accounts:mk(AK,[['b1','동해수산','제조','강릉',150],['b2','청솔중학교','교육','춘천',70],['b3','하나물류','물류','평택',420],['b4','도담약국','의료','원주',8]]),
+  contacts:mk(CK,[['e1','권태민','전산 담당','b1','010-555-0201','tm@donghae.example'],['e2','신예린','행정실장','b2','010-555-0202','yr@cheongsol.example'],['e3','황준기','IT 팀장','b3','010-555-0203','jk@hana.example'],['e4','노은비','약사','b4','010-555-0204','eb@dodam.example'],['e5','차승우','물류센터장','b3','010-555-0205','sw@hana.example']]),
+  deals:mk(DK,[['s1','공장 CCTV 24대 설치','b1','e1',2800,'견적','정하늘',D(16)],['s2','교내 와이파이 교체','b2','e2',1500,'제안','정하늘',D(30)],['s3','물류센터 네트워크 이중화','b3','e3',6200,'협상','최유진',D(8)],['s4','창고 출입 통제 시스템','b3','e5',3400,'성사','최유진',D(-9)],['s5','약국 POS·카드단말 교체','b4','e4',300,'상담','정하늘',D(20)]]),
+  acts:mk(VK,[['w1','미팅','s1','e1','공장 동선 보고 카메라 위치 표시',D(-3),true],['w2','할 일','s1','e1','견적서 보내기',D(0),false],['w3','전화','s3','e3','장애 시 복구 시간 요구사항 확인',D(2),false],['w4','메일','s4','e5','설치 완료 보고서 보냄',D(-9),true],['w5','할 일','s2','e2','교육청 예산 일정 확인',D(7),false],['w6','전화','s5','e4','카드단말 교체 시기 문의 받음',D(-1),true]]),
+  leads:mk(LK,[['m1','양지성','바다횟집','소개','매장 CCTV 4대','신규'],['m2','추민아','춘천도서관','홈페이지 문의','공공 와이파이','신규'],['m3','방태윤','하나물류','전시회 명함','2센터 네트워크','연락함']]),
+  fields:['유지보수 만료일','설치 주소'],links:{mail:true,cal:false,acct:true}}}}}
+const N={
+ site:{h:'홍보 사이트: 누구나 보는 가게 앞',p:['CRM 회사가 제품을 알리고 가입을 받는 곳입니다. 기능 소개, 가격표, 무료 체험 버튼, 도움말이 있고 맨 아래에 회사 정보가 들어갑니다.','무료 체험을 누르면 고객용 앱에 내 회사 전용 칸이 하나 생깁니다.'],terms:[['SaaS','설치하지 않고 인터넷으로 빌려 쓰는 소프트웨어. 보통 사용자 수만큼 매달 요금을 냅니다.']]},
+ admin:{h:'운영자 화면: CRM 회사의 관리실',p:['CRM을 파는 회사 직원만 들어오는 곳입니다. 어떤 회사가 가입했는지, 요금제와 사용자 수, 결제 상태를 봅니다.','고객사의 거래처 이름이나 금액 같은 내용은 원칙적으로 보지 않습니다. 그래서 표에는 데이터 건수만 나옵니다.'],terms:[['테넌트','CRM을 쓰는 고객사 하나. 아파트 한 세대처럼 칸막이로 나뉩니다.'],['슈퍼 관리자','모든 테넌트를 관리하는 운영자 계정.']]},
+ dashboard:{t:'대시보드',one:'로그인하면 처음 보는 요약 화면입니다.',h:'대시보드: 오늘의 요약',p:['진행 중인 영업 금액, 승률, 오늘까지 할 일을 한눈에 보여줍니다.','이 숫자들은 따로 입력하지 않습니다. 영업기회와 활동에 쌓인 데이터를 자동으로 계산한 결과입니다.'],terms:[['승률','성사 건수 ÷ (성사 + 실패) 건수'],['고객사 칸','위쪽 선택 상자로 한빛물산과 새솔테크를 바꿔 보세요. 주소와 데이터가 통째로 바뀝니다.']]},
+ leads:{t:'리드',one:'아직 고객이 아닌, 막 들어온 관심 고객입니다.',h:'리드: 아직 고객이 아닌 관심 고객',p:['홈페이지 문의, 전시회 명함, 소개처럼 막 들어온 연락입니다.','가능성이 보이면 \'고객으로 전환\'을 누릅니다. 거래처, 연락처, 영업기회가 한 번에 만들어집니다. 눌러 보고 위 지도의 숫자가 어떻게 바뀌는지 보세요.']},
+ accounts:{t:'거래처',one:'우리 회사의 고객 회사 명부입니다.',h:'거래처: 회사 명부',p:['한 거래처에 여러 연락처와 여러 영업기회가 달립니다. 줄을 누르면 연결된 것들이 함께 보입니다.'],terms:[['거래처와 고객사(테넌트)','헷갈리기 쉽습니다. 테넌트는 이 CRM을 돈 내고 쓰는 회사(한빛물산), 거래처는 한빛물산의 고객(그린마트 등)입니다.']]},
+ contacts:{t:'연락처',one:'거래처에서 일하는 사람들입니다.',h:'연락처: 사람 명부',p:['사람을 누르면 소속 거래처, 맡은 영업기회, 주고받은 기록이 함께 보입니다.','데이터가 이렇게 서로 이어져 있다는 점이 엑셀 명단과 CRM의 가장 큰 차이입니다.']},
+ pipeline:{t:'영업기회',one:'계약이 될 수 있는 건을 단계별 카드로 관리합니다.',h:'영업기회와 파이프라인',p:['계약이 될 수도 있는 건 하나하나가 카드입니다. 상담 → 제안 → 견적 → 협상 → 성사 순서로 옮깁니다.','칸마다 합계 금액이 보여서 앞으로 들어올 매출을 가늠할 수 있습니다. 카드 제목을 눌러 상세를 열거나, 카드를 끌거나 ‹ › 로 옮겨 보세요.'],terms:[['파이프라인','영업 단계를 왼쪽에서 오른쪽으로 늘어놓은 진행판.']]},
+ activities:{t:'활동',one:'전화, 메일, 미팅, 할 일을 기록합니다.',h:'활동: 했던 일과 할 일',p:['기록 하나하나가 영업기회와 연락처에 붙습니다. 그래서 나중에 누가 언제 무슨 얘기를 했는지 거꾸로 찾을 수 있습니다.','체크하면 완료로 바뀌고, 대시보드의 할 일 숫자도 함께 줄어듭니다.']},
+ reports:{t:'보고서',one:'쌓인 기록을 모아서 그래프로 보여줍니다.',h:'보고서: 쌓인 기록으로 만든 그래프',p:['단계별 금액, 담당자별 실적, 리드가 들어오는 경로를 보여줍니다.','따로 입력하는 게 아니라 다른 메뉴에 쌓인 데이터를 모아 보여줄 뿐입니다. 파이프라인에서 카드를 옮기면 여기 막대도 바뀝니다.']},
+ settings:{t:'설정',one:'이 고객사만의 규칙을 정합니다.',h:'설정: 이 회사만의 규칙',p:['누가 무엇을 볼 수 있는지(권한), 우리 회사에 필요한 추가 항목, 메일·캘린더 같은 다른 프로그램 연동을 정합니다.','여기서 바꾼 것은 이 고객사 칸에만 적용됩니다. 다른 고객사로 바꿔 보면 설정이 다릅니다.'],terms:[['API','다른 프로그램이 CRM 데이터를 주고받을 수 있게 열어 둔 연결 통로.']]}};
+const VIEWS=[['dashboard','대시보드'],['leads','리드'],['accounts','거래처'],['contacts','연락처'],['pipeline','영업기회'],['activities','활동'],['reports','보고서'],['settings','설정']];
+let S,dr=null,justMoved=null,toastT;const undo=[];
+const KEY='crm-demo-v1';
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.t?v:null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const T=()=>S.t[S.tenant];
+const byId=(a,id)=>a.find(x=>x.id===id);
+const nid=p=>p+(++S.seq);
+function mut(fn,msg){undo.push(JSON.stringify(S.t));if(undo.length>30)undo.shift();fn();save();render();if(msg)toast(msg,true)}
+function toast(msg,u){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${u&&undo.length?'<button data-act="undo">되돌리기</button>':''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000)}
+const kpi=(l,v,s,c)=>`<div class="kpi ${c||''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+const row=(l,f,v,c)=>`<div class="row"><span>${esc(l)}</span><div class="track"><i class="${c||''}" style="width:${Math.max(0,f*100)}%"></i></div><span class="num">${v}</span></div>`;
+const dealBtn=d=>`<button class="lnk" data-act="open" data-k="deal" data-id="${d.id}">${esc(d.title)}</button>`;
+const actLi=a=>{const t=T(),d=byId(t.deals,a.deal),c=byId(t.contacts,a.con);return `<li><input type="checkbox" aria-label="완료 표시" data-act="done" data-id="${a.id}"${a.done?' checked':''}><span class="tag">${esc(a.type)}</span><div class="${a.done?'dn':''}">${esc(a.text)}<br><small class="mute">${d?dealBtn(d):''}${c?' · '+esc(c.name):''}</small></div><span class="num sm ${!a.done&&a.date<TODAY?'late':''}">${md(a.date)}</span></li>`};
+const card=(d,i)=>{const a=byId(T().accounts,d.acc);return `<div class="card${d.id===justMoved?' just':''}" draggable="true" data-id="${d.id}"><h4><button class="lnk plain" data-act="open" data-k="deal" data-id="${d.id}">${esc(d.title)}</button></h4><p>${esc(a?a.name:'')} · ${esc(d.owner)}</p><div class="ft"><span class="amt">${man(d.amount)}</span><span class="mv">${i>0?`<button data-act="mv" data-id="${d.id}" data-d="-1" aria-label="이전 단계로">‹</button>`:''}${i<STAGES.length-1?`<button data-act="mv" data-id="${d.id}" data-d="1" aria-label="다음 단계로">›</button>`:''}</span></div></div>`};
+const V={
+ dashboard(){const t=T(),d=t.deals,op=d.filter(x=>OPEN.includes(x.stage)),won=d.filter(x=>x.stage==='성사'),lost=d.filter(x=>x.stage==='실패');const rate=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100):0;const due=t.acts.filter(a=>!a.done&&a.date<=TODAY);const mx=Math.max(1,...OPEN.map(s=>sum(d.filter(x=>x.stage===s))));const up=t.acts.filter(a=>!a.done).sort((a,b)=>a.date<b.date?-1:1).slice(0,5);
+  return `<div class="kpis">${kpi('진행 중 영업기회',man(sum(op)),op.length+'건','a')}${kpi('성사 금액',man(sum(won)),won.length+'건')}${kpi('승률',rate+'%',`성사 ${won.length} · 실패 ${lost.length}`)}${kpi('오늘까지 할 일',due.length+'건','지난 일 포함')}</div><div class="two"><div class="box"><h3>단계별 진행 금액</h3>${OPEN.map(s=>{const v=sum(d.filter(x=>x.stage===s));return row(s,v/mx,man(v))}).join('')}</div><div class="box"><h3>다가오는 할 일</h3>${up.length?`<ul class="acts">${up.map(actLi).join('')}</ul>`:'<p class="mute">남은 할 일이 없습니다.</p>'}</div></div>`},
+ leads(){const t=T();return `<div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>회사</th><th>들어온 경로</th><th>관심 있는 것</th><th>상태</th><th></th></tr></thead><tbody>${t.leads.map(l=>`<tr><td data-l="이름"><b>${esc(l.name)}</b></td><td data-l="회사">${esc(l.comp)}</td><td data-l="경로">${esc(l.src)}</td><td data-l="관심">${esc(l.want)}</td><td data-l="상태"><span class="tag ${l.status==='전환됨'?'o':l.status==='신규'?'a':''}">${esc(l.status)}</span></td><td>${l.status==='전환됨'?'':`<button class="btn s" data-act="convert" data-id="${l.id}">고객으로 전환</button>`}</td></tr>`).join('')}</tbody></table></div>`},
+ accounts(){const t=T();return `<div class="scroll"><table class="stack"><thead><tr><th>거래처</th><th>업종</th><th>지역</th><th class="num">직원 수</th><th class="num">연락처</th><th class="num">진행 중 금액</th></tr></thead><tbody>${t.accounts.map(a=>`<tr class="click" tabindex="0" data-act="open" data-k="acc" data-id="${a.id}"><td data-l="거래처"><b>${esc(a.name)}</b></td><td data-l="업종">${esc(a.ind)}</td><td data-l="지역">${esc(a.city)}</td><td data-l="직원 수" class="num">${esc(a.emp)}</td><td data-l="연락처" class="num">${t.contacts.filter(c=>c.acc===a.id).length}명</td><td data-l="진행 중 금액" class="num">${man(sum(t.deals.filter(d=>d.acc===a.id&&OPEN.includes(d.stage))))}</td></tr>`).join('')}</tbody></table></div>`},
+ contacts(){const t=T();return `<input id="q" type="search" placeholder="이름이나 거래처로 찾기" aria-label="연락처 검색" style="width:min(100%,320px);margin-bottom:10px"><div class="scroll"><table class="stack" id="ct"><thead><tr><th>이름</th><th>직책</th><th>거래처</th><th>전화</th><th>메일</th></tr></thead><tbody>${t.contacts.map(c=>{const a=byId(t.accounts,c.acc);return `<tr class="click" tabindex="0" data-act="open" data-k="con" data-id="${c.id}" data-s="${esc((c.name+' '+(a?a.name:'')).toLowerCase())}"><td data-l="이름"><b>${esc(c.name)}</b></td><td data-l="직책">${esc(c.title)}</td><td data-l="거래처">${esc(a?a.name:'')}</td><td data-l="전화" class="num">${esc(c.phone)}</td><td data-l="메일">${esc(c.email)}</td></tr>`}).join('')}</tbody></table></div>`},
+ pipeline(){const t=T(),op=t.deals.filter(d=>OPEN.includes(d.stage));return `<p class="mute sm" style="margin:0 0 10px">진행 중 ${op.length}건 · 합계 ${man(sum(op))} · 옆으로 밀면 성사·실패 칸이 있습니다</p><div class="board">${STAGES.map((s,i)=>{const ds=t.deals.filter(d=>d.stage===s);return `<div class="col${s==='성사'?' won':''}" data-stage="${s}"><div class="ch"><b>${s}</b><span>${ds.length}건 · ${man(sum(ds))}</span></div>${ds.map(d=>card(d,i)).join('')||'<p class="empty">비어 있음</p>'}</div>`}).join('')}</div>`},
+ activities(){const t=T(),todo=t.acts.filter(a=>!a.done).sort((a,b)=>a.date<b.date?-1:1),dn=t.acts.filter(a=>a.done).sort((a,b)=>a.date<b.date?1:-1);return `<div class="two"><div class="box"><h3>할 일 ${todo.length}건</h3><ul class="acts">${todo.map(actLi).join('')||'<li>모두 끝냈습니다.</li>'}</ul></div><div class="box"><h3>지난 기록 ${dn.length}건</h3><ul class="acts">${dn.map(actLi).join('')}</ul></div></div>`},
+ reports(){const t=T(),d=t.deals,mx=Math.max(1,...STAGES.map(s=>sum(d.filter(x=>x.stage===s))));const ow=[...new Set(d.map(x=>x.owner))];const om=Math.max(1,...ow.map(o=>sum(d.filter(x=>x.owner===o&&x.stage!=='실패'))));const src={};t.leads.forEach(l=>{src[l.src]=(src[l.src]||0)+1});const sm=Math.max(1,...Object.values(src));
+  return `<div class="two"><div class="box"><h3>단계별 금액</h3>${STAGES.map(s=>{const v=sum(d.filter(x=>x.stage===s));return row(s,v/mx,man(v),s==='성사'?'w':s==='실패'?'l':'')}).join('')}</div><div class="box"><h3>담당자별 금액</h3>${ow.map(o=>{const p=sum(d.filter(x=>x.owner===o&&OPEN.includes(x.stage))),w=sum(d.filter(x=>x.owner===o&&x.stage==='성사'));return `<div class="row"><span>${esc(o)}</span><div class="track"><i class="w" style="width:${w/om*100}%"></i><i style="width:${p/om*100}%"></i></div><span class="num">${man(w+p)}</span></div>`}).join('')}<p class="leg"><i class="w"></i>성사 <i></i>진행 중</p></div><div class="box"><h3>리드가 들어온 경로</h3>${Object.entries(src).map(([k,v])=>row(k,v/sm,v+'건')).join('')}</div></div>`},
+ settings(){const t=T(),perm={'관리자':'모든 데이터 보기·수정, 사용자 초대, 설정 변경','영업':'담당 영업기회 수정, 전체 거래처 보기','읽기 전용':'보기만 가능'};
+  return `<div class="two"><div class="box"><h3>사용자와 권한</h3><div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>역할</th><th>할 수 있는 일</th></tr></thead><tbody>${t.users.map(u=>`<tr><td data-l="이름"><b>${esc(u.name)}</b></td><td data-l="역할">${esc(u.role)}</td><td data-l="권한">${perm[u.role]||''}</td></tr>`).join('')}</tbody></table></div></div><div class="box"><h3>우리 회사만의 항목</h3><p class="mute sm">거래처 정보에 기본 항목 말고 덧붙이는 칸입니다. 거래처를 열면 보입니다.</p><div class="chips">${t.fields.map(f=>`<span class="tag">${esc(f)}</span>`).join('')}</div><h3 style="margin-top:18px">다른 프로그램 연동</h3>${[['mail','메일: 보낸 메일을 활동에 자동 기록'],['cal','캘린더: 미팅을 일정에 자동 등록'],['acct','회계 프로그램: 성사되면 청구서 자동 작성']].map(([k,l])=>`<label class="tg"><input type="checkbox" data-act="link" data-v="${k}"${t.links[k]?' checked':''}> ${l}</label>`).join('')}</div></div>`}};
+function app(){const t=T(),n=N[S.view],nb={leads:['newlead','새 리드'],pipeline:['newdeal','새 영업기회'],activities:['newact','새 활동']}[S.view];
+ return `<div class="app"><div class="tbar"><span class="logo">샘플<i>CRM</i></span><label class="tsel" for="tenant">고객사 칸 바꾸기 <select id="tenant">${Object.entries(S.t).map(([k,v])=>`<option value="${k}"${k===S.tenant?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label><span class="me">${esc(t.users[0].name)} · ${esc(t.users[0].role)}</span></div><nav class="side" aria-label="메뉴">${VIEWS.map(([k,l])=>`<button data-act="view" data-v="${k}"${k===S.view?' aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="main"><div class="vh"><div><h2>${n.t}</h2><p>${n.one}</p></div>${nb?`<button class="btn p" data-act="form" data-v="${nb[0]}">${nb[1]}</button>`:''}</div>${V[S.view]()}</div></div>`}
+function site(){return `<div class="site"><div class="hero"><span class="logo">샘플<i>CRM</i></span><h2>흩어진 고객 기록을 한 화면에</h2><p>거래처, 연락처, 영업 진행 상황, 통화와 미팅 기록을 팀이 함께 봅니다. 설치 없이 인터넷으로 씁니다.</p><div class="cta"><button class="btn p" data-act="layer" data-v="app">무료 체험 시작</button><a class="btn" href="#plans">가격 보기</a></div></div><div class="feat">${[['영업 파이프라인','계약이 될 수 있는 건을 단계별 카드로 관리합니다.'],['고객 기록','누가 언제 무슨 얘기를 했는지 한곳에 남습니다.'],['보고서','쌓인 기록으로 매출 전망을 자동으로 그립니다.']].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('')}</div><div class="price" id="plans">${Object.entries(PLAN).map(([k,v])=>`<div class="plan${k==='Standard'?' hot':''}"><h3>${k}</h3><b>${v.p.toLocaleString('ko-KR')}원</b><small class="mute">사용자 1명당 매달</small><ul>${v.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div><div class="foot"><span>도움말</span><span>이용약관</span><span>개인정보처리방침</span><span>(주)샘플씨알엠 · 사업자등록번호 000-00-00000 · 가상의 회사입니다</span></div></div>`}
+function admin(){const live=Object.entries(S.t).map(([k,v])=>({k,name:v.name,sub:v.sub,plan:v.plan,users:v.users.length,rec:v.accounts.length+v.contacts.length+v.deals.length+v.acts.length+v.leads.length,st:'이용 중',since:v.since}));const all=[...live,...EXTRA],mrr=all.reduce((s,x)=>s+x.users*PLAN[x.plan].p,0);
+ return `<div class="adm"><div class="tbar"><span class="logo">샘플<i>CRM</i> 운영 콘솔</span><span class="me">슈퍼 관리자</span></div><div class="main"><div class="kpis">${kpi('가입 고객사',all.length+'곳','테넌트 수')}${kpi('전체 사용자',all.reduce((s,x)=>s+x.users,0)+'명','모든 칸 합계')}${kpi('월 매출',(mrr/10000).toLocaleString('ko-KR')+'만 원','요금제 × 사용자 수','a')}${kpi('결제 문제',all.filter(x=>x.st!=='이용 중').length+'곳','확인 필요')}</div><div class="scroll"><table class="stack"><thead><tr><th>고객사(테넌트)</th><th>주소</th><th>요금제</th><th class="num">사용자</th><th class="num">데이터 건수</th><th class="num">월 요금</th><th>상태</th><th></th></tr></thead><tbody>${all.map(x=>`<tr><td data-l="고객사"><b>${esc(x.name)}</b><br><small class="mute">${esc(x.since)} 가입</small></td><td data-l="주소">${esc(x.sub)}.crm.example</td><td data-l="요금제">${x.plan}</td><td data-l="사용자" class="num">${x.users}명</td><td data-l="데이터 건수" class="num">${x.rec.toLocaleString('ko-KR')}건</td><td data-l="월 요금" class="num">${(x.users*PLAN[x.plan].p).toLocaleString('ko-KR')}원</td><td data-l="상태"><span class="tag ${x.st==='이용 중'?'o':'a'}">${x.st}</span></td><td>${x.k?`<button class="btn s" data-act="enter" data-v="${x.k}">고객용 앱 보기</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="mute sm">운영자에게는 고객사별 데이터 건수만 보이고, 거래처 이름이나 금액 같은 내용은 보이지 않습니다.</p></div></div>`}
+function notes(){const key=S.layer==='app'?S.view:S.layer,n=N[key],t=T();let map,cap;
+ if(S.layer==='app'){cap=`${esc(t.name)} 칸의 데이터가 이어진 모양`;const c={leads:t.leads.filter(l=>l.status!=='전환됨').length,accounts:t.accounts.length,contacts:t.contacts.length,pipeline:t.deals.length,activities:t.acts.length};const all=key==='dashboard'||key==='reports';
+  map=[['leads','리드','전환하면 거래처·연락처·영업기회가 생김'],['accounts','거래처','한 곳에 여러 사람이 있음'],['contacts','연락처','사람마다 여러 건을 맡음'],['pipeline','영업기회','건마다 여러 기록이 쌓임'],['activities','활동','']].map(([k,l,lk])=>`<button class="nd${k===key||all?' on':''}" data-act="view" data-v="${k}"><b>${l}</b><span>${c[k]}</span></button>${lk?`<div class="lk">${lk}</div>`:''}`).join('');}
+ else{cap='CRM의 세 부분';map=[['site','홍보 사이트','www.crm.example','가입하면 내 회사 칸이 생김'],['app','고객용 앱',Object.values(S.t).map(v=>esc(v.sub)+'.crm.example').join(' · '),'운영자는 모든 칸을 관리'],['admin','운영자 화면','admin.crm.example','']].map(([k,l,u,lk])=>`<button class="nd${k===S.layer?' on':''}" data-act="layer" data-v="${k}"><b>${l}</b><small>${u}</small></button>${lk?`<div class="lk">${lk}</div>`:''}`).join('');}
+ return `<h3 class="cap">${cap}</h3><div class="map">${map}</div><h2>${n.h}</h2>${n.p.map(p=>`<p>${p}</p>`).join('')}${n.terms?`<dl class="terms">${n.terms.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${n.cmp?`<div class="cmp"><b>알아두기</b><p>${n.cmp}</p></div>`:''}<button class="btn" data-act="reset">예시 데이터로 되돌리기</button>`}
+const sel=(id,name,opts,v)=>`<select id="${id}" name="${name}">${opts.map(([val,l])=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const TYPES=['전화','메일','미팅','할 일'].map(x=>[x,x]);
+const DR={
+ deal(id){const t=T(),d=byId(t.deals,id);if(!d)return'<p>없는 영업기회입니다.</p>';const a=byId(t.accounts,d.acc),c=byId(t.contacts,d.con),acts=t.acts.filter(x=>x.deal===id).sort((x,y)=>x.date<y.date?1:-1);
+  return `<small class="mute">영업기회</small><h2>${esc(d.title)}</h2><dl class="kv"><dt>금액</dt><dd><b>${man(d.amount)}</b></dd><dt>단계</dt><dd><select id="stage" aria-label="단계" data-act="stage" data-id="${d.id}">${STAGES.map(s=>`<option${s===d.stage?' selected':''}>${s}</option>`).join('')}</select></dd><dt>거래처</dt><dd>${a?`<button class="lnk" data-act="open" data-k="acc" data-id="${a.id}">${esc(a.name)}</button>`:'-'}</dd><dt>연락처</dt><dd>${c?`<button class="lnk" data-act="open" data-k="con" data-id="${c.id}">${esc(c.name)}</button> ${esc(c.title)}`:'-'}</dd><dt>담당자</dt><dd>${esc(d.owner)}</dd><dt>예상 계약일</dt><dd>${md(d.close)}</dd></dl><h3>활동 기록 ${acts.length}건</h3><ul class="acts">${acts.map(actLi).join('')||'<li>아직 기록이 없습니다.</li>'}</ul><form class="f" data-f="act" data-deal="${d.id}"><h3>기록 추가</h3><label for="at">종류${sel('at','type',TYPES,'전화')}</label><label for="ax">내용<input id="ax" name="text" required placeholder="예: 견적서 보냄"></label><label for="ad">날짜<input id="ad" name="date" type="date" value="${TODAY}"></label><button class="btn p">기록 추가</button></form>`},
+ acc(id){const t=T(),a=byId(t.accounts,id);if(!a)return'';const cs=t.contacts.filter(c=>c.acc===id),ds=t.deals.filter(d=>d.acc===id);
+  return `<small class="mute">거래처</small><h2>${esc(a.name)}</h2><dl class="kv"><dt>업종</dt><dd>${esc(a.ind)}</dd><dt>지역</dt><dd>${esc(a.city)}</dd><dt>직원 수</dt><dd>${esc(a.emp)}</dd>${t.fields.map(f=>`<dt>${esc(f)}</dt><dd class="mute">비어 있음</dd>`).join('')}</dl><h3>연락처 ${cs.length}명</h3><ul class="lst">${cs.map(c=>`<li><button class="lnk" data-act="open" data-k="con" data-id="${c.id}">${esc(c.name)}</button> ${esc(c.title)}</li>`).join('')||'<li>없음</li>'}</ul><h3>영업기회 ${ds.length}건</h3><ul class="lst">${ds.map(d=>`<li>${dealBtn(d)} <span class="tag${d.stage==='성사'?' o':''}">${d.stage}</span> <span class="num">${man(d.amount)}</span></li>`).join('')||'<li>없음</li>'}</ul>`},
+ con(id){const t=T(),c=byId(t.contacts,id);if(!c)return'';const a=byId(t.accounts,c.acc),ds=t.deals.filter(d=>d.con===id),acts=t.acts.filter(x=>x.con===id).sort((x,y)=>x.date<y.date?1:-1);
+  return `<small class="mute">연락처</small><h2>${esc(c.name)}</h2><dl class="kv"><dt>직책</dt><dd>${esc(c.title)}</dd><dt>거래처</dt><dd>${a?`<button class="lnk" data-act="open" data-k="acc" data-id="${a.id}">${esc(a.name)}</button>`:'-'}</dd><dt>전화</dt><dd>${esc(c.phone)}</dd><dt>메일</dt><dd style="overflow-wrap:anywhere">${esc(c.email)}</dd></dl><h3>맡은 영업기회 ${ds.length}건</h3><ul class="lst">${ds.map(d=>`<li>${dealBtn(d)} <span class="tag">${d.stage}</span></li>`).join('')||'<li>없음</li>'}</ul><h3>주고받은 기록 ${acts.length}건</h3><ul class="acts">${acts.map(actLi).join('')||'<li>없음</li>'}</ul>`},
+ newdeal(){const t=T();return `<small class="mute">새로 만들기</small><h2>새 영업기회</h2><form class="f" data-f="newdeal"><label for="nt">제목<input id="nt" name="title" required placeholder="예: 신규 지점 책상 30세트"></label><label for="na">거래처${sel('na','acc',t.accounts.map(a=>[a.id,a.name]),'')}</label><label for="nm">예상 금액 (만 원)<input id="nm" name="amount" type="number" min="0" step="10" value="1000"></label><label for="ns">단계${sel('ns','stage',OPEN.map(s=>[s,s]),'상담')}</label><label for="no">담당자${sel('no','owner',t.users.map(u=>[u.name,u.name]),'')}</label><button class="btn p">파이프라인에 추가</button></form>`},
+ newlead(){return `<small class="mute">새로 만들기</small><h2>새 리드</h2><form class="f" data-f="newlead"><label for="ln">이름<input id="ln" name="name" required></label><label for="lc">회사<input id="lc" name="comp" required></label><label for="ls">들어온 경로${sel('ls','src',['홈페이지 문의','소개','전시회 명함','전화 문의'].map(x=>[x,x]),'홈페이지 문의')}</label><label for="lw">관심 있는 것<input id="lw" name="want" required></label><button class="btn p">리드 추가</button></form>`},
+ newact(){const t=T();return `<small class="mute">새로 만들기</small><h2>새 활동</h2><form class="f" data-f="newact"><label for="vt">종류${sel('vt','type',TYPES,'할 일')}</label><label for="vd">어느 영업기회<select id="vd" name="deal">${t.deals.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join('')}</select></label><label for="vx">내용<input id="vx" name="text" required></label><label for="vdt">날짜<input id="vdt" name="date" type="date" value="${TODAY}"></label><button class="btn p">활동 추가</button></form>`}};
+function renderDrawer(){const d=$('#drawer'),s=$('#scrim');if(!dr){d.hidden=s.hidden=true;return}d.innerHTML=`<button class="btn s x" data-act="close">닫기</button>${DR[dr.k](dr.id)}`;d.hidden=s.hidden=false}
+function render(){document.querySelectorAll('#layers button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.layer)));const t=T();
+ $('#url').innerHTML=S.layer==='site'?'https://<b>www</b>.crm.example/':S.layer==='admin'?'https://<b>admin</b>.crm.example/tenants':`https://<b>${esc(t.sub)}</b>.crm.example/${S.view}`;
+ $('#screen').innerHTML=S.layer==='site'?site():S.layer==='admin'?admin():app();$('#notes').innerHTML=notes();renderDrawer();justMoved=null}
+function convert(id){const t=T(),l=byId(t.leads,id);if(!l)return;
+ mut(()=>{let a=t.accounts.find(x=>x.name===l.comp);if(!a){a={id:nid('a'),name:l.comp,ind:'미분류',city:'-',emp:'-'};t.accounts.push(a)}const c={id:nid('c'),name:l.name,title:'담당자',acc:a.id,phone:'-',email:'-'};t.contacts.push(c);const o=(t.users.find(u=>u.role==='영업')||t.users[0]).name;const d={id:nid('d'),title:l.want,acc:a.id,con:c.id,amount:500,stage:'상담',owner:o,close:D(30)};t.deals.push(d);justMoved=d.id;l.status='전환됨'},
+ `${l.name} 님은 연락처로, ${l.comp}은(는) 거래처로, '${l.want}'은(는) 영업기회 카드로 만들어졌습니다.`)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id,t=T();
+ if(a==='layer'){S.layer=v;dr=null;save();render()}
+ else if(a==='view'){S.layer='app';S.view=v;dr=null;save();render()}
+ else if(a==='enter'){S.layer='app';S.tenant=v;S.view='dashboard';save();render();toast(`${S.t[v].name} 칸으로 들어왔습니다. 주소 맨 앞부분이 바뀐 걸 보세요.`)}
+ else if(a==='open'){dr={k:el.dataset.k,id};renderDrawer()}
+ else if(a==='form'){dr={k:v,id:null};renderDrawer();setTimeout(()=>{const f=$('#drawer input');if(f)f.focus()},0)}
+ else if(a==='close'){dr=null;renderDrawer()}
+ else if(a==='mv'){const d=byId(t.deals,id),i=STAGES.indexOf(d.stage)+(+el.dataset.d);if(i<0||i>=STAGES.length)return;justMoved=id;mut(()=>{d.stage=STAGES[i]},`'${d.title}' → ${STAGES[i]}. 칸 합계와 대시보드 숫자가 같이 바뀝니다.`)}
+ else if(a==='convert')convert(id);
+ else if(a==='undo'){if(undo.length){S.t=JSON.parse(undo.pop());save();render();toast('되돌렸습니다.')}}
+ else if(a==='reset'){undo.push(JSON.stringify(S.t));const k={layer:S.layer,view:S.view,tenant:S.tenant};S=Object.assign(seed(),k);dr=null;save();render();toast('예시 데이터로 되돌렸습니다.',true)}});
+document.addEventListener('change',e=>{const el=e.target,t=T();
+ if(el.id==='tenant'){S.tenant=el.value;dr=null;save();render();toast(`주소가 ${S.t[S.tenant].sub}.crm.example 으로 바뀌고, 데이터도 완전히 다른 칸으로 바뀌었습니다.`);return}
+ const a=el.dataset.act;
+ if(a==='done'){const x=byId(t.acts,el.dataset.id);mut(()=>{x.done=el.checked},el.checked?'완료로 표시했습니다.':'다시 할 일로 돌렸습니다.')}
+ else if(a==='stage'){const d=byId(t.deals,el.dataset.id);justMoved=d.id;mut(()=>{d.stage=el.value},`단계를 ${el.value}(으)로 바꿨습니다. 파이프라인과 보고서가 함께 바뀝니다.`)}
+ else if(a==='link'){mut(()=>{t.links[el.dataset.v]=el.checked},`이 설정은 ${t.name} 칸에만 적용됩니다.`)}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),t=T(),k=f.dataset.f;
+ if(k==='act'||k==='newact'){const did=f.dataset.deal||v.deal,d=byId(t.deals,did);if(k==='newact')dr=null;mut(()=>{t.acts.push({id:nid('v'),type:v.type,deal:did,con:d?d.con:'',text:v.text.trim(),date:v.date||TODAY,done:false})},'활동을 기록했습니다. 영업기회와 연락처 양쪽에서 보입니다.')}
+ else if(k==='newdeal'){const id=nid('d'),c=t.contacts.find(x=>x.acc===v.acc);justMoved=id;dr=null;S.view='pipeline';mut(()=>{t.deals.push({id,title:v.title.trim(),acc:v.acc,con:c?c.id:'',amount:+v.amount||0,stage:v.stage,owner:v.owner,close:D(30)})},'파이프라인에 새 카드가 생겼습니다.')}
+ else if(k==='newlead'){dr=null;mut(()=>{t.leads.unshift({id:nid('l'),name:v.name.trim(),comp:v.comp.trim(),src:v.src,want:v.want.trim(),status:'신규'})},'리드를 추가했습니다. 고객으로 전환해 보세요.')}});
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#ct tbody tr').forEach(r=>{r.hidden=!!q&&!r.dataset.s.includes(q)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dr){dr=null;renderDrawer()}if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>{if(x!==col)x.classList.remove('over')});col.classList.add('over')});
+document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();col.classList.remove('over');const id=e.dataTransfer.getData('text/plain'),d=byId(T().deals,id),s=col.dataset.stage;if(d&&d.stage!==s){justMoved=id;mut(()=>{d.stage=s},`'${d.title}' → ${s}. 칸 합계와 대시보드 숫자가 같이 바뀝니다.`)}});
+document.addEventListener('dragend',()=>document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over')));
+const start=d=>{S=(d&&d.t)?d:(load()||seed());render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

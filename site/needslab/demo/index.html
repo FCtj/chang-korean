@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>업무 시스템 체험관 · NeedsLab</title>
+<meta name="description" content="CRM, OA 렌탈 관리, 그룹웨어, 인력관리 프로그램을 가상의 회사 데이터로 직접 눌러 보며 배우는 체험판입니다.">
+<meta name="theme-color" content="#1d2140">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday learning, warm and tidy, in NeedsLab's own look
+   IDEA a small showroom: four working systems on one shelf, each with a peek through its window
+   PICTURE each card carries a live-looking miniature of the system's core screen
+   COLOUR cream ground, navy band, coral lead with sky, mint and butter as each system's colour
+   TYPE Pretendard throughout, heavy titles, calm body
+   LAYOUT navy band with title; 2 by 2 cards; tips row; footer. Phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f4efe6,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--band:light-dark(#1d2140,#151829);--coral:light-dark(#d6375b,#ff6f8a);--sky:light-dark(#3e6ae1,#86a3ff);--mint:light-dark(#11806d,#3fd0b5);--butter:light-dark(#a8720a,#f3b63f);--f:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.12;margin:0}
+a{color:inherit}
+.top{background:var(--band);color:#fff;padding:clamp(22px,3vw,36px) max(5vw,16px) clamp(40px,6vw,72px)}
+.in{max-width:1180px;margin:0 auto}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;margin-bottom:clamp(28px,5vw,56px)}
+.topnav a{color:#c9cde4;text-decoration:none;padding:6px 0}
+.topnav a:hover,.topnav a[aria-current=page]{color:#fff}
+.topnav .brand{font-weight:800;color:#fff;font-size:17px;margin-right:auto}
+.topnav .brand span{color:#c9cde4;font-weight:500;margin-left:4px;font-size:14px}
+.top h1{font-size:clamp(34px,5.2vw,56px);font-weight:800;max-width:14em;text-wrap:balance}
+.top h1 em{font-style:normal;background:linear-gradient(90deg,#ff5c7a,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{color:#c9cde4;max-width:46em;margin:16px 0 0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:calc(-1 * clamp(24px,4vw,40px))}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.wrap{padding:0 max(5vw,16px) 56px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(29,33,64,.08);text-decoration:none;color:inherit;transition:transform .2s ease}
+.card:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.pic{height:190px;padding:22px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,var(--panel));border-bottom:1px solid var(--line)}
+.body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.kind{font-size:13px;font-weight:700;color:var(--c)}
+.card h2{font-size:26px;font-weight:800}
+.card p{margin:0;color:var(--mute)}
+.roles{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:2px 0 0;padding:0}
+.roles li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.try{font-size:14px;background:var(--soft);border-radius:14px;padding:10px 12px}
+.try b{color:var(--c)}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--c);color:#fff;font-weight:700}
+.mini{width:min(100%,360px);display:grid;gap:8px}
+.kan{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kan div{background:var(--panel);border-radius:10px;padding:6px;display:grid;gap:5px;align-content:start;min-height:120px}
+.kan i{display:block;height:22px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,var(--panel))}
+.kan i.w{background:var(--c)}
+.kan b{font-size:11px;color:var(--mute);font-weight:600}
+.meter{background:var(--panel);border-radius:16px;padding:16px 18px;font-variant-numeric:tabular-nums}
+.meter .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.meter .big{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.meter .bill{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-weight:700}
+.meter .bill span:last-child{color:var(--c)}
+.route{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.route div{background:var(--panel);border-radius:14px;padding:10px 12px;text-align:center;font-size:13px;min-width:78px}
+.route div b{display:block;font-size:15px}
+.route div.ok{outline:2px solid var(--c)}
+.route div.now{background:var(--c);color:#fff}
+.route i{font-style:normal;color:var(--mute)}
+.slip{background:var(--panel);border-radius:16px;padding:14px 18px;font-size:13px;font-variant-numeric:tabular-nums}
+.slip .r{display:flex;justify-content:space-between;padding:3px 0;color:var(--mute)}
+.slip .net{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:17px;font-weight:800;color:var(--ink)}
+.slip .net span:last-child{color:var(--c)}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+@media(max-width:760px){.tips{grid-template-columns:minmax(0,1fr)}}
+.tips h3{font-size:18px;margin-bottom:6px}
+.tips p{margin:0;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:22px max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+footer .in{display:flex;flex-wrap:wrap;gap:6px 18px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <nav class="topnav" aria-label="사이트"><a class="brand" href="../index.html"><svg viewBox="10 14 100 100" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="currentColor"/><circle cx="32" cy="31" r="11.5" fill="#FF6B4A"/><circle cx="88" cy="31" r="11.5" fill="currentColor"/></svg>NeedsLab<span>니즈랩</span></a><a href="index.html" aria-current="page">업무 시스템 체험관</a><a href="crm.html">CRM</a><a href="oa-rental.html">OA 렌탈</a><a href="groupware.html">그룹웨어</a><a href="hr.html">인력관리</a></nav>
+  <h1>회사가 쓰는 업무 프로그램, <em>눌러 보며</em> 배우기</h1>
+  <p>CRM, OA 렌탈 관리, 그룹웨어, 인력관리를 가상의 회사 데이터로 만들어 둔 연습용 화면입니다. 로그인하는 사람을 바꿔 가며 같은 데이터가 어떻게 이어지는지 직접 확인할 수 있습니다.</p>
+</div></header>
+<main class="wrap"><div class="in">
+  <div class="grid">
+    <a class="card" href="crm.html" style="--c:var(--coral)">
+      <div class="pic" aria-hidden="true"><div class="mini kan"><div><b>상담</b><i></i><i></i></div><div><b>제안</b><i></i></div><div><b>협상</b><i></i><i></i><i></i></div><div><b>성사</b><i class="w"></i><i class="w"></i></div></div></div>
+      <div class="body"><span class="kind">고객 관리</span><h2>CRM</h2><p>거래처, 연락처, 영업 진행 상황을 한 화면에서 관리합니다. 기업용 소프트웨어 중 가장 큰 시장입니다.</p><ul class="roles"><li>홍보 사이트</li><li>고객용 앱</li><li>운영자 화면</li></ul><p class="try"><b>해 볼 것</b> 리드를 고객으로 전환하고, 영업 카드를 성사 칸까지 옮겨 보기</p><span class="go">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="oa-rental.html" style="--c:var(--sky)">
+      <div class="pic" aria-hidden="true"><div class="mini meter"><div class="r"><span>지난달 카운터</span><span>128,400</span></div><div class="r"><span>이번 달 카운터</span><span class="big">132,000</span></div><div class="bill"><span>이번 달 청구</span><span>97,200원</span></div></div></div>
+      <div class="body"><span class="kind">기기 렌탈</span><h2>OA 렌탈 관리</h2><p>복합기·프린터를 빌려주는 회사의 계약, 기기, 검침, 청구, A/S를 관리합니다.</p><ul class="roles"><li>관리자</li><li>회계</li><li>현장 기사</li></ul><p class="try"><b>해 볼 것</b> 현장 기사로 검침 숫자를 넣고, 회계 화면에서 청구서가 계산되는지 보기</p><span class="go">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="groupware.html" style="--c:var(--mint)">
+      <div class="pic" aria-hidden="true"><div class="mini route"><div class="ok"><b>박지훈</b>기안</div><i>→</i><div class="now"><b>이서연</b>결재 차례</div><i>→</i><div><b>김민수</b>예정</div></div></div>
+      <div class="body"><span class="kind">사무자동화</span><h2>그룹웨어</h2><p>전자결재, 출퇴근과 연차, 공지, 회의실 예약을 묶은 사내 업무 프로그램입니다.</p><ul class="roles"><li>사원</li><li>팀장</li><li>대표</li><li>관리자</li></ul><p class="try"><b>해 볼 것</b> 팀장으로 휴가를 승인하고, 사원의 남은 연차가 줄었는지 확인하기</p><span class="go">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="hr.html" style="--c:var(--butter)">
+      <div class="pic" aria-hidden="true"><div class="mini slip"><div class="r"><span>기본 근무 168시간</span><span>2,100,000원</span></div><div class="r"><span>연장 · 주휴</span><span>550,000원</span></div><div class="r"><span>4대보험 · 세금</span><span>−301,210원</span></div><div class="r net"><span>실수령</span><span>2,348,790원</span></div></div></div>
+      <div class="body"><span class="kind">채용과 급여</span><h2>인력관리</h2><p>공고, 지원자, 직원 명부, 출퇴근 기록, 급여명세서까지 사람 관리의 처음과 끝을 잇습니다.</p><ul class="roles"><li>회사 인사담당</li><li>구직자</li><li>직원</li></ul><p class="try"><b>해 볼 것</b> 구직자로 지원하고, 회사가 급여를 확정한 뒤 직원 명세서 보기</p><span class="go">열어 보기 →</span></div>
+    </a>
+  </div>
+  <section class="tips" aria-label="보는 법">
+    <div><h3>위쪽 탭으로 사람 바꾸기</h3><p>같은 프로그램도 누가 로그인했느냐에 따라 메뉴와 화면이 달라집니다.</p></div>
+    <div><h3>오른쪽 설명 함께 읽기</h3><p>화면마다 무엇을 하는 곳인지, 데이터가 어디로 흘러가는지 설명이 붙어 있습니다.</p></div>
+    <div><h3>마음껏 바꿔 보기</h3><p>입력한 내용은 내 브라우저에만 남고, 언제든 예시 데이터로 되돌릴 수 있습니다.</p></div>
+  </section>
+</div></main>
+<footer><div class="in"><span>© 2026 NeedsLab 니즈랩</span><span>모든 회사, 사람, 금액은 가상의 예시입니다.</span><a href="../index.html">니즈랩 홈</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OA 렌탈 관리 체험판 · NeedsLab</title>
+<meta name="description" content="복합기·프린터를 빌려주는 회사가 쓰는 내부 프로그램입니다. 위쪽에서 관리자, 회계, 현장 기사로 바꿔 가며 같은 데이터가 어떻게 이어지는지 보세요.">
+<meta name="theme-color" content="#1d2140">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday learning; calm, exact product mocks with a teacher's note beside each
+   IDEA a real business system seen through a browser window, logged in as different people
+   PICTURE the live working screen in the frame; a live flow map of the data in the notes
+   COLOUR white panels, oxford blue band #0b1f4b, magenta #e0115f for what matters; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text, Noto Sans KR for Hangul
+   LAYOUT blue band with title and role tabs; browser frame left, notes right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0d1a3a);--soft:light-dark(#f1f3f9,#13234b);--line:light-dark(#dce1ee,#24376c);--ink:light-dark(#0d1530,#e9edf8);--mute:light-dark(#56607c,#9ba7c8);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff5a93);--blue:light-dark(#2350c4,#86a8ff);--ok:light-dark(#137a55,#4fd1a0);--hd:"Red Hat Display","Noto Sans KR",sans-serif;--tx:"Red Hat Text","Noto Sans KR",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--tx);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--hd);letter-spacing:-.02em;line-height:1.1;margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.top{background:var(--band);color:#fff;padding:clamp(22px,3vw,40px) max(4vw,16px) 0}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:8px 0 0;max-width:70ch;color:#c9d3ee}
+.layers{display:flex;gap:6px;margin-top:22px;overflow-x:auto}
+.layers button{flex:none;border:0;background:transparent;color:#c9d3ee;padding:12px 18px 14px;border-radius:10px 10px 0 0;cursor:pointer;text-align:left;min-height:44px}
+.layers b{display:block;font-family:var(--hd);font-size:17px;color:#fff}
+.layers span{font-size:13px}
+.layers button[aria-pressed=true]{background:var(--bg);color:var(--mute)}
+.layers button[aria-pressed=true] b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1480px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.frame{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.url{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;overflow:hidden}
+.url svg{flex:none}
+#url{overflow:hidden;text-overflow:ellipsis}
+#url b{color:var(--acc)}
+.app{display:grid;grid-template-columns:170px minmax(0,1fr)}
+.tbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--hd);font-weight:700;font-size:18px}
+.logo i{font-style:normal;color:var(--acc)}
+.me{margin-left:auto;font-size:14px;color:var(--mute)}
+select,input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+.side{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.side button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;font-size:15px}
+.side button:hover{background:var(--soft)}
+.side button[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:700}
+.main{padding:18px clamp(14px,2vw,24px) 24px}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+.vh h2{font-size:28px}
+.vh p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
+.vh .btn{margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.s{min-height:38px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.btn.big{min-height:56px;font-size:18px;padding:10px 22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side button{flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-family:var(--hd);font-size:clamp(22px,2.4vw,28px);white-space:nowrap}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.a b{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px}
+.box h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;background:var(--blue)}
+.track i.w{background:var(--ok)}.track i.l{background:var(--mute)}.track i.a{background:var(--acc)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.late{color:var(--acc);font-weight:700}
+.leg{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue)}.leg i.w{background:var(--ok)}.leg i.a{background:var(--acc)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+tfoot td{font-weight:700;border-bottom:0}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.a{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.tag.o{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.b{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{background:var(--soft);border-radius:10px;padding:10px;scroll-snap-align:start;min-height:240px}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.ch b{font-family:var(--hd);font-size:16px}
+.ch span{font-size:13px;color:var(--mute);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.card h4{font-size:15px;line-height:1.3;margin-bottom:4px}
+.card p{margin:0;font-size:13px;color:var(--mute)}
+.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.mv{display:flex;gap:4px}
+.mv button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:18px}
+.empty{font-size:14px;color:var(--mute);margin:4px 2px}
+.just{animation:pop 1.4s ease-out}
+@keyframes pop{from{background:color-mix(in srgb,var(--acc) 22%,var(--panel))}to{background:var(--panel)}}
+@media(prefers-reduced-motion:reduce){.just{animation:none}}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li .grow{flex:1 1 12em}
+.lnk{border:0;background:none;color:var(--blue);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}
+.lnk.plain{color:inherit;text-decoration:none;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.notes{position:sticky;top:16px}
+@media(max-width:1020px){.notes{position:static}}
+.cap{font-size:14px;color:var(--mute);font-family:var(--tx);font-weight:700;letter-spacing:0;margin-bottom:8px}
+.map{display:grid;margin-bottom:20px}
+.nd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);text-align:left;min-height:48px;width:100%}
+.nd b{font-family:var(--hd);font-size:16px}
+.nd span{font-family:var(--hd);font-size:18px;font-variant-numeric:tabular-nums}
+.nd small{font-size:13px;opacity:.85;width:100%}
+.nd em{font-style:normal;font-size:14px;font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}
+.steps .nd{width:auto;min-height:0;padding:8px 12px;display:grid;gap:0}
+.steps>i{font-style:normal;color:var(--mute)}
+.nd.on{background:var(--band);color:#fff;border-color:var(--band)}
+.nd.ok{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.nd.no{background:color-mix(in srgb,var(--acc) 10%,var(--panel));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.nd.wait{border-style:dashed;color:var(--mute)}
+.lk{font-size:13px;color:var(--mute);padding:5px 0 5px 16px;border-left:2px solid var(--line);margin-left:22px}
+.notes h2{font-size:26px;margin-bottom:10px}
+.notes p{margin:0 0 10px}
+.terms{margin:14px 0}
+.terms dt{font-weight:700}
+.terms dd{margin:0 0 10px;color:var(--mute)}
+.cmp{background:color-mix(in srgb,var(--acc) 8%,var(--panel));border-radius:10px;padding:12px 14px;margin:14px 0 18px}
+.cmp p{margin:4px 0 0}
+.scrim{position:fixed;inset:0;background:rgba(5,10,30,.45);z-index:4}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);padding:18px 20px 32px;overflow-y:auto;z-index:5}
+.drawer .x{float:right}
+.drawer h2{font-size:24px;margin:6px 0 4px}
+.drawer h3{font-size:17px;margin:18px 0 8px}
+dl.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;margin:14px 0;align-items:center}
+dl.kv dt{color:var(--mute);font-size:14px}
+dl.kv dd{margin:0}
+.f{display:grid;gap:10px}
+.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.f .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.err{color:var(--acc);font-weight:700;font-size:14px;min-height:1px}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:6;width:max-content;max-width:calc(100% - 32px);font-size:15px}
+.toast button{background:none;border:1px solid #ffffff80;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;flex:none;min-height:38px}
+[hidden]{display:none!important}
+@media(max-width:600px){.layers button{padding:10px 12px 12px}.layers span{display:none}.dots{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}.f .g2{grid-template-columns:minmax(0,1fr)}}
+
+/* NeedsLab skin: cream and navy grounds, coral accent, Pretendard, soft round cards */
+:root{--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f4efe6,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--band:light-dark(#1d2140,#151829);--acc:light-dark(#d6375b,#ff6f8a);--blue:light-dark(#3e6ae1,#86a3ff);--ok:light-dark(#11806d,#3fd0b5);--hd:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--tx:var(--hd)}
+body{-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,h4{letter-spacing:-.025em}
+.top{background:var(--band)}
+.top h1{font-weight:800}
+.top h1 em{font-style:normal;background:linear-gradient(90deg,#ff5c7a,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:-6px 0 22px;font-size:14px}
+.topnav a{color:#c9cde4;text-decoration:none;padding:6px 0}
+.topnav a:hover{color:#fff}
+.topnav a[aria-current=page]{color:#fff;font-weight:700}
+.topnav .brand{font-weight:800;color:#fff;font-size:17px;margin-right:auto;letter-spacing:-.02em}
+.topnav .brand span{color:#c9cde4;font-weight:500;margin-left:4px;font-size:14px}
+.layers button{border-radius:16px 16px 0 0}
+.frame{border-radius:24px;box-shadow:0 18px 40px rgba(29,33,64,.08)}
+.box,.kpi,.col,.plan{border-radius:18px}
+.card{border-radius:14px}
+.btn,.tabs button,.toast button{border-radius:999px}
+.mv button{border-radius:50%}
+select,input,textarea{border-radius:12px}
+.url{background:var(--panel)}
+.nd{border-radius:16px}
+.cmp{border-radius:16px}
+.side button{border-radius:12px}
+.drawer{border-radius:24px 0 0 24px}
+.toast{border-radius:16px}
+.btn.p{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 28%,transparent)}
+.sitefoot{max-width:1480px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.sitefoot a{color:inherit}
+@media(max-width:600px){.topnav{gap:4px 14px}.topnav .brand{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="topnav" aria-label="사이트"><a class="brand" href="../index.html"><svg viewBox="10 14 100 100" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="currentColor"/><circle cx="32" cy="31" r="11.5" fill="#FF6B4A"/><circle cx="88" cy="31" r="11.5" fill="currentColor"/></svg>NeedsLab<span>니즈랩</span></a><a href="index.html">업무 시스템 체험관</a><a href="crm.html">CRM</a><a href="oa-rental.html" aria-current="page">OA 렌탈</a><a href="groupware.html">그룹웨어</a><a href="hr.html">인력관리</a></nav>
+  <h1><em>OA 렌탈</em> 관리 체험판</h1>
+  <p>복합기·프린터를 빌려주는 회사가 쓰는 내부 프로그램입니다. 위쪽에서 관리자, 회계, 현장 기사로 바꿔 가며 같은 데이터가 어떻게 이어지는지 보세요.</p>
+  <nav class="layers" id="layers" aria-label="OA 렌탈 관리의 세 역할"></nav>
+</header>
+<main class="wrap">
+  <section class="frame" aria-label="프로그램 화면">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/></svg><span id="url"></span></span></div>
+    <div id="screen"></div>
+  </section>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</main>
+<footer class="sitefoot"><span>© 2026 NeedsLab 니즈랩</span><span>모든 회사, 사람, 금액은 가상의 예시입니다. 입력한 내용은 이 브라우저에만 저장됩니다.</span><a href="index.html">체험관 처음으로</a><a href="../index.html">니즈랩 홈</a></footer>
+<div class="scrim" id="scrim" data-act="close" hidden></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=iso(new Date());
+const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const md=s=>{if(!s)return'';if(s===TODAY)return'오늘';const x=Math.round((new Date(s)-new Date(TODAY))/864e5);if(x===1)return'내일';if(x===-1)return'어제';return `${+s.slice(5,7)}월 ${+s.slice(8,10)}일`};
+const won=n=>Math.round(+n||0).toLocaleString('ko-KR')+'원';
+const nf=n=>Math.round(+n||0).toLocaleString('ko-KR');
+const mk=(k,rows)=>rows.map(r=>Object.fromEntries(k.map((x,i)=>[x,r[i]])));
+const byId=(a,id)=>a.find(x=>x.id===id);
+const sumBy=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let S,dr=null,toastT,flash=null;const undo=[];
+const nid=p=>p+(++S.d.seq);
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(APP.key));return v&&v.d?v:null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){}};
+const kpi=(l,v,s,c)=>`<div class="kpi ${c||''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+const row=(l,f,v,c)=>`<div class="row"><span>${esc(l)}</span><div class="track"><i class="${c||''}" style="width:${Math.max(0,Math.min(1,f))*100}%"></i></div><span class="num">${v}</span></div>`;
+const sel=(id,name,opts,v,extra)=>`<select id="${id}" name="${name}" ${extra||''}>${opts.map(([val,l])=>`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const role=()=>APP.roles.find(r=>r.id===S.role)||APP.roles[0];
+function mut(fn,msg){undo.push(JSON.stringify(S.d));if(undo.length>30)undo.shift();fn();save();render();if(msg)toast(msg,true)}
+function toast(msg,u){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${u&&undo.length?'<button data-act="undo">되돌리기</button>':''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6500)}
+function renderDrawer(){const d=$('#drawer'),s=$('#scrim');if(!dr||!APP.DR[dr.k]){d.hidden=s.hidden=true;return}d.innerHTML=`<button class="btn s x" data-act="close">닫기</button>${APP.DR[dr.k](dr.id)}`;d.hidden=s.hidden=false}
+function render(){const r=role();if(!r.views.some(v=>v[0]===S.view))S.view=r.views[0][0];
+ document.querySelectorAll('#layers button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.role)));
+ $('#url').innerHTML=APP.url();const n=APP.N[S.view],btn=typeof n.btn==='function'?n.btn():n.btn;
+ $('#screen').innerHTML=`<div class="app"><div class="tbar"><span class="logo">${APP.logo}</span><span class="me">${esc(r.who)}</span></div><nav class="side" aria-label="메뉴">${r.views.map(([k,l])=>`<button data-act="view" data-v="${k}"${k===S.view?' aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="main"><div class="vh"><div><h2>${n.t}</h2><p>${n.one}</p></div>${btn?`<button class="btn p" data-act="form" data-v="${btn[0]}">${btn[1]}</button>`:''}</div>${APP.V[S.view]()}</div></div>`;
+ $('#notes').innerHTML=`<h3 class="cap">${APP.mapCap()}</h3><div class="map">${APP.map()}</div><h2>${n.h}</h2>${n.p.map(p=>`<p>${p}</p>`).join('')}${n.terms?`<dl class="terms">${n.terms.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${n.cmp?`<div class="cmp"><b>${n.cmpT||'알아두기'}</b><p>${n.cmp}</p></div>`:''}<button class="btn" data-act="reset">예시 데이터로 되돌리기</button>`;
+ renderDrawer();flash=null}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.matches('input,select,textarea'))return;const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id;
+ if(a==='role'){S.role=v;S.view=role().views[0][0];dr=null;if(APP.onRole)APP.onRole();save();render();toast(`${role().who} 화면입니다. 왼쪽 메뉴가 어떻게 달라졌는지 보세요.`)}
+ else if(a==='view'){S.view=v;dr=null;save();render()}
+ else if(a==='open'){dr={k:el.dataset.k,id};if(APP.onOpen)APP.onOpen(dr);renderDrawer()}
+ else if(a==='form'){dr={k:v,id:id||null};renderDrawer();setTimeout(()=>{const f=$('#drawer input:not([type=hidden]),#drawer select');if(f)f.focus()},0)}
+ else if(a==='close'){dr=null;renderDrawer()}
+ else if(a==='undo'){if(undo.length){S.d=JSON.parse(undo.pop());save();render();toast('되돌렸습니다.')}}
+ else if(a==='reset'){undo.push(JSON.stringify(S.d));S=Object.assign(APP.seed(),{role:S.role,view:S.view});dr=null;save();render();toast('예시 데이터로 되돌렸습니다.',true)}
+ else if(APP.A&&APP.A[a])APP.A[a](el,id,v)});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.act;if(a&&APP.C&&APP.C[a])APP.C[a](el)});
+document.addEventListener('input',e=>{const el=e.target,a=el.dataset.live;if(a&&APP.I&&APP.I[a])APP.I[a](el)});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f));if(e.submitter&&e.submitter.name)v[e.submitter.name]=e.submitter.value;if(APP.F[f.dataset.f])APP.F[f.dataset.f](v,f)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dr){dr=null;renderDrawer()}if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+const formErr=(f,msg)=>{const x=f.querySelector('.err');if(x)x.textContent=msg};
+function boot(){$('#layers').innerHTML=APP.roles.map(r=>`<button data-act="role" data-v="${r.id}"><b>${r.label}</b><span>${r.sub}</span></button>`).join('');
+ const start=d=>{S=(d&&d.d)?d:(load()||APP.seed());render()};
+ window.claude?.hot?.snapshot?.(()=>S);
+ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}
+
+const PLANS=[{id:'P1',name:'흑백 기본',base:50000,inBw:2000,inCol:0,rBw:15,rCol:0},{id:'P2',name:'컬러 기본',base:90000,inBw:3000,inCol:300,rBw:12,rCol:90},{id:'P3',name:'컬러 대량',base:150000,inBw:8000,inCol:1000,rBw:10,rCol:70}];
+const TECH=['강태오','윤하람'],ME='강태오';
+const thisM=+TODAY.slice(5,7),lastM=thisM===1?12:thisM-1;
+const plan=id=>PLANS.find(p=>p.id===id);
+const cname=k=>{const c=byId(S.d.clients,k);return c?c.name:'창고'};
+const devName=id=>{const m=byId(S.d.devices,id);return m?`${m.model.split(' ')[0]} · ${m.loc}`:''};
+const installed=()=>S.d.devices.filter(m=>m.client);
+const TAG={'검침 대기':'','발행 전':'b','발행':'a','입금':'o','연체':'a','접수':'a','배정':'b','완료':'o'};
+const tag=s=>`<span class="tag ${TAG[s]||''}">${s}</span>`;
+function bill(m){const p=plan(m.plan);if(!p||!m.cur)return null;const bw=m.cur.bw-m.prev.bw,col=m.cur.col-m.prev.col,obw=Math.max(0,bw-p.inBw),ocol=Math.max(0,col-p.inCol),over=obw*p.rBw+ocol*p.rCol;return{p,bw,col,obw,ocol,over,amt:p.base+over}}
+function inv(k){const ms=S.d.devices.filter(m=>m.client===k),bs=ms.map(bill),ready=ms.length>0&&bs.every(Boolean),sup=ready?sumBy(bs,b=>b.amt):0;return{ms,bs,ready,sup,vat:Math.round(sup*.1),total:Math.round(sup*1.1),read:bs.filter(Boolean).length,st:S.d.inv[k]||(ready?'발행 전':'검침 대기')}}
+const color=m=>{const p=plan(m.plan);return p&&(p.inCol>0||p.rCol>0)};
+const tkLi=t=>`<li><span class="grow"><b>${esc(cname(t.client))}</b> · ${esc(devName(t.dev))}<br><small class="mute">${esc(t.issue)} · ${md(t.date)}</small></span>${t.tech?`<span class="sm">${esc(t.tech)}</span>`:''}${tag(t.status)}</li>`;
+const APP={key:'oa-rental-v1',logo:'누리오피스 <i>렌탈 관리</i>',
+ roles:[{id:'admin',label:'관리자',sub:'사무실: 계약·기기·A/S',who:'최유진 · 관리자',views:[['dash','대시보드'],['clients','거래처·계약'],['devices','기기 대장'],['service','A/S 접수']]},
+  {id:'acct',label:'회계',sub:'청구서·입금',who:'한소율 · 회계',views:[['billing','청구서'],['revenue','매출 현황']]},
+  {id:'field',label:'현장 기사',sub:'검침·출동',who:'강태오 · 현장 기사',views:[['today','오늘 할 일'],['meter','검침']]}],
+ url(){return `https://rental.oa.example/<b>${S.role}</b>/${S.view}`},
+ seed(){return{role:'admin',view:'dash',d:{seq:100,
+  clients:mk(['id','name','area','contact','start','end'],[['k1','그린마트','서울 강서구','강민지 구매팀장','2025-03','2028-02'],['k2','대성병원','서울 마포구','윤태호 총무과장','2024-07','2029-06'],['k3','미래학원','서울 은평구','한도윤 원장','2025-09','2028-08'],['k4','한결건설','인천 서구','임재현 현장소장','2026-04','2029-03'],['k5','바른회계법인','서울 영등포구','문가은 대표 회계사','2023-11','2026-12']]),
+  devices:[{id:'m1',model:'CX-450 컬러 A3',serial:'CX45-08812',client:'k1',loc:'본사 2층 사무실',plan:'P2',prev:{bw:128400,col:9210},cur:null,tech:'강태오'},
+   {id:'m2',model:'BX-220 흑백 A4',serial:'BX22-30417',client:'k1',loc:'매장 계산대 뒤',plan:'P1',prev:{bw:45210,col:0},cur:{bw:47380,col:0},tech:'강태오'},
+   {id:'m3',model:'CX-700 컬러 A3',serial:'CX70-11250',client:'k2',loc:'원무과',plan:'P3',prev:{bw:512300,col:40110},cur:{bw:521900,col:41020},tech:'윤하람'},
+   {id:'m4',model:'CX-450 컬러 A3',serial:'CX45-09930',client:'k2',loc:'2층 간호사실',plan:'P2',prev:{bw:230050,col:12000},cur:null,tech:'윤하람'},
+   {id:'m5',model:'CX-450 컬러 A3',serial:'CX45-07741',client:'k3',loc:'교무실',plan:'P2',prev:{bw:88000,col:6100},cur:{bw:91950,col:6480},tech:'강태오'},
+   {id:'m6',model:'BX-220 흑백 A4',serial:'BX22-31502',client:'k4',loc:'현장 사무소',plan:'P1',prev:{bw:20100,col:0},cur:null,tech:'강태오'},
+   {id:'m7',model:'CX-450 컬러 A3',serial:'CX45-06620',client:'k5',loc:'회의실 옆',plan:'P2',prev:{bw:67000,col:3900},cur:{bw:69800,col:4150},tech:'윤하람'},
+   {id:'m8',model:'CX-700 컬러 A3',serial:'CX70-10087',client:'',loc:'창고 (정비 완료)',plan:'',prev:{bw:302000,col:18000},cur:null,tech:''}],
+  tickets:[{id:'t1',client:'k2',dev:'m4',issue:'용지 걸림이 하루에 몇 번씩 생김',date:D(0),status:'접수',tech:'',memo:''},{id:'t2',client:'k1',dev:'m1',issue:'컬러 토너 부족 경고',date:D(-1),status:'배정',tech:'강태오',memo:''},{id:'t3',client:'k3',dev:'m5',issue:'스캔한 파일이 메일로 안 감',date:D(-4),status:'완료',tech:'강태오',memo:'메일 서버 설정 수정'}],
+  inv:{},last:{k1:'입금',k2:'입금',k3:'입금',k4:'연체',k5:'입금'},lastAmt:{k4:55000}}}},
+ mapCap(){return `${thisM}월, 돈이 들어오는 길`},
+ map(){const ins=installed(),read=ins.filter(m=>m.cur).length,cs=S.d.clients,iv=cs.map(c=>inv(c.id)),issued=iv.filter(x=>x.st==='발행'||x.st==='입금').length,paid=iv.filter(x=>x.st==='입금').length;
+  const hl={admin:'dev',acct:S.view==='billing'?'bill':'pay',field:'read'}[S.role];
+  return [['dev','거래처에 설치된 기기',`${ins.length}대`,'매달 카운터 숫자를 읽음',true],['read','검침',`${read}/${ins.length}대`,'사용량 × 단가로 금액 계산',read===ins.length],['bill','청구서 발행',`${issued}/${cs.length}곳`,'거래처가 돈을 보냄',issued===cs.length],['pay','입금',`${paid}/${cs.length}곳`,'',paid===cs.length]].map(([k,l,v,lk,done])=>`<div class="nd${k===hl?' on':done?' ok':''}"><b>${l}</b><span>${v}</span></div>${lk?`<div class="lk">${lk}</div>`:''}`).join('')},
+ N:{
+  dash:{t:'대시보드',one:'이번 달 렌탈 업무가 어디까지 왔는지 봅니다.',h:'관리자: 이번 달 진행판',p:['렌탈 회사의 한 달은 검침 → 청구 → 입금으로 돌아갑니다. 위 지도의 숫자가 그 진행 상황입니다.','A/S 접수 건이 있으면 기사를 배정해야 합니다. A/S 메뉴에서 해 보세요.'],terms:[['OA 렌탈','복합기·프린터 같은 사무기기(OA 기기)를 사지 않고 매달 요금을 내고 빌려 쓰는 것. 고장 수리와 토너 교체가 요금에 들어갑니다.']]},
+  clients:{t:'거래처·계약',one:'누구에게 어떤 조건으로 빌려줬는지 적은 명부입니다.',h:'거래처와 계약',p:['계약에는 기간, 기기 수, 요금제가 들어갑니다. 요금제는 매달 내는 기본료, 기본으로 주는 장수, 넘으면 받는 장당 요금으로 이뤄집니다.','줄을 누르면 그 거래처의 기기와 이번 달 상태가 보입니다.'],terms:[['기본 제공 매수','기본료 안에 들어 있는 장수. 넘은 만큼만 장당 요금을 더 받습니다.'],['약정 기간','보통 3년이나 5년. 중간에 해지하면 위약금이 붙는 게 일반적입니다.']]},
+  devices:{t:'기기 대장',one:'회사가 가진 복합기 한 대 한 대의 기록입니다.',h:'기기 대장: 회사의 재산 목록',p:['기기마다 시리얼 번호, 지금 있는 곳(거래처 또는 창고), 요금제, 카운터 숫자가 붙습니다.','렌탈 회사의 재산은 이 기기들입니다. 몇 대가 나가서 돈을 벌고 있는지가 가장 중요한 숫자입니다.'],terms:[['카운터','복합기가 지금까지 찍은 총 장수. 계속 늘어나기만 합니다.']]},
+  service:{t:'A/S 접수',one:'고장 신고를 받고 기사를 보냅니다.',btn:['newticket','새 A/S 접수'],h:'A/S: 고장 접수와 출동',p:['거래처에서 전화가 오면 접수하고 기사를 배정합니다. 기사가 현장에서 처리하고 완료를 누르면 여기에도 바로 반영됩니다.','강태오 기사에게 배정한 뒤 위쪽 탭을 현장 기사로 바꿔 보세요. 그 사람 화면에 일이 나타납니다.']},
+  billing:{t:'청구서',one:'검침 숫자로 이번 달 청구 금액을 계산합니다.',h:'회계: 청구서와 입금',p:['청구 금액은 사람이 계산하지 않습니다. 이번 달 카운터에서 지난달 카운터를 빼서 사용량을 구하고, 요금제 단가를 곱해 자동으로 나옵니다.','검침이 안 끝난 거래처는 발행할 수 없습니다. 현장 기사 탭에서 검침을 넣으면 여기에 발행 버튼이 생깁니다. 줄을 누르면 계산 내역이 보입니다.'],terms:[['공급가와 부가세','공급가는 서비스 값, 부가세는 그 10%. 합계가 실제로 받는 돈입니다.'],['미수금','청구했는데 아직 못 받은 돈.']]},
+  revenue:{t:'매출 현황',one:'이번 달 돈이 어디서 나오는지 봅니다.',h:'렌탈 사업의 돈 구조',p:['렌탈 매출은 두 덩어리입니다. 기기만 나가 있으면 매달 들어오는 기본료, 그리고 많이 쓴 곳에서 더 들어오는 초과 사용료입니다.','기본료는 안정적이고, 초과 사용료는 거래처가 많이 쓸수록 늘어납니다.']},
+  today:{t:'오늘 할 일',one:'현장 기사가 휴대폰으로 보는 화면입니다.',h:'현장 기사 화면',p:['기사는 오늘 갈 곳만 보면 됩니다. 배정된 A/S와 이번 달 검침할 기기가 함께 뜹니다.','검침 숫자를 넣으면 회계 화면의 청구 금액이 바로 바뀝니다. 같은 데이터를 역할마다 다른 화면으로 보는 셈입니다.']},
+  meter:{t:'검침',one:'복합기 카운터 숫자를 읽어 입력합니다.',h:'검침: 카운터 읽기',p:['한 달에 한 번 기기 화면에 나오는 누적 장수를 입력합니다. 요즘은 기기가 인터넷으로 숫자를 보내는 원격 검침도 많이 씁니다.','지난달보다 작은 숫자를 넣어 보세요. 카운터는 줄어들 수 없어서 막힙니다. 청구서가 이미 나간 거래처는 고칠 수 없습니다.'],terms:[['사용량','이번 달 카운터 − 지난달 카운터']]}},
+ V:{
+  dash(){const ins=installed(),unread=ins.filter(m=>!m.cur),cs=S.d.clients,tk=S.d.tickets.filter(t=>t.status!=='완료'),ready=cs.map(c=>inv(c.id)).filter(x=>x.ready);
+   return `<div class="kpis">${kpi('설치된 기기',ins.length+'대',`창고 ${S.d.devices.length-ins.length}대`)}${kpi('검침 남음',unread.length+'대',`${thisM}월`,'a')}${kpi('청구할 수 있는 금액',won(sumBy(ready,x=>x.total)),`검침 끝난 ${ready.length}곳 · 부가세 포함`)}${kpi('A/S 처리 중',tk.length+'건',`접수 ${tk.filter(t=>t.status==='접수').length} · 배정 ${tk.filter(t=>t.status==='배정').length}`)}</div><div class="two"><div class="box"><h3>거래처별 이번 달 진행</h3><ul class="list">${cs.map(c=>{const x=inv(c.id);return `<li><span class="grow"><button class="lnk plain" data-act="open" data-k="client" data-id="${c.id}">${esc(c.name)}</button><br><small class="mute">기기 ${x.ms.length}대 · 검침 ${x.read}/${x.ms.length}</small></span><span class="num">${x.ready?won(x.total):''}</span>${tag(x.st)}</li>`}).join('')}</ul></div><div class="box"><h3>A/S</h3><ul class="list">${S.d.tickets.map(tkLi).join('')}</ul></div></div>`},
+  clients(){const near=(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return iso(d).slice(0,7)})();
+   return `<div class="scroll"><table class="stack"><thead><tr><th>거래처</th><th>지역</th><th>담당자</th><th class="num">기기</th><th>계약 기간</th><th class="num">월 기본료</th></tr></thead><tbody>${S.d.clients.map(c=>{const ms=S.d.devices.filter(m=>m.client===c.id);return `<tr class="click" tabindex="0" data-act="open" data-k="client" data-id="${c.id}"><td data-l="거래처"><b>${esc(c.name)}</b></td><td data-l="지역">${esc(c.area)}</td><td data-l="담당자">${esc(c.contact)}</td><td data-l="기기" class="num">${ms.length}대</td><td data-l="계약 기간"><span class="num">${c.start} ~ ${c.end}</span> ${c.end<=near?'<span class="tag a">곧 만료</span>':''}</td><td data-l="월 기본료" class="num">${won(sumBy(ms,m=>plan(m.plan).base))}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="box" style="margin-top:16px"><h3>요금제</h3><div class="scroll"><table class="stack"><thead><tr><th>요금제</th><th class="num">월 기본료</th><th class="num">기본 제공 흑백</th><th class="num">기본 제공 컬러</th><th class="num">넘으면 흑백 장당</th><th class="num">넘으면 컬러 장당</th></tr></thead><tbody>${PLANS.map(p=>`<tr><td data-l="요금제"><b>${p.name}</b></td><td data-l="월 기본료" class="num">${won(p.base)}</td><td data-l="흑백 제공" class="num">${nf(p.inBw)}장</td><td data-l="컬러 제공" class="num">${nf(p.inCol)}장</td><td data-l="흑백 장당" class="num">${p.rBw}원</td><td data-l="컬러 장당" class="num">${p.rCol?p.rCol+'원':'-'}</td></tr>`).join('')}</tbody></table></div></div>`},
+  devices(){return `<div class="scroll"><table class="stack"><thead><tr><th>기기</th><th>있는 곳</th><th>요금제</th><th class="num">누적 흑백</th><th class="num">누적 컬러</th><th>${thisM}월 검침</th></tr></thead><tbody>${S.d.devices.map(m=>{const c=m.cur||m.prev;return `<tr class="click" tabindex="0" data-act="open" data-k="device" data-id="${m.id}"><td data-l="기기"><b>${esc(m.model)}</b><br><small class="mute">${esc(m.serial)}</small></td><td data-l="있는 곳">${esc(cname(m.client))}<br><small class="mute">${esc(m.loc)}</small></td><td data-l="요금제">${m.plan?plan(m.plan).name:'-'}</td><td data-l="누적 흑백" class="num">${nf(c.bw)}</td><td data-l="누적 컬러" class="num">${nf(c.col)}</td><td data-l="검침">${!m.client?'<span class="tag">창고</span>':m.cur?'<span class="tag o">완료</span>':'<span class="tag a">남음</span>'}</td></tr>`}).join('')}</tbody></table></div>`},
+  service(){return `<div class="scroll"><table class="stack"><thead><tr><th>접수일</th><th>거래처 · 기기</th><th>증상</th><th>상태</th><th>기사 배정</th></tr></thead><tbody>${S.d.tickets.map(x=>`<tr class="${x.id===flash?'just':''}"><td data-l="접수일">${md(x.date)}</td><td data-l="거래처"><b>${esc(cname(x.client))}</b><br><small class="mute">${esc(devName(x.dev))}</small></td><td data-l="증상">${esc(x.issue)}${x.memo?`<br><small class="mute">처리: ${esc(x.memo)}</small>`:''}</td><td data-l="상태">${tag(x.status)}</td><td data-l="기사">${x.status==='완료'?esc(x.tech):sel('as'+x.id,'tech',[['','배정 안 함'],...TECH.map(n=>[n,n])],x.tech,`data-act="assign" data-id="${x.id}" aria-label="기사 배정" style="min-width:9em"`)}</td></tr>`).join('')}</tbody></table></div>`},
+  billing(){const cs=S.d.clients,rows=cs.map(c=>({c,x:inv(c.id)})),L=S.d.last,late=Object.keys(L).filter(k=>L[k]==='연체');
+   return `<div class="kpis">${kpi('이번 달 청구할 수 있는 금액',won(sumBy(rows.filter(r=>r.x.ready),r=>r.x.total)),`${rows.filter(r=>r.x.ready).length}/${cs.length}곳 검침 끝남`,'a')}${kpi('지난달 미수금',won(sumBy(late,k=>S.d.lastAmt[k]||0)),`연체 ${late.length}곳`)}</div><div class="scroll"><table class="stack"><thead><tr><th>거래처</th><th>검침</th><th class="num">공급가</th><th class="num">부가세</th><th class="num">합계</th><th>상태</th><th></th></tr></thead><tbody>${rows.map(({c,x})=>`<tr class="click${c.id===flash?' just':''}" tabindex="0" data-act="open" data-k="invoice" data-id="${c.id}"><td data-l="거래처"><b>${esc(c.name)}</b></td><td data-l="검침" class="num">${x.read}/${x.ms.length}대</td><td data-l="공급가" class="num">${x.ready?won(x.sup):'-'}</td><td data-l="부가세" class="num">${x.ready?won(x.vat):'-'}</td><td data-l="합계" class="num"><b>${x.ready?won(x.total):'-'}</b></td><td data-l="상태">${tag(x.st)}</td><td>${x.st==='발행 전'?`<button class="btn s p" data-act="issue" data-id="${c.id}">발행</button>`:x.st==='발행'?`<button class="btn s" data-act="paid" data-id="${c.id}">입금 확인</button>`:''}</td></tr>`).join('')}</tbody></table></div><div class="box" style="margin-top:16px"><h3>지난달(${lastM}월) 입금</h3><ul class="list">${cs.map(c=>`<li><span class="grow">${esc(c.name)}</span>${L[c.id]==='연체'?`<span class="num">${won(S.d.lastAmt[c.id])}</span>${tag('연체')}<button class="btn s" data-act="lastpaid" data-id="${c.id}">입금 확인</button>`:tag('입금')}</li>`).join('')}</ul></div>`},
+  revenue(){const ins=installed(),bs=ins.map(bill).filter(Boolean),base=sumBy(ins,m=>plan(m.plan).base),over=sumBy(bs,b=>b.over),per=S.d.clients.map(c=>{const ms=S.d.devices.filter(m=>m.client===c.id);return{c,b:sumBy(ms,m=>plan(m.plan).base),o:sumBy(ms.map(bill).filter(Boolean),x=>x.over)}}),mx=Math.max(1,...per.map(x=>x.b+x.o));
+   return `<div class="kpis">${kpi('월 기본료 합계',won(base),'기기만 나가 있으면 매달')}${kpi('초과 사용료',won(over),`검침 끝난 ${bs.length}대 기준`,'a')}</div><div class="two"><div class="box"><h3>거래처별 매출 구성</h3>${per.map(x=>`<div class="row"><span>${esc(x.c.name)}</span><div class="track"><i style="width:${x.b/mx*100}%"></i><i class="a" style="width:${x.o/mx*100}%"></i></div><span class="num">${won(x.b+x.o)}</span></div>`).join('')}<p class="leg"><i></i>기본료 <i class="a"></i>초과 사용료 · 부가세 제외</p></div><div class="box"><h3>요금제별 기기</h3>${PLANS.map(p=>{const n=ins.filter(m=>m.plan===p.id).length;return row(p.name,n/ins.length,n+'대')}).join('')}<p class="sm mute">창고에 있는 기기는 돈을 벌지 못합니다. 지금 ${S.d.devices.length-ins.length}대가 창고에 있습니다.</p></div></div>`},
+  today(){const tk=S.d.tickets.filter(t=>t.tech===ME&&t.status!=='완료'),ms=S.d.devices.filter(m=>m.tech===ME&&m.client&&!m.cur);
+   return `<div class="two"><div class="box"><h3>A/S 출동 ${tk.length}건</h3><ul class="list">${tk.map(t=>`<li><span class="grow"><b>${esc(cname(t.client))}</b> · ${esc(devName(t.dev))}<br><small class="mute">${esc(t.issue)}</small></span><button class="btn s p" data-act="form" data-v="done" data-id="${t.id}">처리 완료</button></li>`).join('')||'<li class="mute">배정된 출동이 없습니다.</li>'}</ul></div><div class="box"><h3>${thisM}월 검침 ${ms.length}대</h3><ul class="list">${ms.map(m=>`<li><span class="grow"><b>${esc(cname(m.client))}</b> · ${esc(m.loc)}<br><small class="mute">${esc(m.model)}</small></span><button class="btn s p" data-act="form" data-v="meter" data-id="${m.id}">검침 입력</button></li>`).join('')||'<li class="mute">이번 달 검침을 다 했습니다.</li>'}</ul></div></div>`},
+  meter(){const ms=S.d.devices.filter(m=>m.tech===ME&&m.client);
+   return `<p class="sm mute" style="margin:0 0 10px">${ME} 기사 담당 기기 ${ms.length}대</p><div class="scroll"><table class="stack"><thead><tr><th>거래처 · 위치</th><th class="num">지난달 흑백 / 컬러</th><th class="num">이번 달 흑백 / 컬러</th><th class="num">사용량</th><th></th></tr></thead><tbody>${ms.map(m=>{const b=bill(m),locked=['발행','입금'].includes(inv(m.client).st);return `<tr class="${m.id===flash?'just':''}"><td data-l="거래처"><b>${esc(cname(m.client))}</b><br><small class="mute">${esc(m.loc)}</small></td><td data-l="지난달" class="num">${nf(m.prev.bw)} / ${nf(m.prev.col)}</td><td data-l="이번 달" class="num">${m.cur?`${nf(m.cur.bw)} / ${nf(m.cur.col)}`:'-'}</td><td data-l="사용량" class="num">${b?`${nf(b.bw)} / ${nf(b.col)}장`:'-'}</td><td>${locked?'<span class="tag">청구 완료</span>':`<button class="btn s${m.cur?'':' p'}" data-act="form" data-v="meter" data-id="${m.id}">${m.cur?'수정':'입력'}</button>`}</td></tr>`}).join('')}</tbody></table></div>`}},
+ DR:{
+  client(id){const c=byId(S.d.clients,id);if(!c)return'';const x=inv(id);
+   return `<small class="mute">거래처</small><h2>${esc(c.name)}</h2><dl class="kv"><dt>지역</dt><dd>${esc(c.area)}</dd><dt>담당자</dt><dd>${esc(c.contact)}</dd><dt>계약 기간</dt><dd>${c.start} ~ ${c.end}</dd><dt>${thisM}월 청구</dt><dd>${x.ready?won(x.total)+' ':''}${tag(x.st)}</dd><dt>${lastM}월 입금</dt><dd>${tag(S.d.last[id])}</dd></dl><h3>빌려준 기기 ${x.ms.length}대</h3><ul class="list">${x.ms.map(m=>`<li><span class="grow"><button class="lnk" data-act="open" data-k="device" data-id="${m.id}">${esc(m.model)}</button><br><small class="mute">${esc(m.loc)} · ${plan(m.plan).name}</small></span>${m.cur?'<span class="tag o">검침 완료</span>':'<span class="tag a">검침 남음</span>'}</li>`).join('')}</ul><button class="btn" data-act="open" data-k="invoice" data-id="${id}">청구 내역 보기</button>`},
+  device(id){const m=byId(S.d.devices,id);if(!m)return'';const p=plan(m.plan),b=bill(m),tk=S.d.tickets.filter(t=>t.dev===id);
+   return `<small class="mute">기기</small><h2>${esc(m.model)}</h2><dl class="kv"><dt>시리얼</dt><dd>${esc(m.serial)}</dd><dt>있는 곳</dt><dd>${esc(cname(m.client))} · ${esc(m.loc)}</dd><dt>요금제</dt><dd>${p?`${p.name} (월 ${won(p.base)})`:'없음 (창고)'}</dd><dt>담당 기사</dt><dd>${esc(m.tech||'-')}</dd></dl><h3>카운터</h3><div class="scroll"><table><thead><tr><th></th><th class="num">흑백</th><th class="num">컬러</th></tr></thead><tbody><tr><td>${lastM}월 검침</td><td class="num">${nf(m.prev.bw)}</td><td class="num">${nf(m.prev.col)}</td></tr><tr><td>${thisM}월 검침</td><td class="num">${m.cur?nf(m.cur.bw):'-'}</td><td class="num">${m.cur?nf(m.cur.col):'-'}</td></tr><tr><td><b>사용량</b></td><td class="num"><b>${b?nf(b.bw)+'장':'-'}</b></td><td class="num"><b>${b?nf(b.col)+'장':'-'}</b></td></tr></tbody></table></div><h3>A/S 기록 ${tk.length}건</h3><ul class="list">${tk.map(tkLi).join('')||'<li class="mute">없음</li>'}</ul>`},
+  invoice(id){const c=byId(S.d.clients,id),x=inv(id);
+   const lines=x.ms.map((m,i)=>{const b=x.bs[i],p=plan(m.plan);if(!b)return `<tr><td colspan="2"><b>${esc(m.model)}</b> · ${esc(m.loc)}<br><span class="tag a">검침 대기</span></td></tr>`;
+    return `<tr><td colspan="2"><b>${esc(m.model)}</b> · ${esc(m.loc)}</td></tr><tr><td>기본료 (${p.name})</td><td class="num">${won(p.base)}</td></tr><tr><td>흑백 ${nf(b.bw)}장 사용, 기본 ${nf(p.inBw)}장 넘은 ${nf(b.obw)}장 × ${p.rBw}원</td><td class="num">${won(b.obw*p.rBw)}</td></tr>${color(m)?`<tr><td>컬러 ${nf(b.col)}장 사용, 기본 ${nf(p.inCol)}장 넘은 ${nf(b.ocol)}장 × ${p.rCol}원</td><td class="num">${won(b.ocol*p.rCol)}</td></tr>`:''}`}).join('');
+   return `<small class="mute">${thisM}월 청구서</small><h2>${esc(c.name)}</h2><p class="sm mute">아래 숫자는 모두 검침 카운터에서 자동으로 계산됩니다.</p><div class="scroll"><table><tbody>${lines}</tbody><tfoot>${x.ready?`<tr><td>공급가</td><td class="num">${won(x.sup)}</td></tr><tr><td>부가세 10%</td><td class="num">${won(x.vat)}</td></tr><tr><td>청구 합계</td><td class="num">${won(x.total)}</td></tr>`:'<tr><td colspan="2">검침이 끝나야 합계가 나옵니다.</td></tr>'}</tfoot></table></div><p>${tag(x.st)}</p>`},
+  meter(id){const m=byId(S.d.devices,id);if(!m)return'';const cl=color(m);
+   return `<small class="mute">검침 입력</small><h2>${esc(cname(m.client))}</h2><p class="mute">${esc(m.model)} · ${esc(m.loc)}</p><form class="f" data-f="meter" data-id="${id}"><div class="g2"><label for="mb">이번 달 흑백 카운터<input id="mb" name="bw" type="number" inputmode="numeric" required data-live="meter" value="${m.cur?m.cur.bw:''}" placeholder="지난달 ${nf(m.prev.bw)}"></label>${cl?`<label for="mc">이번 달 컬러 카운터<input id="mc" name="col" type="number" inputmode="numeric" required data-live="meter" value="${m.cur?m.cur.col:''}" placeholder="지난달 ${nf(m.prev.col)}"></label>`:''}</div><p class="sm" id="mp">숫자를 넣으면 사용량과 금액이 바로 계산됩니다.</p><p class="err"></p><button class="btn p">저장</button></form>`},
+  done(id){const t=byId(S.d.tickets,id);if(!t)return'';return `<small class="mute">A/S 처리</small><h2>${esc(cname(t.client))}</h2><p class="mute">${esc(devName(t.dev))} · ${esc(t.issue)}</p><form class="f" data-f="done" data-id="${id}"><label for="dm">처리 내용<input id="dm" name="memo" required placeholder="예: 급지 롤러 교체"></label><button class="btn p">처리 완료</button></form>`},
+  newticket(){return `<small class="mute">새로 만들기</small><h2>A/S 접수</h2><form class="f" data-f="newticket"><label for="nd">어느 기기<select id="nd" name="dev">${installed().map(m=>`<option value="${m.id}">${esc(cname(m.client))} · ${esc(m.loc)} · ${esc(m.model.split(' ')[0])}</option>`).join('')}</select></label><label for="ni">증상<input id="ni" name="issue" required placeholder="예: 인쇄물에 줄이 생김"></label><button class="btn p">접수</button></form>`}},
+ I:{meter(el){const f=el.form,m=byId(S.d.devices,f.dataset.id),bw=+f.bw.value,col=f.col?+f.col.value:m.prev.col;if(!f.bw.value)return;const b=bill({...m,cur:{bw,col}});$('#mp').textContent=bw<m.prev.bw||col<m.prev.col?'지난달보다 작습니다.':`사용량 흑백 ${nf(b.bw)}장${color(m)?`, 컬러 ${nf(b.col)}장`:''} → 이 기기 ${thisM}월 금액 ${won(b.amt)} (부가세 별도)`}},
+ F:{
+  meter(v,f){const m=byId(S.d.devices,f.dataset.id),bw=+v.bw,col=v.col!==undefined?+v.col:m.prev.col;
+   if(!(bw>=m.prev.bw))return formErr(f,`흑백 카운터는 지난달 ${nf(m.prev.bw)}보다 작을 수 없습니다. 누적 숫자라 줄어들지 않습니다.`);
+   if(!(col>=m.prev.col))return formErr(f,`컬러 카운터는 지난달 ${nf(m.prev.col)}보다 작을 수 없습니다.`);
+   dr=null;flash=m.id;mut(()=>{m.cur={bw,col}},`${cname(m.client)} 검침을 저장했습니다. 회계 화면의 청구 금액이 바로 계산됩니다.`)},
+  done(v,f){const t=byId(S.d.tickets,f.dataset.id);dr=null;mut(()=>{t.status='완료';t.memo=v.memo.trim()},'처리 완료. 관리자 화면 A/S 목록에도 바로 반영됩니다.')},
+  newticket(v){const m=byId(S.d.devices,v.dev);dr=null;const id=nid('t');flash=id;mut(()=>{S.d.tickets.unshift({id,client:m.client,dev:m.id,issue:v.issue.trim(),date:TODAY,status:'접수',tech:'',memo:''})},'A/S를 접수했습니다. 표에서 기사를 배정해 보세요.')}},
+ C:{assign(el){const t=byId(S.d.tickets,el.dataset.id),n=el.value;flash=t.id;mut(()=>{t.tech=n;t.status=n?'배정':'접수'},!n?'배정을 취소했습니다.':n===ME?`${n} 기사에게 배정했습니다. 위쪽 탭을 현장 기사로 바꿔 확인해 보세요.`:`${n} 기사에게 배정했습니다. 그 기사의 휴대폰 화면에 뜹니다. (이 체험판의 기사 탭은 ${ME} 기사입니다)`)}},
+ A:{
+  issue(el,id){flash=id;mut(()=>{S.d.inv[id]='발행'},`${cname(id)} 청구서를 발행했습니다. 보통 이때 세금계산서와 청구 메일이 거래처로 나갑니다.`)},
+  paid(el,id){flash=id;mut(()=>{S.d.inv[id]='입금'},`${cname(id)} 입금을 확인했습니다. 돈이 들어오는 길 하나가 끝났습니다.`)},
+  lastpaid(el,id){mut(()=>{S.d.last[id]='입금'},`${cname(id)}의 지난달 미수금이 정리됐습니다.`)}}};
+boot();
+
+}
+</script>
+</body>
+</html>

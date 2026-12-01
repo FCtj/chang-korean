@@ -14,7 +14,8 @@ rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 
 // 회사 소개 (README · CNAME 은 빼고)
-for (const f of ['index.html', 'logo.svg', 'og.png', 'robots.txt', 'img']) cpSync(src(`site/needslab/${f}`), new URL(f, OUT), { recursive: true })
+// demo/ = 업무 시스템 체험관 (CRM · OA 렌탈 · 그룹웨어 · 인력관리, 2026-12 홈페이지 개편 — 입력은 보는 사람 브라우저에만)
+for (const f of ['index.html', 'logo.svg', 'og.png', 'robots.txt', 'img', 'demo']) cpSync(src(`site/needslab/${f}`), new URL(f, OUT), { recursive: true })
 writeFileSync(new URL('CNAME', OUT), 'needslab.co.kr\n')
 writeFileSync(new URL('.nojekyll', OUT), '')
 // 앱 개인정보처리방침 · 데이터 삭제 안내 (회사 공통 주소)
@@ -28,7 +29,7 @@ for (const ed of ['ja', 'en', 'lo']) cpSync(src(`dist-web/${ed}`), new URL(`${ed
 const day = new Date().toISOString().slice(0, 10)
 writeFileSync(
   new URL('sitemap.xml', OUT),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'ko/', 'ja/', 'en/', 'lo/'].map((p) => `  <url><loc>https://needslab.co.kr/${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'ko/', 'ja/', 'en/', 'lo/', 'demo/index.html'].map((p) => `  <url><loc>https://needslab.co.kr/${p}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`,
 )
 // 옛날 미리보기 주소(/needslab/)로 오면 맨 위로
 mkdirSync(new URL('needslab/', OUT))

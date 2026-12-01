@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인력관리 체험판 · NeedsLab</title>
+<meta name="description" content="채용부터 출퇴근, 급여까지 사람을 관리하는 프로그램입니다. 회사 인사담당, 구직자, 직원으로 바꿔 가며 보세요.">
+<meta name="theme-color" content="#1d2140">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday learning; calm, exact product mocks with a teacher's note beside each
+   IDEA a real business system seen through a browser window, logged in as different people
+   PICTURE the live working screen in the frame; a live flow map of the data in the notes
+   COLOUR white panels, oxford blue band #0b1f4b, magenta #e0115f for what matters; night #070f26
+   TYPE Red Hat Display 700 + Red Hat Text, Noto Sans KR for Hangul
+   LAYOUT blue band with title and role tabs; browser frame left, notes right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0d1a3a);--soft:light-dark(#f1f3f9,#13234b);--line:light-dark(#dce1ee,#24376c);--ink:light-dark(#0d1530,#e9edf8);--mute:light-dark(#56607c,#9ba7c8);--band:#0b1f4b;--acc:light-dark(#e0115f,#ff5a93);--blue:light-dark(#2350c4,#86a8ff);--ok:light-dark(#137a55,#4fd1a0);--hd:"Red Hat Display","Noto Sans KR",sans-serif;--tx:"Red Hat Text","Noto Sans KR",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--tx);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--hd);letter-spacing:-.02em;line-height:1.1;margin:0}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.top{background:var(--band);color:#fff;padding:clamp(22px,3vw,40px) max(4vw,16px) 0}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:8px 0 0;max-width:70ch;color:#c9d3ee}
+.layers{display:flex;gap:6px;margin-top:22px;overflow-x:auto}
+.layers button{flex:none;border:0;background:transparent;color:#c9d3ee;padding:12px 18px 14px;border-radius:10px 10px 0 0;cursor:pointer;text-align:left;min-height:44px}
+.layers b{display:block;font-family:var(--hd);font-size:17px;color:#fff}
+.layers span{font-size:13px}
+.layers button[aria-pressed=true]{background:var(--bg);color:var(--mute)}
+.layers button[aria-pressed=true] b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px max(4vw,16px) 48px;max-width:1480px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.frame{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.url{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap;overflow:hidden}
+.url svg{flex:none}
+#url{overflow:hidden;text-overflow:ellipsis}
+#url b{color:var(--acc)}
+.app{display:grid;grid-template-columns:170px minmax(0,1fr)}
+.tbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--hd);font-weight:700;font-size:18px}
+.logo i{font-style:normal;color:var(--acc)}
+.me{margin-left:auto;font-size:14px;color:var(--mute)}
+select,input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+.side{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.side button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;font-size:15px}
+.side button:hover{background:var(--soft)}
+.side button[aria-current=page]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:700}
+.main{padding:18px clamp(14px,2vw,24px) 24px}
+.vh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+.vh h2{font-size:28px}
+.vh p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
+.vh .btn{margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.s{min-height:38px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.btn.big{min-height:56px;font-size:18px;padding:10px 22px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side button{flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-family:var(--hd);font-size:clamp(22px,2.4vw,28px);white-space:nowrap}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi.a b{color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px}
+.box h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;background:var(--blue)}
+.track i.w{background:var(--ok)}.track i.l{background:var(--mute)}.track i.a{background:var(--acc)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.late{color:var(--acc);font-weight:700}
+.leg{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--blue)}.leg i.w{background:var(--ok)}.leg i.a{background:var(--acc)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+tfoot td{font-weight:700;border-bottom:0}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.a{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.tag.o{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.b{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{background:var(--soft);border-radius:10px;padding:10px;scroll-snap-align:start;min-height:240px}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.ch b{font-family:var(--hd);font-size:16px}
+.ch span{font-size:13px;color:var(--mute);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.card h4{font-size:15px;line-height:1.3;margin-bottom:4px}
+.card p{margin:0;font-size:13px;color:var(--mute)}
+.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.mv{display:flex;gap:4px}
+.mv button{width:40px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:18px}
+.empty{font-size:14px;color:var(--mute);margin:4px 2px}
+.just{animation:pop 1.4s ease-out}
+@keyframes pop{from{background:color-mix(in srgb,var(--acc) 22%,var(--panel))}to{background:var(--panel)}}
+@media(prefers-reduced-motion:reduce){.just{animation:none}}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li .grow{flex:1 1 12em}
+.lnk{border:0;background:none;color:var(--blue);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}
+.lnk.plain{color:inherit;text-decoration:none;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.notes{position:sticky;top:16px}
+@media(max-width:1020px){.notes{position:static}}
+.cap{font-size:14px;color:var(--mute);font-family:var(--tx);font-weight:700;letter-spacing:0;margin-bottom:8px}
+.map{display:grid;margin-bottom:20px}
+.nd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);text-align:left;min-height:48px;width:100%}
+.nd b{font-family:var(--hd);font-size:16px}
+.nd span{font-family:var(--hd);font-size:18px;font-variant-numeric:tabular-nums}
+.nd small{font-size:13px;opacity:.85;width:100%}
+.nd em{font-style:normal;font-size:14px;font-weight:700}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}
+.steps .nd{width:auto;min-height:0;padding:8px 12px;display:grid;gap:0}
+.steps>i{font-style:normal;color:var(--mute)}
+.nd.on{background:var(--band);color:#fff;border-color:var(--band)}
+.nd.ok{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.nd.no{background:color-mix(in srgb,var(--acc) 10%,var(--panel));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.nd.wait{border-style:dashed;color:var(--mute)}
+.lk{font-size:13px;color:var(--mute);padding:5px 0 5px 16px;border-left:2px solid var(--line);margin-left:22px}
+.notes h2{font-size:26px;margin-bottom:10px}
+.notes p{margin:0 0 10px}
+.terms{margin:14px 0}
+.terms dt{font-weight:700}
+.terms dd{margin:0 0 10px;color:var(--mute)}
+.cmp{background:color-mix(in srgb,var(--acc) 8%,var(--panel));border-radius:10px;padding:12px 14px;margin:14px 0 18px}
+.cmp p{margin:4px 0 0}
+.scrim{position:fixed;inset:0;background:rgba(5,10,30,.45);z-index:4}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);padding:18px 20px 32px;overflow-y:auto;z-index:5}
+.drawer .x{float:right}
+.drawer h2{font-size:24px;margin:6px 0 4px}
+.drawer h3{font-size:17px;margin:18px 0 8px}
+dl.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;margin:14px 0;align-items:center}
+dl.kv dt{color:var(--mute);font-size:14px}
+dl.kv dd{margin:0}
+.f{display:grid;gap:10px}
+.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.f .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.err{color:var(--acc);font-weight:700;font-size:14px;min-height:1px}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:6;width:max-content;max-width:calc(100% - 32px);font-size:15px}
+.toast button{background:none;border:1px solid #ffffff80;color:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;flex:none;min-height:38px}
+[hidden]{display:none!important}
+@media(max-width:600px){.layers button{padding:10px 12px 12px}.layers span{display:none}.dots{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}.f .g2{grid-template-columns:minmax(0,1fr)}}
+
+/* NeedsLab skin: cream and navy grounds, coral accent, Pretendard, soft round cards */
+:root{--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f4efe6,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--band:light-dark(#1d2140,#151829);--acc:light-dark(#d6375b,#ff6f8a);--blue:light-dark(#3e6ae1,#86a3ff);--ok:light-dark(#11806d,#3fd0b5);--hd:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--tx:var(--hd)}
+body{-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,h4{letter-spacing:-.025em}
+.top{background:var(--band)}
+.top h1{font-weight:800}
+.top h1 em{font-style:normal;background:linear-gradient(90deg,#ff5c7a,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:-6px 0 22px;font-size:14px}
+.topnav a{color:#c9cde4;text-decoration:none;padding:6px 0}
+.topnav a:hover{color:#fff}
+.topnav a[aria-current=page]{color:#fff;font-weight:700}
+.topnav .brand{font-weight:800;color:#fff;font-size:17px;margin-right:auto;letter-spacing:-.02em}
+.topnav .brand span{color:#c9cde4;font-weight:500;margin-left:4px;font-size:14px}
+.layers button{border-radius:16px 16px 0 0}
+.frame{border-radius:24px;box-shadow:0 18px 40px rgba(29,33,64,.08)}
+.box,.kpi,.col,.plan{border-radius:18px}
+.card{border-radius:14px}
+.btn,.tabs button,.toast button{border-radius:999px}
+.mv button{border-radius:50%}
+select,input,textarea{border-radius:12px}
+.url{background:var(--panel)}
+.nd{border-radius:16px}
+.cmp{border-radius:16px}
+.side button{border-radius:12px}
+.drawer{border-radius:24px 0 0 24px}
+.toast{border-radius:16px}
+.btn.p{box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 28%,transparent)}
+.sitefoot{max-width:1480px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.sitefoot a{color:inherit}
+@media(max-width:600px){.topnav{gap:4px 14px}.topnav .brand{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="topnav" aria-label="사이트"><a class="brand" href="../index.html"><svg viewBox="10 14 100 100" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="currentColor"/><circle cx="32" cy="31" r="11.5" fill="#FF6B4A"/><circle cx="88" cy="31" r="11.5" fill="currentColor"/></svg>NeedsLab<span>니즈랩</span></a><a href="index.html">업무 시스템 체험관</a><a href="crm.html">CRM</a><a href="oa-rental.html">OA 렌탈</a><a href="groupware.html">그룹웨어</a><a href="hr.html" aria-current="page">인력관리</a></nav>
+  <h1><em>인력관리</em> 체험판</h1>
+  <p>채용부터 출퇴근, 급여까지 사람을 관리하는 프로그램입니다. 회사 인사담당, 구직자, 직원으로 바꿔 가며 보세요.</p>
+  <nav class="layers" id="layers" aria-label="누구로 로그인할까"></nav>
+</header>
+<main class="wrap">
+  <section class="frame" aria-label="프로그램 화면">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/></svg><span id="url"></span></span></div>
+    <div id="screen"></div>
+  </section>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</main>
+<footer class="sitefoot"><span>© 2026 NeedsLab 니즈랩</span><span>모든 회사, 사람, 금액은 가상의 예시입니다. 입력한 내용은 이 브라우저에만 저장됩니다.</span><a href="index.html">체험관 처음으로</a><a href="../index.html">니즈랩 홈</a></footer>
+<div class="scrim" id="scrim" data-act="close" hidden></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=iso(new Date());
+const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const md=s=>{if(!s)return'';if(s===TODAY)return'오늘';const x=Math.round((new Date(s)-new Date(TODAY))/864e5);if(x===1)return'내일';if(x===-1)return'어제';return `${+s.slice(5,7)}월 ${+s.slice(8,10)}일`};
+const won=n=>Math.round(+n||0).toLocaleString('ko-KR')+'원';
+const nf=n=>Math.round(+n||0).toLocaleString('ko-KR');
+const mk=(k,rows)=>rows.map(r=>Object.fromEntries(k.map((x,i)=>[x,r[i]])));
+const byId=(a,id)=>a.find(x=>x.id===id);
+const sumBy=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let S,dr=null,toastT,flash=null;const undo=[];
+const nid=p=>p+(++S.d.seq);
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(APP.key));return v&&v.d?v:null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){}};
+const kpi=(l,v,s,c)=>`<div class="kpi ${c||''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+const row=(l,f,v,c)=>`<div class="row"><span>${esc(l)}</span><div class="track"><i class="${c||''}" style="width:${Math.max(0,Math.min(1,f))*100}%"></i></div><span class="num">${v}</span></div>`;
+const sel=(id,name,opts,v,extra)=>`<select id="${id}" name="${name}" ${extra||''}>${opts.map(([val,l])=>`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const role=()=>APP.roles.find(r=>r.id===S.role)||APP.roles[0];
+function mut(fn,msg){undo.push(JSON.stringify(S.d));if(undo.length>30)undo.shift();fn();save();render();if(msg)toast(msg,true)}
+function toast(msg,u){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${u&&undo.length?'<button data-act="undo">되돌리기</button>':''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6500)}
+function renderDrawer(){const d=$('#drawer'),s=$('#scrim');if(!dr||!APP.DR[dr.k]){d.hidden=s.hidden=true;return}d.innerHTML=`<button class="btn s x" data-act="close">닫기</button>${APP.DR[dr.k](dr.id)}`;d.hidden=s.hidden=false}
+function render(){const r=role();if(!r.views.some(v=>v[0]===S.view))S.view=r.views[0][0];
+ document.querySelectorAll('#layers button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.role)));
+ $('#url').innerHTML=APP.url();const n=APP.N[S.view],btn=typeof n.btn==='function'?n.btn():n.btn;
+ $('#screen').innerHTML=`<div class="app"><div class="tbar"><span class="logo">${APP.logo}</span><span class="me">${esc(r.who)}</span></div><nav class="side" aria-label="메뉴">${r.views.map(([k,l])=>`<button data-act="view" data-v="${k}"${k===S.view?' aria-current="page"':''}>${l}</button>`).join('')}</nav><div class="main"><div class="vh"><div><h2>${n.t}</h2><p>${n.one}</p></div>${btn?`<button class="btn p" data-act="form" data-v="${btn[0]}">${btn[1]}</button>`:''}</div>${APP.V[S.view]()}</div></div>`;
+ $('#notes').innerHTML=`<h3 class="cap">${APP.mapCap()}</h3><div class="map">${APP.map()}</div><h2>${n.h}</h2>${n.p.map(p=>`<p>${p}</p>`).join('')}${n.terms?`<dl class="terms">${n.terms.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${n.cmp?`<div class="cmp"><b>${n.cmpT||'알아두기'}</b><p>${n.cmp}</p></div>`:''}<button class="btn" data-act="reset">예시 데이터로 되돌리기</button>`;
+ renderDrawer();flash=null}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.matches('input,select,textarea'))return;const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id;
+ if(a==='role'){S.role=v;S.view=role().views[0][0];dr=null;if(APP.onRole)APP.onRole();save();render();toast(`${role().who} 화면입니다. 왼쪽 메뉴가 어떻게 달라졌는지 보세요.`)}
+ else if(a==='view'){S.view=v;dr=null;save();render()}
+ else if(a==='open'){dr={k:el.dataset.k,id};if(APP.onOpen)APP.onOpen(dr);renderDrawer()}
+ else if(a==='form'){dr={k:v,id:id||null};renderDrawer();setTimeout(()=>{const f=$('#drawer input:not([type=hidden]),#drawer select');if(f)f.focus()},0)}
+ else if(a==='close'){dr=null;renderDrawer()}
+ else if(a==='undo'){if(undo.length){S.d=JSON.parse(undo.pop());save();render();toast('되돌렸습니다.')}}
+ else if(a==='reset'){undo.push(JSON.stringify(S.d));S=Object.assign(APP.seed(),{role:S.role,view:S.view});dr=null;save();render();toast('예시 데이터로 되돌렸습니다.',true)}
+ else if(APP.A&&APP.A[a])APP.A[a](el,id,v)});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.act;if(a&&APP.C&&APP.C[a])APP.C[a](el)});
+document.addEventListener('input',e=>{const el=e.target,a=el.dataset.live;if(a&&APP.I&&APP.I[a])APP.I[a](el)});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f));if(e.submitter&&e.submitter.name)v[e.submitter.name]=e.submitter.value;if(APP.F[f.dataset.f])APP.F[f.dataset.f](v,f)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dr){dr=null;renderDrawer()}if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+const formErr=(f,msg)=>{const x=f.querySelector('.err');if(x)x.textContent=msg};
+function boot(){$('#layers').innerHTML=APP.roles.map(r=>`<button data-act="role" data-v="${r.id}"><b>${r.label}</b><span>${r.sub}</span></button>`).join('');
+ const start=d=>{S=(d&&d.d)?d:(load()||APP.seed());render()};
+ window.claude?.hot?.snapshot?.(()=>S);
+ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}
+
+const MINW=10320,MINM=2156880,R4={np:.0475,hi:.03595,lt:.1314,ei:.009};
+const fl=n=>Math.floor(n/10+1e-6)*10,taxRate=t=>t<2000000?.005:t<3000000?.015:t<4000000?.03:.045;
+const DOW='일월화수목금토',wd=s=>new Date(s+'T00:00:00').getDay(),dl=s=>`${+s.slice(5,7)}/${+s.slice(8,10)} (${DOW[wd(s)]})`,mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const pm=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d})(),PM=iso(pm).slice(0,7),PMn=pm.getMonth()+1,CM=TODAY.slice(0,7),CMn=+CM.slice(5,7);
+const PMend=(()=>{const d=new Date(pm);d.setMonth(d.getMonth()+1);d.setDate(0);return iso(d)})();
+const monthDays=ym=>{const[y,m]=ym.split('-').map(Number),o=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const s=`${y}-${pad(m)}-${pad(d)}`;if(wd(s)%6)o.push(s)}return o};
+const weekKey=s=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+function hrs(r){if(!r||!r.in||!r.out)return{base:0,over:0};const span=(mins(r.out)-mins(r.in))/60,brk=span>=8.5?1:span>=4.5?.5:0,w=Math.max(0,span-brk);return{base:Math.min(8,w),over:Math.max(0,w-8)}}
+function mh(e,ym){const rec=S.d.work[e.id]||{},days=Object.keys(rec).filter(s=>s.startsWith(ym)&&rec[s].out).sort();let base=0,over=0;const wk={};days.forEach(s=>{const h=hrs(rec[s]);base+=h.base;over+=h.over;wk[weekKey(s)]=(wk[weekKey(s)]||0)+h.base});const hol=Object.values(wk).reduce((a,w)=>a+(w>=15?Math.min(8,w/40*8):0),0);return{days:days.length,base:+base.toFixed(1),over:+over.toFixed(1),hol:+hol.toFixed(1)}}
+function slip(e){const w=mh(e,PM),items=e.type==='월급'?[['기본급',e.pay],['식대 (비과세)',200000]]:[[`기본 근무 ${w.base}시간 × ${nf(e.pay)}원`,Math.round(w.base*e.pay)],[`연장 근무 ${w.over}시간 × 1.5배`,Math.round(w.over*e.pay*1.5)],[`주휴수당 ${w.hol}시간`,Math.round(w.hol*e.pay)]];
+ const gross=sumBy(items,i=>i[1]),tax=gross-(e.type==='월급'?200000:0),hi=fl(tax*R4.hi),it=fl(tax*taxRate(tax));
+ const ded=[['국민연금 4.75%',fl(tax*R4.np)],['건강보험 3.595%',hi],['장기요양 (건강보험료의 13.14%)',fl(hi*R4.lt)],['고용보험 0.9%',fl(tax*R4.ei)],['소득세 (예시)',it],['지방소득세 (소득세의 10%)',fl(it*.1)]],dsum=sumBy(ded,d=>d[1]);return{w,items,gross,ded,dsum,net:gross-dsum}}
+const payees=()=>S.d.emps.filter(e=>e.joined<=PMend);
+const STG=['서류','면접','합격','불합격'],SEEK='조하린',EMP='e5';
+const job=id=>byId(S.d.jobs,id)||{title:'',type:'',pay:0};
+const payTxt=j=>j.type==='시급'?`시급 ${won(j.pay)}`:`월 ${won(j.pay)}`;
+const stTag=s=>`<span class="tag ${s==='합격'||s==='입사'?'o':s==='불합격'?'':s==='면접'?'b':'a'}">${s}</span>`;
+function slipHtml(e){const x=slip(e);return `<div class="scroll"><table><thead><tr><th>받는 돈 (지급)</th><th class="num">금액</th></tr></thead><tbody>${x.items.map(([l,v])=>`<tr><td>${l}</td><td class="num">${won(v)}</td></tr>`).join('')}<tr><td><b>지급 합계</b></td><td class="num"><b>${won(x.gross)}</b></td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>떼는 돈 (공제)</th><th class="num">금액</th></tr></thead><tbody>${x.ded.map(([l,v])=>`<tr><td>${l}</td><td class="num">${won(v)}</td></tr>`).join('')}<tr><td><b>공제 합계</b></td><td class="num"><b>${won(x.dsum)}</b></td></tr></tbody><tfoot><tr><td>실수령액</td><td class="num" style="color:var(--acc);font-size:20px">${won(x.net)}</td></tr></tfoot></table></div>${e.type==='시급'?`<p class="sm mute">${PMn}월 근무 ${x.w.days}일 기준. 주휴수당은 한 주 15시간 이상 일한 주마다 계산했습니다.</p>`:''}`}
+function punch(){const a=(S.d.work[EMP]||{})[TODAY];return `<div class="acts2"><button class="btn big p" data-act="pin"${a&&a.in?' disabled':''}>출근</button><button class="btn big" data-act="pout"${!a||!a.in||a.out?' disabled':''}>퇴근</button></div><p class="sm mute">${a&&a.in?`출근 ${a.in}${a.out?` · 퇴근 ${a.out}`:''}`:'오늘 기록 없음'}</p>`}
+const APP={key:'hr-v1',logo:'한빛물산 <i>인력관리</i>',
+ roles:[{id:'hr',label:'회사 인사담당',sub:'한소율 · 한빛물산',who:'한소율 · 인사 담당',views:[['hdash','대시보드'],['jobs','채용 공고'],['apps','지원자'],['emps','직원 명부'],['work','근무 기록'],['payroll','급여']]},{id:'seeker',label:'구직자',sub:'조하린',who:'조하린 · 구직자',views:[['find','공고 찾기'],['myapps','내 지원 현황']]},{id:'emp',label:'직원',sub:'윤하람 · 물류팀 시급직',who:'윤하람 · 물류팀 시급직',views:[['mywork','내 근무'],['payslip','내 급여명세서']]}],
+ url(){return S.role==='hr'?`https://hr.example/<b>company</b>/hanbit/${S.view}`:S.role==='seeker'?`https://hr.example/<b>jobs</b>/${S.view}`:`https://hr.example/<b>me</b>/${S.view}`},
+ seed(){const work={e5:{},e6:{}};monthDays(PM).forEach((s,i)=>{work.e5[s]={in:'09:00',out:wd(s)===5?'20:00':'18:00'};if(i!==2&&i!==9)work.e6[s]={in:i%4===0?'09:12':'08:58',out:'18:00'}});monthDays(CM).filter(s=>s<TODAY).forEach(s=>{work.e5[s]={in:'08:55',out:'18:00'};work.e6[s]={in:'09:00',out:'18:00'}});
+  return{role:'hr',view:'hdash',d:{seq:100,pay:'계산 전',work,
+  jobs:[{id:'j1',title:'물류센터 상하차·검수 (주간)',type:'시급',pay:12500,place:'인천 서구 물류센터',hours:'09:00–18:00, 주 5일',dept:'물류팀',status:'모집 중',posted:D(-6)},{id:'j2',title:'영업지원 사무직',type:'월급',pay:2800000,place:'서울 본사',hours:'09:00–18:00, 주 5일',dept:'영업팀',status:'모집 중',posted:D(-12)},{id:'j3',title:'주말 재고조사 단기',type:'시급',pay:11000,place:'인천 서구 물류센터',hours:'토·일 09:00–15:00',dept:'물류팀',status:'마감',posted:D(-30)}],
+  apps:[{id:'a1',job:'j1',name:'조하린',exp:'편의점 1년',stage:'서류',date:D(-1)},{id:'a2',job:'j1',name:'남궁현',exp:'택배 상하차 2년',stage:'면접',date:D(-4)},{id:'a3',job:'j1',name:'표지훈',exp:'경험 없음',stage:'서류',date:D(-2)},{id:'a4',job:'j2',name:'유다솜',exp:'사무보조 3년',stage:'면접',date:D(-7)},{id:'a5',job:'j2',name:'양지성',exp:'영업 1년',stage:'합격',date:D(-10)},{id:'a6',job:'j3',name:'추민아',exp:'재고조사 2회',stage:'불합격',date:D(-25)}],
+  emps:[{id:'e1',name:'이서연',dept:'영업팀',title:'팀장',type:'월급',pay:4200000,joined:'2021-03-02'},{id:'e2',name:'박지훈',dept:'영업팀',title:'사원',type:'월급',pay:3100000,joined:'2024-01-02'},{id:'e3',name:'오민재',dept:'영업팀',title:'사원',type:'월급',pay:2900000,joined:'2025-02-03'},{id:'e4',name:'강태오',dept:'물류팀',title:'팀장',type:'월급',pay:3800000,joined:'2020-07-01'},{id:'e5',name:'윤하람',dept:'물류팀',title:'시급직',type:'시급',pay:12500,joined:'2025-09-01'},{id:'e6',name:'남도윤',dept:'물류팀',title:'시급직',type:'시급',pay:12500,joined:'2026-05-04'}]}}},
+ mapCap(){return '사람이 지나가는 길'},
+ map(){const d=S.d,open=d.jobs.filter(j=>j.status==='모집 중').length,act=d.apps.filter(a=>['서류','면접','합격'].includes(a.stage)).length,hourly=d.emps.filter(e=>e.type==='시급'),h=sumBy(hourly,e=>{const x=mh(e,PM);return x.base+x.over});
+  const hl={hdash:'all',jobs:'job',find:'job',apps:'app',myapps:'app',emps:'emp',work:'work',mywork:'work',payroll:'pay',payslip:'pay'}[S.view];
+  return [['job','채용 공고',`모집 중 ${open}건`,'구직자가 보고 지원'],['app','지원자',`진행 중 ${act}명`,'합격하면 입사 처리'],['emp','직원',`${d.emps.length}명`,'매일 출퇴근을 찍음'],['work','근무 기록',`${PMn}월 시급직 ${Math.round(h)}시간`,'시간 × 시급, 월급은 그대로'],['pay',`${PMn}월 급여`,d.pay,'']].map(([k,l,v,lk])=>`<div class="nd${hl==='all'||hl===k?' on':''}"><b>${l}</b><span class="sm">${v}</span></div>${lk?`<div class="lk">${lk}</div>`:''}`).join('')},
+ N:{
+  hdash:{t:'대시보드',one:'채용과 급여가 어디까지 왔는지 봅니다.',h:'인력관리: 사람의 입구부터 월급까지',p:['인력관리 시스템은 사람이 회사에 들어오는 길(채용)과, 일하고 돈 받는 길(근태·급여)을 한곳에 묶습니다.','위쪽 탭에서 구직자, 직원으로 바꿔 보세요. 같은 데이터가 사람마다 다른 화면으로 보입니다.'],terms:[['HR 시스템','인사(Human Resources) 관리 프로그램. 채용, 인사 정보, 근태, 급여가 기본입니다.']]},
+  jobs:{t:'채용 공고',one:'사람을 구하는 공고를 올리고 관리합니다.',btn:['newjob','새 공고'],h:'채용 공고',p:['공고에는 하는 일, 급여, 근무 시간, 장소가 들어갑니다. 시급은 2026년 최저임금 10,320원보다 낮으면 안 됩니다. 낮게 넣어 보세요.','공고를 올리면 구직자 화면에 바로 보입니다. 마감하면 사라집니다.'],terms:[['최저임금 월 환산액','주 40시간 기준 한 달 209시간 × 10,320원 = 2,156,880원']]},
+  apps:{t:'지원자',one:'지원한 사람을 단계별로 옮기며 뽑습니다.',h:'지원자: 채용 파이프라인',p:['CRM의 영업 파이프라인과 같은 모양입니다. 서류 → 면접 → 합격 순으로 카드를 옮깁니다.','합격 카드의 \'입사 처리\'를 누르면 직원 명부로 넘어갑니다. CRM에서 리드를 고객으로 바꾸던 것과 같은 원리입니다. 구직자 탭의 조하린 님 카드를 옮긴 뒤 구직자 탭으로 가 보세요.'],terms:[['ATS','지원자 추적 시스템. 채용 쪽 프로그램을 따로 부르는 이름입니다.']]},
+  emps:{t:'직원 명부',one:'회사에서 일하는 사람의 기본 정보입니다.',h:'직원 명부',p:['이름, 부서, 입사일, 급여 방식(월급·시급)이 들어갑니다. 급여 계산은 이 정보에서 시작합니다.','이번 달에 들어온 사람은 다음 달 급여 계산부터 들어갑니다.'],terms:[['월급직과 시급직','월급직은 정해진 금액, 시급직은 일한 시간 × 시급으로 계산합니다.']]},
+  work:{t:'근무 기록',one:`${PMn}월 출퇴근 기록과 근무 시간입니다.`,h:'근무 기록: 급여의 재료',p:['시급직은 기록된 시간이 그대로 돈이 됩니다. 하루 8시간을 넘으면 연장근무로 1.5배를 줍니다(5명 이상 회사 기준).','근무 시간은 휴게 시간을 뺀 값입니다. 8시간 넘게 머물면 1시간, 4시간 반 넘으면 30분을 뺍니다. 줄을 누르면 날짜별 기록이 보입니다.'],terms:[['주휴수당','한 주에 15시간 이상, 정해진 날을 다 나오면 하루치를 더 주는 것. 여기서는 15시간 이상인 주만 단순하게 계산합니다.']]},
+  payroll:{t:'급여',one:`${PMn}월 근무로 ${CMn}월에 줄 급여를 계산합니다.`,h:'급여: 계산 → 확정 → 지급',p:['급여는 보통 한 달 일한 것을 다음 달에 줍니다. 그래서 지난달 기록으로 계산합니다.','지급 합계에서 4대보험과 세금을 빼면 실수령액입니다. 확정을 누르기 전에는 직원 화면에 명세서가 보이지 않습니다.'],terms:[['4대보험 (2026년 근로자 몫)','국민연금 4.75%, 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%'],['소득세','실제로는 국세청 간이세액표와 부양가족 수로 정합니다. 여기서는 단순한 예시 비율을 씁니다.'],['비과세 식대','월 20만 원까지는 세금과 4대보험을 떼지 않습니다.']]},
+  find:{t:'공고 찾기',one:'구직자가 보는 화면입니다.',h:'구직자 화면',p:['구직자는 회사 안의 정보는 못 보고, 공개된 공고만 봅니다.','지원하기를 누르면 회사 인사담당 화면의 지원자 칸에 바로 들어갑니다.']},
+  myapps:{t:'내 지원 현황',one:'내가 지원한 곳이 어디까지 갔는지 봅니다.',h:'내 지원 현황',p:['회사가 카드를 옮기면 여기 단계도 같이 바뀝니다. 같은 데이터를 회사와 구직자가 서로 다른 화면으로 보는 겁니다.']},
+  mywork:{t:'내 근무',one:'직원이 출퇴근을 찍고 기록을 봅니다.',h:'직원 화면: 내 근무',p:['출근, 퇴근 버튼이 휴대폰 출퇴근 기록기 역할을 합니다. 찍은 시간은 인사담당 화면의 근무 기록으로 그대로 갑니다.']},
+  payslip:{t:'내 급여명세서',one:'회사가 확정한 명세서를 봅니다.',h:'급여명세서 읽는 법',p:['위쪽 표가 받는 돈(지급), 아래쪽 표가 떼는 돈(공제)입니다. 지급 합계에서 공제 합계를 빼면 통장에 들어오는 실수령액입니다.','회사가 아직 확정하지 않았으면 비어 있습니다.']}},
+ V:{
+  hdash(){const d=S.d,act=d.apps.filter(a=>['서류','면접','합격'].includes(a.stage)),ps=payees().map(slip),mx=Math.max(1,...STG.map(s=>d.apps.filter(a=>a.stage===s).length));
+   return `<div class="kpis">${kpi('모집 중 공고',d.jobs.filter(j=>j.status==='모집 중').length+'건',`마감 ${d.jobs.filter(j=>j.status==='마감').length}건`)}${kpi('진행 중 지원자',act.length+'명',`면접 ${act.filter(a=>a.stage==='면접').length} · 합격 ${act.filter(a=>a.stage==='합격').length}`,'a')}${kpi('직원',d.emps.length+'명',`월급 ${d.emps.filter(e=>e.type==='월급').length} · 시급 ${d.emps.filter(e=>e.type==='시급').length}`)}${kpi(`${PMn}월 급여 실수령 합계`,won(sumBy(ps,x=>x.net)),d.pay)}</div><div class="two"><div class="box"><h3>지원자 단계</h3>${STG.map(s=>{const n=d.apps.filter(a=>a.stage===s).length;return row(s,n/mx,n+'명',s==='합격'?'w':s==='불합격'?'l':'')}).join('')}</div><div class="box"><h3>${PMn}월 급여 합계</h3>${row('지급',1,won(sumBy(ps,x=>x.gross)))}${row('공제',sumBy(ps,x=>x.dsum)/Math.max(1,sumBy(ps,x=>x.gross)),won(sumBy(ps,x=>x.dsum)),'a')}${row('실수령',sumBy(ps,x=>x.net)/Math.max(1,sumBy(ps,x=>x.gross)),won(sumBy(ps,x=>x.net)),'w')}<p class="sm mute">대상 ${ps.length}명 · 상태: ${d.pay}</p></div></div>`},
+  jobs(){return `<div class="scroll"><table class="stack"><thead><tr><th>공고</th><th>급여</th><th>장소 · 시간</th><th class="num">지원자</th><th>상태</th><th></th></tr></thead><tbody>${S.d.jobs.map(j=>`<tr class="${j.id===flash?'just':''}"><td data-l="공고"><b>${esc(j.title)}</b><br><small class="mute">${md(j.posted)} 올림 · ${esc(j.dept)}</small></td><td data-l="급여" class="num">${payTxt(j)}</td><td data-l="장소">${esc(j.place)}<br><small class="mute">${esc(j.hours)}</small></td><td data-l="지원자" class="num">${S.d.apps.filter(a=>a.job===j.id).length}명</td><td data-l="상태"><span class="tag ${j.status==='모집 중'?'a':''}">${j.status}</span></td><td><button class="btn s" data-act="toggle" data-id="${j.id}">${j.status==='모집 중'?'마감':'다시 열기'}</button></td></tr>`).join('')}</tbody></table></div>`},
+  apps(){return `<p class="sm mute" style="margin:0 0 10px">카드를 ‹ › 로 옮겨 보세요. 옆으로 밀면 불합격 칸이 있습니다.</p><div class="board">${STG.map((s,i)=>{const as=S.d.apps.filter(a=>a.stage===s);return `<div class="col"><div class="ch"><b>${s}</b><span>${as.length}명</span></div>${as.map(a=>`<div class="card${a.id===flash?' just':''}"><h4>${esc(a.name)}</h4><p>${esc(job(a.job).title)}</p><p>${esc(a.exp)} · ${md(a.date)} 지원</p><div class="ft">${s==='합격'?`<button class="btn s p" data-act="hire" data-id="${a.id}">입사 처리</button>`:'<span></span>'}<span class="mv">${i>0?`<button data-act="mv" data-id="${a.id}" data-d="-1" aria-label="이전 단계">‹</button>`:''}${i<STG.length-1?`<button data-act="mv" data-id="${a.id}" data-d="1" aria-label="다음 단계">›</button>`:''}</span></div></div>`).join('')||'<p class="empty">비어 있음</p>'}</div>`}).join('')}</div>${S.d.apps.some(a=>a.stage==='입사')?`<p class="sm mute">입사 처리된 사람: ${S.d.apps.filter(a=>a.stage==='입사').map(a=>esc(a.name)).join(', ')}</p>`:''}`},
+  emps(){return `<div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>부서 · 직책</th><th>급여 방식</th><th class="num">급여</th><th>입사일</th></tr></thead><tbody>${S.d.emps.map(e=>`<tr class="click${e.id===flash?' just':''}" tabindex="0" data-act="open" data-k="emp" data-id="${e.id}"><td data-l="이름"><b>${esc(e.name)}</b></td><td data-l="부서">${esc(e.dept)} · ${esc(e.title)}</td><td data-l="방식"><span class="tag ${e.type==='시급'?'b':''}">${e.type}</span></td><td data-l="급여" class="num">${e.type==='시급'?'시간당 ':'월 '}${won(e.pay)}</td><td data-l="입사일">${e.joined}${e.joined>PMend?' <span class="tag a">이번 달 입사</span>':''}</td></tr>`).join('')}</tbody></table></div>`},
+  work(){return `<div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>방식</th><th class="num">근무일</th><th class="num">기본 시간</th><th class="num">연장 시간</th><th class="num">주휴 시간</th></tr></thead><tbody>${S.d.emps.map(e=>{if(e.type==='월급')return `<tr><td data-l="이름"><b>${esc(e.name)}</b></td><td data-l="방식">월급</td><td colspan="4" class="mute sm">월급은 정해진 금액이라 시간으로 계산하지 않습니다</td></tr>`;const h=mh(e,PM);return `<tr class="click" tabindex="0" data-act="open" data-k="days" data-id="${e.id}"><td data-l="이름"><b>${esc(e.name)}</b></td><td data-l="방식"><span class="tag b">시급</span></td><td data-l="근무일" class="num">${h.days}일</td><td data-l="기본" class="num">${h.base}시간</td><td data-l="연장" class="num">${h.over}시간</td><td data-l="주휴" class="num">${h.hol}시간</td></tr>`}).join('')}</tbody></table></div><p class="sm mute">${PMn}월 평일 기준 예시입니다. 공휴일은 빼지 않았습니다.</p>`},
+  payroll(){const ps=payees().map(e=>({e,x:slip(e)})),st=S.d.pay;
+   return `<div class="acts2" style="margin:0 0 14px;align-items:center"><span class="tag ${st==='지급 완료'?'o':st==='확정'?'b':'a'}">${st}</span>${st==='계산 전'?'<button class="btn p" data-act="confirm">급여 확정</button><span class="sm mute">지금은 미리 보기입니다</span>':st==='확정'?'<button class="btn p" data-act="paid">지급 완료로 표시</button>':'<span class="sm mute">통장으로 보냈습니다</span>'}</div><div class="scroll"><table class="stack"><thead><tr><th>이름</th><th class="num">지급 합계</th><th class="num">공제 합계</th><th class="num">실수령</th></tr></thead><tbody>${ps.map(({e,x})=>`<tr class="click" tabindex="0" data-act="open" data-k="slip" data-id="${e.id}"><td data-l="이름"><b>${esc(e.name)}</b> <small class="mute">${e.type}</small></td><td data-l="지급" class="num">${won(x.gross)}</td><td data-l="공제" class="num">${won(x.dsum)}</td><td data-l="실수령" class="num"><b>${won(x.net)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>합계 ${ps.length}명</td><td class="num">${won(sumBy(ps,p=>p.x.gross))}</td><td class="num">${won(sumBy(ps,p=>p.x.dsum))}</td><td class="num">${won(sumBy(ps,p=>p.x.net))}</td></tr></tfoot></table></div>${S.d.emps.length>ps.length?`<p class="sm mute">이번 달 입사자 ${S.d.emps.length-ps.length}명은 다음 달 계산부터 들어갑니다.</p>`:''}<p class="sm mute">줄을 누르면 명세서가 열립니다.</p>`},
+  find(){const mine=S.d.apps.filter(a=>a.name===SEEK).map(a=>a.job),js=S.d.jobs.filter(j=>j.status==='모집 중');
+   return `<div class="two">${js.map(j=>`<div class="box"><h3>${esc(j.title)}</h3><p class="sm" style="margin:0 0 6px"><b>${payTxt(j)}</b></p><p class="sm mute" style="margin:0 0 12px">${esc(j.place)}<br>${esc(j.hours)}<br>${md(j.posted)} 올림</p>${mine.includes(j.id)?'<span class="tag o">지원함</span>':`<button class="btn p" data-act="form" data-v="apply" data-id="${j.id}">지원하기</button>`}</div>`).join('')||'<p class="empty">모집 중인 공고가 없습니다.</p>'}</div>`},
+  myapps(){const as=S.d.apps.filter(a=>a.name===SEEK);return `<ul class="list">${as.map(a=>`<li class="${a.id===flash?'just':''}"><span class="grow"><b>${esc(job(a.job).title)}</b><br><small class="mute">${md(a.date)} 지원 · ${esc(a.exp)}</small></span>${stTag(a.stage)}</li>`).join('')||'<li class="mute">아직 지원한 곳이 없습니다.</li>'}</ul><div class="box" style="margin-top:16px"><h3>단계 설명</h3><p class="sm" style="margin:0">서류 → 면접 → 합격 → 입사. 회사가 다음 단계로 옮길 때마다 여기 표시가 바뀝니다.</p></div>`},
+  mywork(){const e=byId(S.d.emps,EMP),rec=S.d.work[EMP]||{},days=monthDays(CM).filter(s=>s<=TODAY),h=mh(e,PM);
+   return `<div class="two"><div class="box"><h3>오늘</h3>${punch()}</div><div class="box"><h3>${PMn}월 근무 요약</h3>${row('기본',1,h.base+'시간')}${row('연장',h.over/Math.max(1,h.base),h.over+'시간','a')}${row('주휴',h.hol/Math.max(1,h.base),h.hol+'시간','w')}</div></div><div class="box" style="margin-top:18px"><h3>${CMn}월 출퇴근</h3><div class="scroll"><table class="stack"><thead><tr><th>날짜</th><th>출근</th><th>퇴근</th><th class="num">근무</th></tr></thead><tbody>${days.map(s=>{const r=rec[s],x=hrs(r);return `<tr><td data-l="날짜">${dl(s)}${s===TODAY?' 오늘':''}</td><td data-l="출근">${r&&r.in||'-'}</td><td data-l="퇴근">${r&&r.out||'-'}</td><td data-l="근무" class="num">${r&&r.out?(x.base+x.over)+'시간':'-'}</td></tr>`}).join('')}</tbody></table></div></div>`},
+  payslip(){const e=byId(S.d.emps,EMP);return S.d.pay==='계산 전'?`<div class="box"><h3>${PMn}월 명세서가 아직 없습니다</h3><p style="margin:0">회사가 급여를 확정하면 여기에 나타납니다. 위쪽 회사 인사담당 탭 → 급여에서 '급여 확정'을 눌러 보세요.</p></div>`:`<p class="sm mute" style="margin:0 0 10px">${PMn}월 근무분 · ${S.d.pay}</p>${slipHtml(e)}`}},
+ DR:{
+  emp(id){const e=byId(S.d.emps,id);if(!e)return'';const h=mh(e,PM);return `<small class="mute">직원</small><h2>${esc(e.name)}</h2><dl class="kv"><dt>부서</dt><dd>${esc(e.dept)} · ${esc(e.title)}</dd><dt>입사일</dt><dd>${e.joined}</dd><dt>급여 방식</dt><dd>${e.type} ${won(e.pay)}</dd>${e.type==='시급'?`<dt>${PMn}월 근무</dt><dd>${h.days}일 · 기본 ${h.base}시간 · 연장 ${h.over}시간</dd>`:''}</dl>${e.joined<=PMend?`<button class="btn" data-act="open" data-k="slip" data-id="${id}">${PMn}월 명세서 보기</button>`:'<p class="sm mute">이번 달 입사라 다음 달부터 급여 계산에 들어갑니다.</p>'}`},
+  days(id){const e=byId(S.d.emps,id),rec=S.d.work[id]||{},ds=monthDays(PM);return `<small class="mute">${PMn}월 근무 기록</small><h2>${esc(e.name)}</h2><div class="scroll"><table><thead><tr><th>날짜</th><th>출근</th><th>퇴근</th><th class="num">기본</th><th class="num">연장</th></tr></thead><tbody>${ds.map(s=>{const r=rec[s],x=hrs(r);return `<tr><td>${dl(s)}</td><td>${r?r.in:'<span class="tag a">결근</span>'}</td><td>${r?r.out:''}</td><td class="num">${r?x.base:''}</td><td class="num">${r&&x.over?x.over:''}</td></tr>`}).join('')}</tbody></table></div>`},
+  slip(id){const e=byId(S.d.emps,id);return `<small class="mute">${PMn}월 급여명세서 · ${S.d.pay}</small><h2>${esc(e.name)}</h2>${slipHtml(e)}`},
+  newjob(){return `<small class="mute">새로 만들기</small><h2>채용 공고</h2><form class="f" data-f="newjob"><label for="jt">제목<input id="jt" name="title" required placeholder="예: 물류센터 야간 검수"></label><div class="g2"><label for="jy">급여 방식${sel('jy','type',[['시급','시급'],['월급','월급']],'시급')}</label><label for="jp">금액 (원)<input id="jp" name="pay" type="number" min="0" step="10" required value="11000"></label></div><label for="jd">부서${sel('jd','dept',[['물류팀','물류팀'],['영업팀','영업팀'],['총무팀','총무팀']],'물류팀')}</label><label for="jl">장소<input id="jl" name="place" required value="인천 서구 물류센터"></label><label for="jh">근무 시간<input id="jh" name="hours" required value="22:00–07:00, 주 5일"></label><p class="err"></p><button class="btn p">공고 올리기</button></form>`},
+  apply(id){const j=job(id);return `<small class="mute">지원하기</small><h2>${esc(j.title)}</h2><p class="mute">${payTxt(j)} · ${esc(j.place)}</p><form class="f" data-f="apply" data-id="${id}"><label for="an">이름<input id="an" name="name" value="${SEEK}" readonly></label><label for="ae">경력 한 줄<input id="ae" name="exp" required placeholder="예: 편의점 1년"></label><button class="btn p">지원서 보내기</button></form>`}},
+ F:{
+  newjob(v,f){const pay=+v.pay;if(v.type==='시급'&&pay<MINW)return formErr(f,`2026년 최저시급 ${won(MINW)}보다 낮습니다. 이대로는 공고를 올릴 수 없습니다.`);if(v.type==='월급'&&pay<MINM)return formErr(f,`주 40시간 기준 최저임금 월 환산액 ${won(MINM)}보다 낮습니다.`);
+   const id=nid('j');dr=null;flash=id;mut(()=>{S.d.jobs.unshift({id,title:v.title.trim(),type:v.type,pay,place:v.place.trim(),hours:v.hours.trim(),dept:v.dept,status:'모집 중',posted:TODAY})},'공고를 올렸습니다. 구직자 탭에서 바로 보입니다.')},
+  apply(v,f){const id=nid('a');dr=null;flash=id;mut(()=>{S.d.apps.push({id,job:f.dataset.id,name:SEEK,exp:v.exp.trim(),stage:'서류',date:TODAY})},'지원했습니다. 회사 인사담당 탭의 지원자 \'서류\' 칸에 바로 들어갔습니다.')}},
+ A:{
+  mv(el,id){const a=byId(S.d.apps,id),i=STG.indexOf(a.stage)+(+el.dataset.d);if(i<0||i>=STG.length)return;flash=id;mut(()=>{a.stage=STG[i]},`${a.name} 님을 ${STG[i]} 단계로 옮겼습니다.${a.name===SEEK?' 구직자 탭에서도 바뀐 걸 볼 수 있습니다.':''}`)},
+  hire(el,id){const a=byId(S.d.apps,id),j=job(a.job),eid=nid('e');flash=eid;mut(()=>{S.d.emps.push({id:eid,name:a.name,dept:j.dept||'물류팀',title:j.type==='시급'?'시급직':'사원',type:j.type,pay:j.pay,joined:TODAY});a.stage='입사'},`${a.name} 님이 직원 명부에 들어갔습니다. 급여는 다음 달 계산부터 포함됩니다.`)},
+  toggle(el,id){const j=byId(S.d.jobs,id);flash=id;mut(()=>{j.status=j.status==='모집 중'?'마감':'모집 중'},j.status==='모집 중'?'마감했습니다. 구직자 화면에서 사라집니다.':'다시 열었습니다.')},
+  confirm(){mut(()=>{S.d.pay='확정'},'급여를 확정했습니다. 이제 직원 탭에서 명세서가 보입니다.')},
+  paid(){mut(()=>{S.d.pay='지급 완료'},'지급 완료로 표시했습니다. 실제로는 은행 이체 파일을 만들어 한 번에 보냅니다.')},
+  pin(){const t=nowHM();mut(()=>{(S.d.work[EMP]=S.d.work[EMP]||{})[TODAY]={in:t}},`출근 ${t} 기록. 인사담당 화면 근무 기록에도 들어갑니다.`)},
+  pout(){const t=nowHM();mut(()=>{S.d.work[EMP][TODAY].out=t},`퇴근 ${t} 기록.`)}}};
+boot();
+
+}
+</script>
+</body>
+</html>
