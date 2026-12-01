@@ -1,0 +1,1220 @@
+[
+{
+"e": "⭐",
+"n": 66,
+"file": "emoji_u2b50.svg",
+"name": "white medium star",
+"group": "E"
+},
+{
+"e": "🌏",
+"n": 34,
+"file": "emoji_u1f30f.svg",
+"name": "earth globe asia-australia",
+"group": "B"
+},
+{
+"e": "📸",
+"n": 31,
+"file": "emoji_u1f4f8.svg",
+"name": "camera with flash",
+"group": "D"
+},
+{
+"e": "✅",
+"n": 29,
+"file": "emoji_u2705.svg",
+"name": "white heavy check mark",
+"group": "D"
+},
+{
+"e": "✏️",
+"n": 24,
+"file": "emoji_u270f.svg",
+"name": "pencil",
+"group": "C"
+},
+{
+"e": "🎉",
+"n": 23,
+"file": "emoji_u1f389.svg",
+"name": "party popper",
+"group": "E"
+},
+{
+"e": "💬",
+"n": 22,
+"file": "emoji_u1f4ac.svg",
+"name": "speech balloon",
+"group": "A"
+},
+{
+"e": "✉️",
+"n": 22,
+"file": "emoji_u2709.svg",
+"name": "envelope",
+"group": "C"
+},
+{
+"e": "🏅",
+"n": 21,
+"file": "emoji_u1f3c5.svg",
+"name": "sports medal",
+"group": "E"
+},
+{
+"e": "🔒",
+"n": 21,
+"file": "emoji_u1f512.svg",
+"name": "lock",
+"group": "D"
+},
+{
+"e": "📚",
+"n": 20,
+"file": "emoji_u1f4da.svg",
+"name": "books",
+"group": "C"
+},
+{
+"e": "🏆",
+"n": 19,
+"file": "emoji_u1f3c6.svg",
+"name": "trophy",
+"group": "E"
+},
+{
+"e": "🙏",
+"n": 18,
+"file": "emoji_u1f64f.svg",
+"name": "person with folded hands",
+"group": "A"
+},
+{
+"e": "📷",
+"n": 17,
+"file": "emoji_u1f4f7.svg",
+"name": "camera",
+"group": "D"
+},
+{
+"e": "✨",
+"n": 15,
+"file": "emoji_u2728.svg",
+"name": "sparkles",
+"group": "E"
+},
+{
+"e": "💼",
+"n": 15,
+"file": "emoji_u1f4bc.svg",
+"name": "briefcase",
+"group": "F"
+},
+{
+"e": "🇰🇷",
+"n": 15,
+"file": "emoji_u1f1f0_1f1f7.svg",
+"name": "regional indicator symbol letter k + regional indicator symbol letter r",
+"group": "F"
+},
+{
+"e": "🎯",
+"n": 14,
+"file": "emoji_u1f3af.svg",
+"name": "direct hit",
+"group": "E"
+},
+{
+"e": "🔥",
+"n": 14,
+"file": "emoji_u1f525.svg",
+"name": "fire",
+"group": "E"
+},
+{
+"e": "🇱🇦",
+"n": 13,
+"file": "emoji_u1f1f1_1f1e6.svg",
+"name": "regional indicator symbol letter l + regional indicator symbol letter a",
+"group": "F"
+},
+{
+"e": "💪",
+"n": 13,
+"file": "emoji_u1f4aa.svg",
+"name": "flexed biceps",
+"group": "A"
+},
+{
+"e": "📝",
+"n": 13,
+"file": "emoji_u1f4dd.svg",
+"name": "memo",
+"group": "C"
+},
+{
+"e": "🎁",
+"n": 13,
+"file": "emoji_u1f381.svg",
+"name": "wrapped present",
+"group": "E"
+},
+{
+"e": "📮",
+"n": 12,
+"file": "emoji_u1f4ee.svg",
+"name": "postbox",
+"group": "C"
+},
+{
+"e": "🎓",
+"n": 11,
+"file": "emoji_u1f393.svg",
+"name": "graduation cap",
+"group": "C"
+},
+{
+"e": "👑",
+"n": 11,
+"file": "emoji_u1f451.svg",
+"name": "crown",
+"group": "E"
+},
+{
+"e": "♥",
+"n": 11,
+"file": "emoji_u2665.svg",
+"name": "black heart suit",
+"group": "E"
+},
+{
+"e": "👥",
+"n": 9,
+"file": "emoji_u1f465.svg",
+"name": "busts in silhouette",
+"group": "A"
+},
+{
+"e": "🇯🇵",
+"n": 9,
+"file": "emoji_u1f1ef_1f1f5.svg",
+"name": "regional indicator symbol letter j + regional indicator symbol letter p",
+"group": "F"
+},
+{
+"e": "🧪",
+"n": 9,
+"file": "emoji_u1f9ea.svg",
+"name": "test tube",
+"group": "C"
+},
+{
+"e": "🧩",
+"n": 9,
+"file": "emoji_u1f9e9.svg",
+"name": "jigsaw puzzle piece",
+"group": "C"
+},
+{
+"e": "🔖",
+"n": 9,
+"file": "emoji_u1f516.svg",
+"name": "bookmark",
+"group": "C"
+},
+{
+"e": "📱",
+"n": 9,
+"file": "emoji_u1f4f1.svg",
+"name": "mobile phone",
+"group": "D"
+},
+{
+"e": "☕",
+"n": 9,
+"file": "emoji_u2615.svg",
+"name": "hot beverage",
+"group": "B"
+},
+{
+"e": "👏",
+"n": 8,
+"file": "emoji_u1f44f.svg",
+"name": "clapping hands sign",
+"group": "A"
+},
+{
+"e": "🎪",
+"n": 8,
+"file": "emoji_u1f3aa.svg",
+"name": "circus tent",
+"group": "E"
+},
+{
+"e": "🎞️",
+"n": 8,
+"file": "emoji_u1f39e.svg",
+"name": "film frames",
+"group": "D"
+},
+{
+"e": "🔑",
+"n": 7,
+"file": "emoji_u1f511.svg",
+"name": "key",
+"group": "D"
+},
+{
+"e": "🐘",
+"n": 7,
+"file": "emoji_u1f418.svg",
+"name": "elephant",
+"group": "B"
+},
+{
+"e": "⚠️",
+"n": 7,
+"file": "emoji_u26a0.svg",
+"name": "warning sign",
+"group": "D"
+},
+{
+"e": "🌸",
+"n": 7,
+"file": "emoji_u1f338.svg",
+"name": "cherry blossom",
+"group": "B"
+},
+{
+"e": "🎀",
+"n": 7,
+"file": "emoji_u1f380.svg",
+"name": "ribbon",
+"group": "E"
+},
+{
+"e": "👆",
+"n": 7,
+"file": "emoji_u1f446.svg",
+"name": "white up pointing backhand index",
+"group": "A"
+},
+{
+"e": "🎲",
+"n": 7,
+"file": "emoji_u1f3b2.svg",
+"name": "game die",
+"group": "E"
+},
+{
+"e": "💾",
+"n": 7,
+"file": "emoji_u1f4be.svg",
+"name": "floppy disk",
+"group": "C"
+},
+{
+"e": "📤",
+"n": 7,
+"file": "emoji_u1f4e4.svg",
+"name": "outbox tray",
+"group": "C"
+},
+{
+"e": "🗑",
+"n": 7,
+"file": "emoji_u1f5d1.svg",
+"name": "wastebasket",
+"group": "D"
+},
+{
+"e": "📖",
+"n": 7,
+"file": "emoji_u1f4d6.svg",
+"name": "open book",
+"group": "C"
+},
+{
+"e": "🐰",
+"n": 6,
+"file": "emoji_u1f430.svg",
+"name": "rabbit face",
+"group": "B"
+},
+{
+"e": "🦊",
+"n": 6,
+"file": "emoji_u1f98a.svg",
+"name": "fox face",
+"group": "B"
+},
+{
+"e": "🥇",
+"n": 6,
+"file": "emoji_u1f947.svg",
+"name": "first place medal",
+"group": "E"
+},
+{
+"e": "🚫",
+"n": 6,
+"file": "emoji_u1f6ab.svg",
+"name": "no entry sign",
+"group": "D"
+},
+{
+"e": "🤖",
+"n": 6,
+"file": "emoji_u1f916.svg",
+"name": "robot face",
+"group": "A"
+},
+{
+"e": "🔊",
+"n": 6,
+"file": "emoji_u1f50a.svg",
+"name": "speaker with three sound waves",
+"group": "D"
+},
+{
+"e": "🔍",
+"n": 6,
+"file": "emoji_u1f50d.svg",
+"name": "left-pointing magnifying glass",
+"group": "D"
+},
+{
+"e": "💙",
+"n": 6,
+"file": "emoji_u1f499.svg",
+"name": "blue heart",
+"group": "E"
+},
+{
+"e": "🍜",
+"n": 5,
+"file": "emoji_u1f35c.svg",
+"name": "steaming bowl",
+"group": "B"
+},
+{
+"e": "✈️",
+"n": 5,
+"file": "emoji_u2708.svg",
+"name": "airplane",
+"group": "F"
+},
+{
+"e": "🏠",
+"n": 5,
+"file": "emoji_u1f3e0.svg",
+"name": "house building",
+"group": "F"
+},
+{
+"e": "⚡",
+"n": 5,
+"file": "emoji_u26a1.svg",
+"name": "high voltage sign",
+"group": "F"
+},
+{
+"e": "🐣",
+"n": 5,
+"file": "emoji_u1f423.svg",
+"name": "hatching chick",
+"group": "B"
+},
+{
+"e": "🐯",
+"n": 5,
+"file": "emoji_u1f42f.svg",
+"name": "tiger face",
+"group": "B"
+},
+{
+"e": "🐲",
+"n": 5,
+"file": "emoji_u1f432.svg",
+"name": "dragon face",
+"group": "B"
+},
+{
+"e": "🛠️",
+"n": 5,
+"file": "emoji_u1f6e0.svg",
+"name": "hammer and wrench",
+"group": "D"
+},
+{
+"e": "📘",
+"n": 5,
+"file": "emoji_u1f4d8.svg",
+"name": "blue book",
+"group": "C"
+},
+{
+"e": "🚩",
+"n": 5,
+"file": "emoji_u1f6a9.svg",
+"name": "triangular flag on post",
+"group": "F"
+},
+{
+"e": "🙋",
+"n": 5,
+"file": "emoji_u1f64b.svg",
+"name": "happy person raising one hand",
+"group": "A"
+},
+{
+"e": "🥈",
+"n": 5,
+"file": "emoji_u1f948.svg",
+"name": "second place medal",
+"group": "E"
+},
+{
+"e": "💰",
+"n": 5,
+"file": "emoji_u1f4b0.svg",
+"name": "money bag",
+"group": "E"
+},
+{
+"e": "🔁",
+"n": 5,
+"file": "emoji_u1f501.svg",
+"name": "clockwise rightwards and leftwards open circle arrows",
+"group": "D"
+},
+{
+"e": "❓",
+"n": 4,
+"file": "emoji_u2753.svg",
+"name": "black question mark ornament",
+"group": "D"
+},
+{
+"e": "🏫",
+"n": 4,
+"file": "emoji_u1f3eb.svg",
+"name": "school",
+"group": "C"
+},
+{
+"e": "🎤",
+"n": 4,
+"file": "emoji_u1f3a4.svg",
+"name": "microphone",
+"group": "D"
+},
+{
+"e": "🌱",
+"n": 4,
+"file": "emoji_u1f331.svg",
+"name": "seedling",
+"group": "B"
+},
+{
+"e": "💕",
+"n": 4,
+"file": "emoji_u1f495.svg",
+"name": "two hearts",
+"group": "E"
+},
+{
+"e": "🗣️",
+"n": 4,
+"file": "emoji_u1f5e3.svg",
+"name": "speaking head in silhouette",
+"group": "A"
+},
+{
+"e": "💖",
+"n": 4,
+"file": "emoji_u1f496.svg",
+"name": "sparkling heart",
+"group": "E"
+},
+{
+"e": "💫",
+"n": 4,
+"file": "emoji_u1f4ab.svg",
+"name": "dizzy symbol",
+"group": "E"
+},
+{
+"e": "📊",
+"n": 4,
+"file": "emoji_u1f4ca.svg",
+"name": "bar chart",
+"group": "C"
+},
+{
+"e": "💡",
+"n": 4,
+"file": "emoji_u1f4a1.svg",
+"name": "electric light bulb",
+"group": "D"
+},
+{
+"e": "📋",
+"n": 4,
+"file": "emoji_u1f4cb.svg",
+"name": "clipboard",
+"group": "C"
+},
+{
+"e": "❌",
+"n": 4,
+"file": "emoji_u274c.svg",
+"name": "cross mark",
+"group": "D"
+},
+{
+"e": "🥉",
+"n": 4,
+"file": "emoji_u1f949.svg",
+"name": "third place medal",
+"group": "E"
+},
+{
+"e": "🎨",
+"n": 4,
+"file": "emoji_u1f3a8.svg",
+"name": "artist palette",
+"group": "E"
+},
+{
+"e": "🇹🇭",
+"n": 3,
+"file": "emoji_u1f1f9_1f1ed.svg",
+"name": "regional indicator symbol letter t + regional indicator symbol letter h",
+"group": "F"
+},
+{
+"e": "🇻🇳",
+"n": 3,
+"file": "emoji_u1f1fb_1f1f3.svg",
+"name": "regional indicator symbol letter v + regional indicator symbol letter n",
+"group": "F"
+},
+{
+"e": "❤️",
+"n": 3,
+"file": "emoji_u2764.svg",
+"name": "heavy black heart",
+"group": "E"
+},
+{
+"e": "📗",
+"n": 3,
+"file": "emoji_u1f4d7.svg",
+"name": "green book",
+"group": "C"
+},
+{
+"e": "👍",
+"n": 3,
+"file": "emoji_u1f44d.svg",
+"name": "thumbs up sign",
+"group": "A"
+},
+{
+"e": "👨‍👩‍👧",
+"n": 3,
+"file": "emoji_u1f468_200d_1f469_200d_1f467.svg",
+"name": "man + woman + girl",
+"group": "A"
+},
+{
+"e": "🖼️",
+"n": 3,
+"file": "emoji_u1f5bc.svg",
+"name": "frame with picture",
+"group": "F"
+},
+{
+"e": "⏱️",
+"n": 3,
+"file": "emoji_u23f1.svg",
+"name": "stopwatch",
+"group": "D"
+},
+{
+"e": "🛍️",
+"n": 3,
+"file": "emoji_u1f6cd.svg",
+"name": "shopping bags",
+"group": "F"
+},
+{
+"e": "☁️",
+"n": 3,
+"file": "emoji_u2601.svg",
+"name": "cloud",
+"group": "B"
+},
+{
+"e": "👤",
+"n": 3,
+"file": "emoji_u1f464.svg",
+"name": "bust in silhouette",
+"group": "A"
+},
+{
+"e": "🇲🇳",
+"n": 2,
+"file": "emoji_u1f1f2_1f1f3.svg",
+"name": "regional indicator symbol letter m + regional indicator symbol letter n",
+"group": "F"
+},
+{
+"e": "🇱🇧",
+"n": 2,
+"file": "emoji_u1f1f1_1f1e7.svg",
+"name": "regional indicator symbol letter l + regional indicator symbol letter b",
+"group": "F"
+},
+{
+"e": "😂",
+"n": 2,
+"file": "emoji_u1f602.svg",
+"name": "face with tears of joy",
+"group": "A"
+},
+{
+"e": "🧳",
+"n": 2,
+"file": "emoji_u1f9f3.svg",
+"name": "luggage",
+"group": "F"
+},
+{
+"e": "🎒",
+"n": 2,
+"file": "emoji_u1f392.svg",
+"name": "school satchel",
+"group": "F"
+},
+{
+"e": "🌲",
+"n": 2,
+"file": "emoji_u1f332.svg",
+"name": "evergreen tree",
+"group": "B"
+},
+{
+"e": "🎊",
+"n": 2,
+"file": "emoji_u1f38a.svg",
+"name": "confetti ball",
+"group": "E"
+},
+{
+"e": "💯",
+"n": 2,
+"file": "emoji_u1f4af.svg",
+"name": "hundred points symbol",
+"group": "E"
+},
+{
+"e": "🍰",
+"n": 2,
+"file": "emoji_u1f370.svg",
+"name": "shortcake",
+"group": "B"
+},
+{
+"e": "🧭",
+"n": 2,
+"file": "emoji_u1f9ed.svg",
+"name": "compass",
+"group": "D"
+},
+{
+"e": "📍",
+"n": 2,
+"file": "emoji_u1f4cd.svg",
+"name": "round pushpin",
+"group": "C"
+},
+{
+"e": "🩺",
+"n": 2,
+"file": "emoji_u1fa7a.svg",
+"name": "stethoscope",
+"group": "D"
+},
+{
+"e": "🐞",
+"n": 2,
+"file": "emoji_u1f41e.svg",
+"name": "lady beetle",
+"group": "B"
+},
+{
+"e": "🇺🇸",
+"n": 2,
+"file": "emoji_u1f1fa_1f1f8.svg",
+"name": "regional indicator symbol letter u + regional indicator symbol letter s",
+"group": "F"
+},
+{
+"e": "📅",
+"n": 2,
+"file": "emoji_u1f4c5.svg",
+"name": "calendar",
+"group": "C"
+},
+{
+"e": "📈",
+"n": 2,
+"file": "emoji_u1f4c8.svg",
+"name": "chart with upwards trend",
+"group": "C"
+},
+{
+"e": "📣",
+"n": 2,
+"file": "emoji_u1f4e3.svg",
+"name": "cheering megaphone",
+"group": "D"
+},
+{
+"e": "🔄",
+"n": 2,
+"file": "emoji_u1f504.svg",
+"name": "anticlockwise downwards and upwards open circle arrows",
+"group": "D"
+},
+{
+"e": "📕",
+"n": 2,
+"file": "emoji_u1f4d5.svg",
+"name": "closed book",
+"group": "C"
+},
+{
+"e": "🤔",
+"n": 2,
+"file": "emoji_u1f914.svg",
+"name": "thinking face",
+"group": "A"
+},
+{
+"e": "⚖️",
+"n": 2,
+"file": "emoji_u2696.svg",
+"name": "scales",
+"group": "C"
+},
+{
+"e": "👀",
+"n": 2,
+"file": "emoji_u1f440.svg",
+"name": "eyes",
+"group": "A"
+},
+{
+"e": "🎟️",
+"n": 2,
+"file": "emoji_u1f39f.svg",
+"name": "admission tickets",
+"group": "E"
+},
+{
+"e": "🌙",
+"n": 2,
+"file": "emoji_u1f319.svg",
+"name": "crescent moon",
+"group": "B"
+},
+{
+"e": "🇬🇧",
+"n": 2,
+"file": "emoji_u1f1ec_1f1e7.svg",
+"name": "regional indicator symbol letter g + regional indicator symbol letter b",
+"group": "F"
+},
+{
+"e": "🗨️",
+"n": 1,
+"file": "emoji_u1f5e8.svg",
+"name": "left speech bubble",
+"group": "A"
+},
+{
+"e": "💭",
+"n": 1,
+"file": "emoji_u1f4ad.svg",
+"name": "thought balloon",
+"group": "A"
+},
+{
+"e": "🏭",
+"n": 1,
+"file": "emoji_u1f3ed.svg",
+"name": "factory",
+"group": "F"
+},
+{
+"e": "🍻",
+"n": 1,
+"file": "emoji_u1f37b.svg",
+"name": "clinking beer mugs",
+"group": "B"
+},
+{
+"e": "🏛️",
+"n": 1,
+"file": "emoji_u1f3db.svg",
+"name": "classical building",
+"group": "F"
+},
+{
+"e": "💎",
+"n": 1,
+"file": "emoji_u1f48e.svg",
+"name": "gem stone",
+"group": "E"
+},
+{
+"e": "🐃",
+"n": 1,
+"file": "emoji_u1f403.svg",
+"name": "water buffalo",
+"group": "B"
+},
+{
+"e": "🐎",
+"n": 1,
+"file": "emoji_u1f40e.svg",
+"name": "horse",
+"group": "B"
+},
+{
+"e": "🐕",
+"n": 1,
+"file": "emoji_u1f415.svg",
+"name": "dog",
+"group": "B"
+},
+{
+"e": "🦅",
+"n": 1,
+"file": "emoji_u1f985.svg",
+"name": "eagle",
+"group": "B"
+},
+{
+"e": "🌟",
+"n": 1,
+"file": "emoji_u1f31f.svg",
+"name": "glowing star",
+"group": "E"
+},
+{
+"e": "🥳",
+"n": 1,
+"file": "emoji_u1f973.svg",
+"name": "face with party horn and party hat",
+"group": "A"
+},
+{
+"e": "🌷",
+"n": 1,
+"file": "emoji_u1f337.svg",
+"name": "tulip",
+"group": "B"
+},
+{
+"e": "🍀",
+"n": 1,
+"file": "emoji_u1f340.svg",
+"name": "four leaf clover",
+"group": "B"
+},
+{
+"e": "🌈",
+"n": 1,
+"file": "emoji_u1f308.svg",
+"name": "rainbow",
+"group": "B"
+},
+{
+"e": "🦋",
+"n": 1,
+"file": "emoji_u1f98b.svg",
+"name": "butterfly",
+"group": "B"
+},
+{
+"e": "💗",
+"n": 1,
+"file": "emoji_u1f497.svg",
+"name": "growing heart",
+"group": "E"
+},
+{
+"e": "🍓",
+"n": 1,
+"file": "emoji_u1f353.svg",
+"name": "strawberry",
+"group": "B"
+},
+{
+"e": "😎",
+"n": 1,
+"file": "emoji_u1f60e.svg",
+"name": "smiling face with sunglasses",
+"group": "A"
+},
+{
+"e": "🥰",
+"n": 1,
+"file": "emoji_u1f970.svg",
+"name": "smiling face with smiling eyes and three hearts",
+"group": "A"
+},
+{
+"e": "🤩",
+"n": 1,
+"file": "emoji_u1f929.svg",
+"name": "grinning face with star eyes",
+"group": "A"
+},
+{
+"e": "🤓",
+"n": 1,
+"file": "emoji_u1f913.svg",
+"name": "nerd face",
+"group": "A"
+},
+{
+"e": "✌️",
+"n": 1,
+"file": "emoji_u270c.svg",
+"name": "victory hand",
+"group": "A"
+},
+{
+"e": "🙌",
+"n": 1,
+"file": "emoji_u1f64c.svg",
+"name": "person raising both hands in celebration",
+"group": "A"
+},
+{
+"e": "🌐",
+"n": 1,
+"file": "emoji_u1f310.svg",
+"name": "globe with meridians",
+"group": "B"
+},
+{
+"e": "🔧",
+"n": 1,
+"file": "emoji_u1f527.svg",
+"name": "wrench",
+"group": "D"
+},
+{
+"e": "📌",
+"n": 1,
+"file": "emoji_u1f4cc.svg",
+"name": "pushpin",
+"group": "C"
+},
+{
+"e": "🔗",
+"n": 1,
+"file": "emoji_u1f517.svg",
+"name": "link symbol",
+"group": "D"
+},
+{
+"e": "🃏",
+"n": 1,
+"file": "emoji_u1f0cf.svg",
+"name": "playing card black joker",
+"group": "E"
+},
+{
+"e": "📦",
+"n": 1,
+"file": "emoji_u1f4e6.svg",
+"name": "package",
+"group": "C"
+},
+{
+"e": "✔️",
+"n": 1,
+"file": "emoji_u2714.svg",
+"name": "heavy check mark",
+"group": "D"
+},
+{
+"e": "📬",
+"n": 1,
+"file": "emoji_u1f4ec.svg",
+"name": "open mailbox with raised flag",
+"group": "C"
+},
+{
+"e": "🔇",
+"n": 1,
+"file": "emoji_u1f507.svg",
+"name": "speaker with cancellation stroke",
+"group": "D"
+},
+{
+"e": "⏰",
+"n": 1,
+"file": "emoji_u23f0.svg",
+"name": "alarm clock",
+"group": "D"
+},
+{
+"e": "👈",
+"n": 1,
+"file": "emoji_u1f448.svg",
+"name": "white left pointing backhand index",
+"group": "A"
+},
+{
+"e": "⭕",
+"n": 1,
+"file": "emoji_u2b55.svg",
+"name": "heavy large circle",
+"group": "D"
+},
+{
+"e": "🗳️",
+"n": 1,
+"file": "emoji_u1f5f3.svg",
+"name": "ballot box with ballot",
+"group": "C"
+},
+{
+"e": "📜",
+"n": 1,
+"file": "emoji_u1f4dc.svg",
+"name": "scroll",
+"group": "C"
+},
+{
+"e": "🗺️",
+"n": 1,
+"file": "emoji_u1f5fa.svg",
+"name": "world map",
+"group": "D"
+},
+{
+"e": "🎎",
+"n": 1,
+"file": "emoji_u1f38e.svg",
+"name": "japanese dolls",
+"group": "E"
+},
+{
+"e": "🙈",
+"n": 1,
+"file": "emoji_u1f648.svg",
+"name": "see-no-evil monkey",
+"group": "A"
+},
+{
+"e": "😊",
+"n": 1,
+"file": "emoji_u1f60a.svg",
+"name": "smiling face with smiling eyes",
+"group": "A"
+},
+{
+"e": "🙂",
+"n": 1,
+"file": "emoji_u1f642.svg",
+"name": "slightly smiling face",
+"group": "A"
+},
+{
+"e": "🦷",
+"n": 1,
+"file": "emoji_u1f9b7.svg",
+"name": "tooth",
+"group": "B"
+},
+{
+"e": "⚙️",
+"n": 1,
+"file": "emoji_u2699.svg",
+"name": "gear",
+"group": "D"
+},
+{
+"e": "⏳",
+"n": 1,
+"file": "emoji_u23f3.svg",
+"name": "hourglass with flowing sand",
+"group": "D"
+},
+{
+"e": "🛡️",
+"n": 1,
+"file": "emoji_u1f6e1.svg",
+"name": "shield",
+"group": "D"
+},
+{
+"e": "👩",
+"n": 1,
+"file": "emoji_u1f469.svg",
+"name": "woman",
+"group": "A"
+},
+{
+"e": "👨",
+"n": 1,
+"file": "emoji_u1f468.svg",
+"name": "man",
+"group": "A"
+},
+{
+"e": "🥤",
+"n": 1,
+"file": "emoji_u1f964.svg",
+"name": "cup with straw",
+"group": "B"
+},
+{
+"e": "📄",
+"n": 1,
+"file": "emoji_u1f4c4.svg",
+"name": "page facing up",
+"group": "C"
+},
+{
+"e": "📰",
+"n": 1,
+"file": "emoji_u1f4f0.svg",
+"name": "newspaper",
+"group": "C"
+},
+{
+"e": "🔰",
+"n": 1,
+"file": "emoji_u1f530.svg",
+"name": "japanese symbol for beginner",
+"group": "E"
+},
+{
+"e": "🔐",
+"n": 1,
+"file": "emoji_u1f510.svg",
+"name": "closed lock with key",
+"group": "D"
+}
+]

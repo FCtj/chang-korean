@@ -35,11 +35,13 @@
   --pop: 0 5px 0 var(--line);
   --glow: 0 12px 28px rgba(236, 95, 142, 0.14);
 
-  --font-cute: 'Fredoka', 'Jua', 'Noto Sans Lao Looped', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --font-body: 'Noto Sans Lao Looped', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-  --font-ko: 'Jua', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
-  --font-lo: 'Noto Sans Lao Looped', 'Noto Sans Lao', 'Phetsarath OT', 'Lao UI', system-ui, sans-serif;
-  --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --font-cute: 'ChangEmoji', 'Fredoka', 'Jua', 'Noto Sans Lao Looped', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-body: 'ChangEmoji', 'Noto Sans Lao Looped', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-ko: 'ChangEmoji', 'Jua', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font-lo: 'ChangEmoji', 'Noto Sans Lao Looped', 'Noto Sans Lao', 'Phetsarath OT', 'Lao UI', system-ui, sans-serif;
+  /* 화면 이모티콘 = 직접 그린 Chang 이모티콘(src/chang-emoji.css)이 먼저 · 단어 카드 그림 = 기기 이모티콘 그대로 (--font-word-emoji) */
+  --font-emoji: 'ChangEmoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --font-word-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 
   --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
@@ -691,7 +693,7 @@ button:disabled {
 .continue-emojis {
   display: flex;
   gap: 4px;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.45rem;
   min-width: 0;
 }
@@ -924,7 +926,7 @@ button:disabled {
   display: flex;
   justify-content: center;
   gap: 8px;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 2rem;
 }
 .round-hero-emojis span {
@@ -1118,7 +1120,7 @@ button:disabled {
 .set-emojis {
   display: flex;
   gap: 6px;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.45rem;
 }
 .set-words {
@@ -1315,7 +1317,7 @@ button:disabled {
   margin-bottom: 4px;
 }
 .flash-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: clamp(84px, 26vw, 112px);
   line-height: 1;
   animation: bounce-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
@@ -1385,7 +1387,7 @@ button:disabled {
 .interlude-emojis {
   display: flex;
   gap: 8px;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 2.1rem;
 }
 .interlude-emojis span {
@@ -1535,7 +1537,7 @@ button:disabled {
   line-height: 1.5;
 }
 .prompt-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 86px;
   line-height: 1.1;
 }
@@ -1591,7 +1593,7 @@ button:disabled {
   min-height: 112px;
 }
 .opt-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.8rem;
   flex: none;
 }
@@ -1663,7 +1665,7 @@ button:disabled {
   gap: 12px;
 }
 .feedback-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 2.4rem;
 }
 .feedback-text {
@@ -1738,7 +1740,7 @@ button:disabled {
   gap: 10px;
 }
 .wrong-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.6rem;
 }
 .result-actions {
@@ -1942,7 +1944,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 3px;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.25rem;
   text-align: center;
   background: #fffafc;
@@ -2255,7 +2257,7 @@ button:disabled {
 }
 .wl-emoji {
   grid-area: emoji;
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.3rem;
   line-height: 1;
 }
@@ -2367,7 +2369,7 @@ button:disabled {
   text-decoration: line-through;
 }
 .iw-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
 }
 
 /* ── 회차 화면: 묶음별 단어 목록 ── */
@@ -2413,7 +2415,7 @@ button:disabled {
   background: var(--c-soft);
 }
 .mw-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.15rem;
 }
 .mw-ko {
@@ -2639,7 +2641,7 @@ button:disabled {
   transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.2s, border-color 0.2s;
 }
 .wchip-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.5rem;
   line-height: 1.1;
 }
@@ -2770,7 +2772,7 @@ button:disabled {
   gap: 8px;
 }
 .back-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 2.2rem;
 }
 .back-q {
@@ -3662,8 +3664,8 @@ button:disabled {
 
 /* ───────── v0.9: 라오어 · 태국어 · 베트남어(베타) ───────── */
 :root {
-  --font-th: 'Noto Sans Thai Looped', 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', 'Tahoma', system-ui, sans-serif;
-  --font-latin-vi: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-th: 'ChangEmoji', 'Noto Sans Thai Looped', 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', 'Tahoma', system-ui, sans-serif;
+  --font-latin-vi: 'ChangEmoji', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 /* 뜻(학습자 언어) 글꼴 */
 :root[data-native='th'] {
@@ -3724,7 +3726,7 @@ button:disabled {
   font-weight: 600;
 }
 .nf-lo {
-  font-family: 'Noto Sans Lao Looped', 'Noto Sans Lao', system-ui, sans-serif;
+  font-family: 'ChangEmoji', 'Noto Sans Lao Looped', 'Noto Sans Lao', system-ui, sans-serif;
 }
 .nf-th {
   font-family: var(--font-th);
@@ -5141,7 +5143,7 @@ body {
   color: var(--muted);
 }
 .review-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 3rem;
   line-height: 1;
 }
@@ -5607,7 +5609,7 @@ body {
   gap: 12px;
 }
 .wh-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 2.6rem;
   line-height: 1;
 }
@@ -6428,7 +6430,7 @@ body {
   background: rgba(242, 96, 122, 0.08);
 }
 .ta-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
 }
 .ta-ko {
   font-size: 1rem;
@@ -7625,7 +7627,7 @@ body {
   flex: none;
 }
 .front-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: clamp(46px, 13vw, 60px);
   line-height: 1;
 }
@@ -7653,7 +7655,7 @@ body {
   gap: 4px;
 }
 .wchip-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 0.95rem;
   line-height: 1;
 }
@@ -7711,10 +7713,10 @@ body {
 /* 뜻(한국어)은 한국어 글꼴로 */
 :root[data-edition='ja'] .nf-lo,
 :root[data-edition='en'] .nf-lo {
-  font-family: 'Jua', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  font-family: 'ChangEmoji', 'Jua', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
 }
 .ed-pron {
-  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-family: 'ChangEmoji', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   letter-spacing: 0;
 }
 
@@ -7871,7 +7873,7 @@ body {
   border: 1px solid var(--line);
 }
 .fb-word-emoji {
-  font-family: var(--font-emoji);
+  font-family: var(--font-word-emoji);
   font-size: 1.6rem;
 }
 .fb-word-ko {

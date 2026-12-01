@@ -15,6 +15,7 @@ import '@fontsource/nunito/vietnamese-700.css'
 // 아랍어 화면용 둥근 글꼴
 import '@fontsource/baloo-bhaijaan-2/arabic-500.css'
 import '@fontsource/baloo-bhaijaan-2/arabic-700.css'
+import './chang-emoji.css'
 import './styles.css'
 import App from './App'
 import { initBackend } from './backend'

@@ -71,14 +71,15 @@ export interface CertData {
 
 export const W = 1080
 export const H = 1350
-const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Lao Looped", "Noto Sans Thai", system-ui, sans-serif'
-const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
+const FONT = '"ChangEmoji", "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Lao Looped", "Noto Sans Thai", system-ui, sans-serif'
+// Chang 이모티콘(직접 그린 글꼴 — src/chang-emoji.css)이 먼저, 없는 글자는 기기 이모티콘
+const EMOJI = '"ChangEmoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
 const font = (w: number, px: number) => `${w} ${px}px ${FONT}`
 
 /** 캔버스에서 쓸 글꼴을 먼저 불러 둠 (안 불러 두면 첫 그림이 기본 글꼴로 나옴) */
 export async function loadCertFonts(): Promise<void> {
   try {
-    await Promise.all([700, 800, 500].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, '한국어 ABC')))
+    await Promise.all([...[700, 800, 500].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, '한국어 ABC')), document.fonts.load('40px "ChangEmoji"', '⭐🏆🔥🎉')])
   } catch {
     /* 없으면 기본 글꼴 */
   }
