@@ -10,6 +10,7 @@ import { resetAll, setLanguage, setSettings, update, useStore, type Direction, t
 import NativePicker from './NativePicker'
 import { ALWAYS_MASK, PUBLIC_PROFILE, SITE_URL } from '../config'
 import FeedbackSheet from './Feedback'
+import EditionSwitch from './EditionSwitch'
 import { GenderPicker, PhotoPicker } from './ProfileFields'
 import type { Theme } from '../store'
 import { hasVoice, openVoiceInstall, speakText } from '../audio'
@@ -85,6 +86,8 @@ export default function SettingsScreen() {
           <Icon name="next" size={20} />
         </button>
       )}
+
+      <EditionSwitch />
 
       <SetGroup title={t('groupMine')}>
         <SetRow icon="👤" title={t('account')} value={IS_KO ? `${COUNTRIES.find((c) => c.code === s.country)?.flag ?? ''} ${s.nickname}`.trim() : s.nickname} onClick={() => go('profile')} />

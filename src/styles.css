@@ -9465,3 +9465,27 @@ body {
   height: 1px;
   overflow: hidden;
 }
+
+/* 🌏 다른 언어 배우기 (설정 — src/screens/EditionSwitch.tsx) */
+.ed-row:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.ed-row.on {
+  background: var(--pink-soft);
+}
+.ed-now {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pink-deep);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.ed-go {
+  flex: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}

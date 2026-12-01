@@ -179,10 +179,11 @@ footer a { color: var(--muted); }
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="NeedsLab">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="2" y="2" width="60" height="60" rx="18" fill="#1d2140" />
-        <path d="M16 18h32a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H30l-9 8v-8h-5a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z" fill="#ff5c7a" />
-        <path d="M23 37V25l10 12V25M39 25v12h7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- 니즈랩 로고 C-2 '이어진 두 사람' (site/needslab/logo-options/c2-*.svg) — 남색 부분은 글자 색을 따라 어두운 화면에서도 보임 -->
+      <svg viewBox="10 14 100 100" aria-hidden="true">
+        <path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="currentColor" />
+        <circle cx="32" cy="31" r="11.5" fill="#FF6B4A" />
+        <circle cx="88" cy="31" r="11.5" fill="currentColor" />
       </svg>
       NeedsLab <small class="ko">니즈랩</small>
     </a>

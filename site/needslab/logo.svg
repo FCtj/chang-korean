@@ -1,3 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="#1d2140" />
-        <path d="M16 18h32a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H30l-9 8v-8h-5a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z" fill="#ff5c7a" />
-        <path d="M23 37V25l10 12V25M39 25v12h7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="NeedsLab 니즈랩"><title>NeedsLab 니즈랩</title><rect width="120" height="120" rx="28" fill="#FFFFFF"/><g transform="translate(14 12) scale(.7667)"><path d="M22 100 V52 H42 L78 81 V52 H98 V100 H78 L42 71 V100 Z" fill="#14233F"/><circle cx="32" cy="31" r="11.5" fill="#FF6B4A"/><circle cx="88" cy="31" r="11.5" fill="#14233F"/></g></svg>
