@@ -12,7 +12,7 @@ import { GenderPicker } from './ProfileFields'
 import { findTrack } from '../data/tracks'
 import { COURSES, findCourse, jobTrack, topikTrack } from '../data/courses'
 import { nextShopItem } from '../data/shop'
-import { COMMUNITY_ENABLED, POINTS_ENABLED, SIMPLE_MODE } from '../config'
+import { COMMUNITY_ENABLED, POINTS_ENABLED, RANKING_ENABLED, SCORE_SHOWN, SIMPLE_MODE } from '../config'
 import { unitProgress } from './UnitList'
 import { CourseSheet, courseProgress } from './CoursePicker'
 import { RewardTicker } from './RecentRewards'
@@ -21,7 +21,7 @@ import { RankAnimal } from '../rankAnimals'
 
 export default function Home() {
   const s = useStore()
-  const { t, tf, ui, push } = useApp()
+  const { t, tf, ui, push, home } = useApp()
   const tierNo = currentTierNo(s)
   const tier = TIERS.find((x) => x.no === tierNo)!
   const cur = nextUnit(s)
@@ -31,7 +31,8 @@ export default function Home() {
   const stampedToday = s.stamps.includes(todayKey())
   const cardStamps = s.stamps.length % STAMPS_PER_TICKET
   const auth = useAuth()
-  const [pts, bump] = useCountUp(SIMPLE_MODE ? s.totalPoints : s.monthPoints)
+  // 교환소가 꺼져 있으면 ⭐ = 이번 달 랭킹 점수 (랭킹이 달마다 새로 시작)
+  const [pts, bump] = useCountUp(SIMPLE_MODE && POINTS_ENABLED ? s.totalPoints : s.monthPoints)
 
   return (
     <div className="page">
@@ -52,7 +53,14 @@ export default function Home() {
           </div>}
         </div>
         <div className="pills">
-          {POINTS_ENABLED && <span className={bump ? 'pill pill-butter num bump' : 'pill pill-butter num'}>⭐ {pts.toLocaleString()}</span>}
+          {(POINTS_ENABLED || SCORE_SHOWN) &&
+            (RANKING_ENABLED && !POINTS_ENABLED ? (
+              <button className={bump ? 'pill pill-butter num bump pill-btn' : 'pill pill-butter num pill-btn'} title={t('monthScore')} aria-label={`${t('monthScore')} ${pts}`} onClick={() => home('ranking')}>
+                ⭐ {pts.toLocaleString()}
+              </button>
+            ) : (
+              <span className={bump ? 'pill pill-butter num bump' : 'pill pill-butter num'}>⭐ {pts.toLocaleString()}</span>
+            ))}
           {s.streak > 0 && <span className="pill pill-peach num">🔥 {tf('streak', s.streak)}</span>}
         </div>
       </header>

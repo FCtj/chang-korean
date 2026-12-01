@@ -7,9 +7,12 @@ const { chromium } = (() => { const r = createRequire(import.meta.url); try { re
 const OUT = `${WORK}/feedback`
 mkdirSync(OUT, { recursive: true })
 const b = await chromium.launch()
+// 새 소식 창이 가리지 않게 지금 소식 id 로 (src/data/news.ts)
+const NEWS_ID = (await import('node:fs')).readFileSync(`${ROOT}/src/data/news.ts`, 'utf8').match(/NEWS_ID = '([^']+)'/)[1]
 const errors = []
 for (const [ed, theme, fail] of [['ja', 'candy', false], ['ko', 'carbon', true]]) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+  await ctx.addInitScript(() => { try { localStorage.setItem('ck-splash-seen', '1') } catch {} }) // 처음 소개 장면은 건너뜀 (splash.mjs 가 따로 점검)
   const sent = []
   await ctx.route('**/rest/v1/rpc/submit_feedback', async (r) => {
     sent.push(JSON.parse(r.request().postData() || '{}'))
@@ -17,7 +20,7 @@ for (const [ed, theme, fail] of [['ja', 'candy', false], ['ko', 'carbon', true]]
   })
   await ctx.route('**/auth/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
   const key = ed === 'ko' ? 'chang-korean:v2' : `chang-${ed}:v1`
-  const s = { v: 5, started: true, ui: 'ko', native: ed === 'ko' ? 'vi' : 'lo', country: ed === 'ko' ? 'VN' : 'ZZ', theme, course: 'topik', topikLevel: 1, newsSeen: '2026-11-22i', introDone: true, placementDone: true }
+  const s = { v: 5, started: true, ui: 'ko', native: ed === 'ko' ? 'vi' : 'lo', country: ed === 'ko' ? 'VN' : 'ZZ', theme, course: 'topik', topikLevel: 1, newsSeen: NEWS_ID, introDone: true, placementDone: true }
   await ctx.addInitScript(
     ({ s, key }) => {
       try {

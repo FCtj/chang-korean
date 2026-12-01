@@ -25,7 +25,7 @@
 - 단어 데이터: `src/data/` (한국어판 `track-*.ts`, 판별 `ja/ en/ lo/` — 각 폴더 `SOURCES.md` 에 출처).
 - 서버: Supabase. 마이그레이션 `supabase/migrations/*.sql` → `cat supabase/migrations/*.sql > supabase/schema.sql`.
   새 마이그레이션은 **사용자가 Supabase SQL 편집기에서 실행**해야 반영됩니다 (실행했는지 꼭 확인).
-- 기능 스위치 `src/config.ts`: `COMMUNITY_ENABLED=false` · `RANKING_ENABLED=true` · `POINTS_ENABLED=false` · `ALWAYS_MASK=true`(테스트 기간: 남에게 보이는 이름 일부 가림·사진 모자이크) · `SAMPLE_DATA=false`.
+- 기능 스위치 `src/config.ts`: `COMMUNITY_ENABLED=false` · `RANKING_ENABLED=true` · `POINTS_ENABLED=false`(교환소) · `SCORE_SHOWN=true`(공부 점수 ⭐ = 랭킹 점수 보임) · `ALWAYS_MASK=true`(테스트 기간: 남에게 보이는 이름 일부 가림·사진 모자이크) · `SAMPLE_DATA=false`.
 
 ## 명령
 ```bash

@@ -18,6 +18,7 @@ const b = await chromium.launch()
 const errors = []
 async function open() {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+  await ctx.addInitScript(() => { try { localStorage.setItem('ck-splash-seen', '1') } catch {} }) // 처음 소개 장면은 건너뜀 (splash.mjs 가 따로 점검)
   await ctx.route('**/rest/v1/rpc/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
   await ctx.route('**/auth/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
   await ctx.addInitScript(() => {

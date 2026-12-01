@@ -13,7 +13,7 @@ import { findTrack } from '../data/tracks'
 import { pickDistractors } from '../quizOptions'
 import { useApp, type QuizKind } from '../ctx'
 import { demoAutoAchievement } from '../community'
-import { COMMUNITY_ENABLED, POINTS_ENABLED } from '../config'
+import { COMMUNITY_ENABLED, POINTS_ENABLED, SCORE_SHOWN } from '../config'
 import { awardPractice, passMark, capState, completeSession, getState, recordAnswer, recordExam, recordPromo, type Direction } from '../store'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { useStudyClock } from '../activity'
@@ -147,8 +147,8 @@ export default function Quiz(props: { kind: QuizKind; words: Word[]; pool: Word[
       const pts = awardPractice(roundId ?? q.word.roundId, Date.now() - shownAt.current, !q.retry)
       setEarned((e) => e + pts)
       burstFrom(el, { count: 12 })
-      if (pts > 0 && POINTS_ENABLED) floatFrom(el, `+${pts} ⭐`)
-      if (pts === 0 && POINTS_ENABLED) setCapHit(capState())
+      if (pts > 0 && SCORE_SHOWN) floatFrom(el, `+${pts} ⭐`)
+      if (pts === 0 && SCORE_SHOWN) setCapHit(capState())
       if (q.type === 'n2k' && settings.autoSpeak) speakWord(q.word)
       autoNext.current = setTimeout(next, q.type === 'n2k' && settings.autoSpeak ? 1500 : 900)
     } else {
@@ -296,7 +296,7 @@ export default function Quiz(props: { kind: QuizKind; words: Word[]; pool: Word[
           <div className={ok ? 'feedback good' : 'feedback bad'} role="status">
             <div className="feedback-head">
               <strong>{ok ? t('correct') : picked === 'timeout' ? t('timeUp') : t('wrong')}</strong>
-              {POINTS_ENABLED && ok && earned > 0 && <span className="num">{tf('earned', earned)}</span>}
+              {SCORE_SHOWN && ok && earned > 0 && <span className="num">{tf('earned', earned)}</span>}
             </div>
             <div className="feedback-word">
               <span className="feedback-emoji" aria-hidden="true">{q.word.emoji}</span>
@@ -377,14 +377,14 @@ function ResultView({
           {COMMUNITY_ENABLED && isTest && r.passed && r.bonus > 0 && <p className="note">👥 {t('autoShareNote')}</p>}
         </div>
 
-        {POINTS_ENABLED && (
+        {SCORE_SHOWN && (
           <div className="result-chips">
             {r.earned > 0 && <span className="chip chip-butter num">⭐ {tf('earned', r.earned)}</span>}
             {r.bonus > 0 && <span className="chip chip-butter num">🎁 {tf('earned', r.bonus)}</span>}
-            {r.stamp && <span className="chip chip-mint">☕ {t('stampGot')}</span>}
+            {POINTS_ENABLED && r.stamp && <span className="chip chip-mint">☕ {t('stampGot')}</span>}
           </div>
         )}
-        {POINTS_ENABLED && r.capHit && <p className="note">{t(r.capHit === 'hour' ? 'hourCap' : 'dailyCap')}</p>}
+        {SCORE_SHOWN && r.capHit && <p className="note">{t(r.capHit === 'hour' ? 'hourCap' : 'dailyCap')}</p>}
 
         {r.wrong.length > 0 && (
           <section className="panel">

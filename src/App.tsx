@@ -31,7 +31,8 @@ import Placement from './screens/Placement'
 import Quiz from './screens/Quiz'
 import Rewards from './screens/Rewards'
 import SettingsScreen, { SettingsSub } from './screens/SettingsScreen'
-import { refreshExcluded, reportGeo } from './backend'
+import { refreshExcluded, reportGeo, useAuth } from './backend'
+import Splash, { seenSplash } from './screens/Splash'
 
 export default function App() {
   const s = useStore()
@@ -51,6 +52,9 @@ export default function App() {
     reportGeo().catch(() => {})
   }, [])
   const [tab, setTab] = useState<Tab>('learn')
+  // 처음 온 사람(로그인 안 함 · 아직 시작 전): 소개 장면 한 번
+  const auth = useAuth()
+  const [splash, setSplash] = useState(() => !seenSplash())
   const stackRef = useRef(stack)
   stackRef.current = stack
   const tabRef = useRef(tab)
@@ -151,6 +155,12 @@ export default function App() {
             setAdminHash(false)
           }}
         />
+      </Ctx.Provider>
+    )
+  if (splash && !s.introDone && (!IS_KO || !s.started) && auth.status !== 'in')
+    return (
+      <Ctx.Provider value={ctx}>
+        <Splash onDone={() => setSplash(false)} />
       </Ctx.Provider>
     )
   if (!s.started)

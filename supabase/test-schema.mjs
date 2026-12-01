@@ -90,6 +90,11 @@ check('study daily cap 400', total === 400, `total=${total}`)
 check('exam bonus 100', (await award(U.noy, 'exam', 'r1', 100)) === 100)
 check('exam bonus only once', (await award(U.noy, 'exam', 'r1', 100)) === 0)
 check('exam bad ref rejected', (await award(U.noy, 'exam', 'hack', 100)) === 0)
+check('exam bonus for course unit (t-…)', (await award(U.noy, 'exam', 't-topik-1-01', 30)) === 30)
+check('course unit exam only once', (await award(U.noy, 'exam', 't-topik-1-01', 30)) === 0)
+check('exam ref with odd chars rejected', (await award(U.noy, 'exam', 't-Hack!', 30)) === 0)
+check('exam bonus daily cap 300', (await award(U.noy, 'exam', 't-a', 100)) === 100 && (await award(U.noy, 'exam', 't-b', 100)) === 70 && (await award(U.noy, 'exam', 't-c', 100)) === 0)
+await q(`delete from point_events where ref like 't-%'`) // 아래 랭킹 점수 검사가 그대로 맞게
 check('promo capped at 300', (await award(U.noy, 'promo', '1', 9999)) === 300)
 check('unknown kind rejected', (await award(U.noy, 'cheat', null, 100)) === 0)
 
