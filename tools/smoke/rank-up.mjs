@@ -1,7 +1,7 @@
-// 계급 점검 (2026-12-02 기준): 계급 = '제대로 외운 단어'(단원 마지막 STEP 에서 외웠어요 + 졸업시험 통과 단원) 수
-// ① 수준 테스트로 건너뛴 기초 단계 · STEP 1(5개씩)만 누른 단어 200개 → 1계급 그대로
-// ② (100계급) 마지막 STEP 에서 309단어 = 20계급 🐣★★★★ → '외웠어요' 1번 → 310 → 21계급 🐰★ 축하 띠 · 홈 '21계급'
-// 빌드 후 저장소 루트에서: node tools/smoke/rank-up.mjs  (스크린샷 tools/_work/shots/rank-up-*.png)
+// 계급 점검 (2026-12-02 기준): 계급 = 문제로 확인한 단어(연습 문제 · 시험에서 맞힌 단어 + 졸업시험 통과 단원) 수 · 100계급
+// ① 수준 테스트로 건너뛴 기초 단계 · STEP 1 · 마지막 STEP '외웠어요'만 누른 단어 → 1계급 그대로
+// ② 문제로 맞힌 단어 309개 = 20계급 🐣★★★★ · 310개 = 21계급 🐰★ (틀린 게 더 많은 단어는 안 셈)
+// 빌드 후 저장소 루트에서: node tools/smoke/rank-up.mjs  (스크린샷 tools/_work/shots/rank-up-2.png)
 import { createRequire } from 'module'
 import { mkdirSync } from 'fs'
 const ROOT = process.cwd()
@@ -13,6 +13,7 @@ let ok = true
 const errs = []
 const check = (name, cond, extra = '') => { console.log(`${cond ? '✓' : '✗'} ${name}${extra ? ' — ' + extra : ''}`); if (!cond) ok = false }
 const ids = (n, p) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${p}-${i}`, 1]))
+const stats = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`t-old-${i}`, { c: 1, w: 0, lastWrong: 0 }]))
 const base = { v: 5, started: true, ui: 'ko', native: 'lo', country: 'LA', theme: 'candy', nickname: 'Jun', course: 'topik', newsSeen: '2026-11-28m', introDone: true, placementDone: true }
 async function open(seed) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
@@ -23,30 +24,19 @@ async function open(seed) {
   await p.waitForTimeout(1300)
   return { ctx, p }
 }
+const tag = (o) => o.p.locator('.tier-tag').innerText()
 // ①
-{
-  const { ctx, p } = await open({ ...base, passedTiers: [1, 2], placedRounds: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], passedRounds: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], stepKnown: { 't-topik-1-greet#1': ids(200, 't-topik-1-greet-x') }, known: ids(200, 't-topik-1-greet-x') })
-  check('수준 테스트로 건너뛴 단계 · STEP 1 만 → 1계급', /1계급/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
-  await ctx.close()
-}
+let o = await open({ ...base, passedTiers: [1, 2], placedRounds: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], passedRounds: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], stepKnown: { 't-topik-1-greet#1': ids(200, 't-a'), 't-topik-1-greet#2': ids(500, 't-b') }, known: ids(200, 't-a') })
+check("수준 테스트 · '외웠어요'만 → 1계급", /1계급/.test(await tag(o)), await tag(o))
+await o.ctx.close()
 // ②
-{
-  const { ctx, p } = await open({ ...base, steps: { 't-topik-1-greet': 2 }, stepKnown: { 't-topik-1-greet#2': ids(309, 't-old') }, rankSeen: 20 })
-  check('마지막 STEP 309단어 → 20계급 병아리 ★★★★', /20계급[\s\S]*병아리[\s\S]*★★★★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
-  await p.locator('button', { hasText: '공부하러 가기' }).first().click()
-  await p.waitForTimeout(1300)
-  await p.locator('button', { hasText: '외웠어요' }).last().click()
-  await p.waitForTimeout(500)
-  const toast = await p.locator('.dm-toast').allInnerTexts()
-  check('310단어 → 21계급 축하 띠', toast.some((x) => /토끼/.test(x)), toast.join(' | ').replace(/\n/g, ' '))
-  await p.screenshot({ path: `${OUT}/rank-up-1.png` })
-  await p.waitForTimeout(2800)
-  await p.locator('.topbar button').first().click()
-  await p.waitForTimeout(800)
-  check('홈 21계급 · 깡총 토끼 ★', /21계급[\s\S]*토끼[\s\S]*★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
-  await p.screenshot({ path: `${OUT}/rank-up-2.png`, clip: { x: 0, y: 0, width: 390, height: 160 } })
-  await ctx.close()
-}
+o = await open({ ...base, wordStats: stats(309) })
+check('문제로 맞힌 309단어 → 20계급 병아리 ★★★★', /20계급[\s\S]*병아리[\s\S]*★★★★/.test(await tag(o)), await tag(o))
+await o.ctx.close()
+o = await open({ ...base, wordStats: { ...stats(310), 't-bad': { c: 1, w: 3, lastWrong: 0 } } })
+check('310단어 → 21계급 깡총 토끼 ★', /21계급[\s\S]*토끼[\s\S]*★/.test(await tag(o)), await tag(o))
+await o.p.screenshot({ path: `${OUT}/rank-up-2.png`, clip: { x: 0, y: 0, width: 390, height: 160 } })
+await o.ctx.close()
 console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no page errors')
 await b.close()
 if (!ok || errs.length) process.exit(1)

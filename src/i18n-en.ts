@@ -544,6 +544,7 @@ export const S_EN: Record<StrKey, string> = {
   missionSetDone: "Mission set complete!",
   errMailFail: "We couldn't send the confirmation email. Please try again later (or use Kakao)",
   errMailSlow: "Sending the email is taking long. Check your inbox (and spam); if nothing came, try again later",
+  tooFastMark: "Take a moment before tapping to earn ⭐ (look at the card for 1.5s+)",
   monthScore: "This month's ranking score",
   pzHome: '📸 Photo zone — Make my study certificate',
   pzSaved: 'Photo saved',

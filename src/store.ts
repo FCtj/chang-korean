@@ -138,6 +138,8 @@ export const PRACTICE_UNIT_DAY = 10 // 같은 단원 연습 문제는 하루 최
 export const DAILY_DONE_BONUS = 5 // 오늘 공부 완료 (문제 한 세트를 끝내면, 하루 한 번)
 export const CARD_POINT = 1 // 카드에서 단어를 처음 '외웠어요' (단계마다 한 번 · 하루/1시간 상한 안에서) — 랭킹에 공부가 보이게
 export const MIN_ANSWER_MS = 1000 // 이보다 빨리 누른 답은 포인트 없음
+/** 카드를 이만큼은 봐야 '외웠어요' 점수 · 미션 · '본 카드'로 셈 (빨리 누르기만 해서 점수 쌓기 막기 — 2026-12-02) */
+export const MIN_CARD_MS = 1500
 export const MOCK_PASS = 60 // 모의 평가: 60점 이상일 때만, 하루 한 번
 export const STAMPS_PER_TICKET = 10
 
@@ -494,10 +496,12 @@ export function stepKnownCount(s: State, round: Round, step: number): number {
  * STEP에서 '외웠어요' 표시/해제. 처음 표시하면 점수(STEP 1은 3점, 2·3은 2점).
  * 회차 50개를 이 STEP에서 모두 외우면 다음 STEP으로 (STEP 3까지 끝나면 문제·시험 열림).
  */
-export function setStepKnown(w: Word, step: number, on: boolean): { points: number; stepDone: boolean } {
+export function setStepKnown(w: Word, step: number, on: boolean, viewMs = Infinity): { points: number; stepDone: boolean; quick: boolean } {
   const round = findRound(w.roundId)
   const key = stepKey(round.id, step)
   const first = on && !state.stepKnown[key]?.[w.id] && !state.passedRounds.includes(round.id)
+  // 카드를 1.5초도 안 보고 누름 → 진도는 기록하되 점수 · 미션은 없음 · 의심 신호 하나
+  const quick = on && viewMs < MIN_CARD_MS
   let stepDone = false
   update((s) => {
     const m = { ...(s.stepKnown[key] ?? {}) }
@@ -512,12 +516,17 @@ export function setStepKnown(w: Word, step: number, on: boolean): { points: numb
     }
     return { ...s, stepKnown: { ...s.stepKnown, [key]: m }, known, steps, quizOpen }
   })
-  // 카드에서 처음 '외웠어요' = 1점 (랭킹에 공부가 보이게 · 상한은 addCapped). 공부한 날로도 기록
-  const points = first ? addCapped(CARD_POINT) : 0
+  // 카드에서 처음 '외웠어요' = 1점 (카드를 1.5초 넘게 봤을 때만 · 상한은 addCapped). 공부한 날로도 기록
+  const points = first && !quick ? addCapped(CARD_POINT) : 0
   if (first && !points) update((s) => markStudyDay(s))
-  if (first) bumpToday('marks')
-  if (on) checkRank()
-  return { points, stepDone }
+  if (first && !quick) bumpToday('marks')
+  if (quick)
+    update((st) => {
+      const r = rollover(st)
+      const cheat = r.cheat ?? { correct: 0, fast: 0, hourCaps: 0 }
+      return { ...r, signals: { ...r.signals, fast: r.signals.fast + 1 }, cheat: { ...cheat, fast: cheat.fast + 1 } }
+    })
+  return { points, stepDone, quick }
 }
 
 /** 4지선다 문제·졸업시험이 보이는지: 처음엔 숨김, STEP 1~3을 모두 끝내면 열림 */
@@ -584,23 +593,15 @@ export function currentTierNo(s: State): number {
  *  동물이 바뀌는 계급: 21 🐰 310 · 41 🦊 940 · 61 🐯 1800 · 81 🐲 2840 · 100계급 4000 (한국어판 단어 · 문장 거의 전부) */
 export const RANK_WORDS = Array.from({ length: 100 }, (_, i) => (i === 0 ? 0 : Math.round(2.57 * i ** 1.6)))
 const masteredMemo = new WeakMap<State, number>()
-/** 계급에 세는 '제대로 외운 단어': 단원 마지막 STEP(25개씩)에서 '외웠어요' 한 단어 + 졸업시험을 통과한 단원의 모든 단어.
- *  STEP 1(5개씩)만 누른 것 · 수준 테스트로 건너뛴 단원은 세지 않음 (예전에는 이것 때문에 시작하자마자 5계급이 됐음) */
+/** 계급에 세는 '제대로 외운 단어' = 문제로 확인한 단어 (2026-12-02): 졸업시험을 통과한 단원의 모든 단어 + 연습 문제 · 시험에서 맞힌 단어(맞힌 횟수 ≥ 틀린 횟수).
+ *  '외웠어요' 버튼만으로는 세지 않음 (빨리 누르기만 해서 계급 올리기 막기) · 수준 테스트로 건너뛴 단원도 빼고 */
 export function masteredCount(s: State): number {
   const hit = masteredMemo.get(s)
   if (hit != null) return hit
   const placed = new Set(s.placedRounds)
-  const passed = new Set(s.passedRounds.filter((id) => !placed.has(id)))
   const ids = new Set<string>()
-  for (const id of passed) for (const w of findRound(id)?.words ?? []) ids.add(w.id)
-  for (const [key, m] of Object.entries(s.stepKnown)) {
-    const i = key.lastIndexOf('#')
-    const rid = key.slice(0, i)
-    if (passed.has(rid) || placed.has(rid)) continue
-    const round = findRound(rid)
-    if (!round || Number(key.slice(i + 1)) !== finalStep(round)) continue
-    for (const id of Object.keys(m)) ids.add(id)
-  }
+  for (const id of s.passedRounds) if (!placed.has(id)) for (const w of findRound(id)?.words ?? []) ids.add(w.id)
+  for (const [id, st] of Object.entries(s.wordStats)) if (st.c >= 1 && st.c >= st.w) ids.add(id)
   masteredMemo.set(s, ids.size)
   return ids.size
 }

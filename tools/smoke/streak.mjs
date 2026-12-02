@@ -23,7 +23,7 @@ async function run(days, tag, activity = {}) {
   const before = await pill()
   await p.screenshot({ path: `${OUT}/streak-${tag}-1.png`, clip: { x: 0, y: 0, width: 390, height: 160 } })
   await p.locator('button', { hasText: '공부하러 가기' }).first().click()
-  await p.waitForTimeout(1500)
+  await p.waitForTimeout(2000) // 카드를 1.5초 넘게 봐야 '본 카드'(공부한 날)
   // 다시 열지 않고 뒤로 (file:// 에서는 다시 열면 시작 기록이 또 들어갈 수 있음)
   await p.locator('.topbar button').first().click()
   await p.waitForTimeout(800)

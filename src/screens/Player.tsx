@@ -30,6 +30,7 @@ import {
   useStore,
   STEP_SIZES,
   type Direction,
+  MIN_CARD_MS,
 } from '../store'
 import { burstFrom, fireworks, floatFrom, fxColors, sparkleRain } from '../fx'
 import { preloadWords, sfx, speakWord, stopSpeaking } from '../audio'
@@ -112,15 +113,26 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
 
   // 공부 시간 재기 + 카드를 볼 때마다 '본 단어' 1개 (하루 활동 요약)
   useStudyClock()
+  // '본 카드'는 1.5초 넘게 본 카드만 (빨리 넘기기만 해서 '카드 N장 보기' 미션 · 활동 쌓기 막기) — 다음 카드가 나올 때 앞 카드를 셈
   const seenKey = useRef('')
+  const shownAt = useRef(Date.now())
+  const pendingSeen = useRef(false)
+  const quickMarks = useRef(0)
+  const flushSeen = () => {
+    if (pendingSeen.current && Date.now() - shownAt.current >= MIN_CARD_MS) addActivity({ words: 1 })
+    pendingSeen.current = false
+  }
   useEffect(() => {
     if (!word || view !== 'play') return
     const key = `${loop}-${batch}-${pos}-${word.id}`
     if (seenKey.current === key) return
     seenKey.current = key
-    addActivity({ words: 1 })
+    flushSeen()
+    shownAt.current = Date.now()
+    pendingSeen.current = true
     touchStudy()
   }, [word, view, loop, batch, pos])
+  useEffect(() => () => flushSeen(), [])
 
   // 지금 · 다음 카드 몇 장의 소리를 미리 받아 둠 → 카드가 나오자마자 바로 소리
   useEffect(() => {
@@ -222,8 +234,11 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
   }
 
   function mark(w: Word, on: boolean) {
-    const { points, stepDone } = setStepKnown(w, step, on)
+    const { points, stepDone, quick } = setStepKnown(w, step, on, Date.now() - shownAt.current)
     if (!on) return showToast(t('unmarkHint'))
+    // 카드를 거의 안 보고 연달아 누르면 한 번 알려 줌 (점수 · 미션은 1.5초 넘게 본 카드만)
+    quickMarks.current = quick ? quickMarks.current + 1 : 0
+    if (quickMarks.current === 3) showToast(`🐢 ${t('tooFastMark')}`, 2600)
     // 팡! 효과 + 떠오르는 점수 + 콤보
     const n = combo + 1
     setCombo(n)
