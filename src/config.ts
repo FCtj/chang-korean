@@ -37,8 +37,8 @@ export const POINTS_ENABLED = false
 /** 공부 점수(⭐ = 랭킹 점수)를 보여 줌: 카드 '외웠어요' · 문제 정답 '+1 ⭐', 결과 화면 점수, 홈 '⭐ 이번 달 점수'.
  *  교환소(커피 도장 · 쿠폰)는 POINTS_ENABLED 로 따로. 레벨 테스트 · 환영 포인트처럼 랭킹에 안 올라가는 점수는 안 보여 줌 */
 export const SCORE_SHOWN = true
-/** 테스트 기간: 다른 사람에게 보이는 이름은 항상 일부 가림(K*y) · 사진은 모자이크 (랭킹 · 그룹 · 설정의 '이렇게 보여요') */
-export const ALWAYS_MASK = true
+/** true = 다른 사람에게 보이는 이름은 항상 일부 가림(K*y) · 사진은 모자이크. 2026-12-02 사용자 요청으로 끔(이름 다 보임 — 가리고 싶은 사람은 설정에서 각자) */
+export const ALWAYS_MASK = false
 /** 다른 사람에게 내 이름·사진이 보이는 곳(랭킹·커뮤니티)이 있을 때만 '가리기' 설정을 보여 줌 */
 export const PUBLIC_PROFILE = RANKING_ENABLED || COMMUNITY_ENABLED
 /** 체험을 마치면 주는 환영 포인트 */

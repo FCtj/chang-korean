@@ -743,6 +743,7 @@ async function onSession(session: Session | null) {
   update((s) => ({ ...s, nickname: name, ...(IS_KO ? { country } : {}) }))
   setAuth({ status: 'in', me: { id: u.id, name, avatar, country } })
   await pullProgress(u.id)
+  linkGuest().catch(() => {})
   reportGeo().catch(() => {})
   pullActivity().catch(() => {})
   lastPrivate = ''
@@ -1139,7 +1140,12 @@ function sendPoint(p: Pt): PromiseLike<'ok' | 'drop' | 'retry'> {
 let studyBatch = 0
 let studyTimer: ReturnType<typeof setTimeout> | null = null
 function reportPoints(kind: 'study' | 'exam' | 'promo', ref: string | null, points: number) {
-  if (!supabase || auth.status !== 'in' || !auth.me) return
+  if (!supabase) return
+  // 로그인 안 함 = 익명(손님) 점수 — 로그인한 사람이 적을 때 랭킹을 채움 (승급 보너스는 없음)
+  if (auth.status !== 'in' || !auth.me) {
+    if (auth.status === 'out' && kind !== 'promo') reportGuestPoints(kind, ref, points)
+    return
+  }
   // 일본어·영어·라오스어판: 판마다 따로 쌓는 점수 (승급 보너스 없음). 서버가 한 번에 10점 · 하루 400점 등 상한
   if (!IS_KO && kind === 'promo') return
   if (kind === 'study' && !ref && points < 10) {
@@ -1169,6 +1175,48 @@ function sendPoints(kind: 'study' | 'exam' | 'promo', ref: string | null, points
     })
 }
 
+// ───────── 익명(손님) 점수: 로그인하지 않은 기기 (20261202000000_guest_ranking.sql) ─────────
+// 서버가 가입자와 같은 상한(한 번에 10점 · 하루 400점 · 시험 단원마다 한 번)을 지킴. 자동 점검 브라우저는 보내지 않음
+// 로그인하면 이 기기의 손님 점수를 계정으로 옮김 (guest_link)
+const APP_ID = IS_KO ? 'ko' : EDITION
+let guestBatch = 0
+let guestTimer: ReturnType<typeof setTimeout> | null = null
+function reportGuestPoints(kind: 'study' | 'exam', ref: string | null, points: number) {
+  if (!supabase || automated() || !getDeviceId()) return
+  if (kind === 'study' && !ref) {
+    guestBatch += points
+    if (!guestTimer)
+      guestTimer = setTimeout(() => {
+        const n = guestBatch
+        guestBatch = 0
+        guestTimer = null
+        for (let left = n; left > 0; left -= 10) sendGuestPoint('study', null, Math.min(10, left))
+      }, 3000)
+    return
+  }
+  sendGuestPoint(kind, ref, points)
+}
+function sendGuestPoint(kind: 'study' | 'exam', ref: string | null, points: number) {
+  const st = getState()
+  const country = IS_KO && /^[A-Z]{2}$/.test(st.country) && st.country !== 'ZZ' ? st.country : null
+  supabase!.rpc('award_guest_points', { p_device: getDeviceId(), p_app: APP_ID, p_kind: kind, p_ref: ref, p_points: points, p_country: country }).then(
+    () => {},
+    () => {},
+  )
+}
+/** 로그인했을 때: 이 기기에서 손님으로 모은 점수를 계정으로 (서버가 하루 400점 상한 안에서만) */
+async function linkGuest() {
+  const dev = getDeviceId()
+  if (!supabase || !dev || automated()) return
+  try {
+    await supabase.rpc('guest_link', { p_device: dev, p_app: APP_ID })
+  } catch {
+    /* 다음 로그인 때 다시 */
+  }
+}
+/** 랭킹 목록에서 '나'(손님) 줄을 찾는 번호 — get_guest_rank 가 알려 줌 */
+let guestGid: string | null = null
+
 // ───────── 랭킹 ─────────
 
 export type Period = 'today' | 'month'
@@ -1182,15 +1230,21 @@ export interface RankRow {
   me?: boolean
   /** 테스트 기간 예시 사용자 */
   sample?: boolean
+  /** 로그인 안 한 사람(익명) — 이름은 '#4F2A' (앱이 '익명 #4F2A' 로) */
+  guest?: boolean
 }
 
 export async function fetchLeaderboard(period: Period, country: string | null, limit = 50): Promise<RankRow[]> {
   if (!supabase) return []
-  const { data, error } = IS_KO
-    ? await supabase.rpc('get_leaderboard', { p_period: period, p_country: country, p_limit: limit })
-    : await supabase.rpc('get_edition_leaderboard', { p_app: EDITION, p_period: period, p_limit: limit })
+  // 네 앱 모두 get_ranking (가입자 + 가입자가 50명이 안 되면 익명 손님도)
+  let { data, error } = await supabase.rpc('get_ranking', { p_app: APP_ID, p_period: period, p_country: IS_KO ? country : null, p_limit: limit })
+  // 서버에 아직 get_ranking 이 없으면(20261202000000_guest_ranking.sql 실행 전) 예전 함수로 — 가입자만
+  if (error && /PGRST202|Could not find the function|does not exist/i.test(`${error.code ?? ''} ${error.message ?? ''}`))
+    ({ data, error } = IS_KO
+      ? await supabase.rpc('get_leaderboard', { p_period: period, p_country: country, p_limit: limit })
+      : await supabase.rpc('get_edition_leaderboard', { p_app: EDITION, p_period: period, p_limit: limit }))
   if (error || !Array.isArray(data)) throw error ?? new Error('bad response')
-  const myId = auth.me?.id
+  const myId = auth.status === 'in' ? auth.me?.id : null
   return data.map((r: Record<string, unknown>) => ({
     rank: Number(r.rank),
     userId: String(r.user_id),
@@ -1198,12 +1252,22 @@ export async function fetchLeaderboard(period: Period, country: string | null, l
     avatar: (r.avatar_url as string) || null,
     country: String(r.country || ''),
     points: Number(r.points),
-    me: r.user_id === myId,
+    guest: r.is_guest === true,
+    me: r.is_guest === true ? !myId && !!guestGid && r.user_id === guestGid : !!myId && r.user_id === myId,
   }))
 }
 
-export async function fetchMyRank(period: Period, country: string | null): Promise<{ rank: number; points: number; total: number } | null> {
-  if (!supabase || auth.status !== 'in') return null
+export async function fetchMyRank(period: Period, country: string | null): Promise<{ rank: number; points: number; total: number; guest?: boolean; gid?: string } | null> {
+  if (!supabase) return null
+  // 로그인 안 함: 이 기기의 익명 순위 (점수가 있고 랭킹에 손님이 들어갈 때만)
+  if (auth.status !== 'in') {
+    const dev = getDeviceId()
+    if (auth.status !== 'out' || !dev) return null
+    const { data, error } = await supabase.rpc('get_guest_rank', { p_device: dev, p_app: APP_ID, p_period: period, p_country: IS_KO ? country : null })
+    if (error || !Array.isArray(data) || !data[0]) return null
+    guestGid = String(data[0].gid)
+    return { rank: Number(data[0].rank), points: Number(data[0].points), total: Number(data[0].total), guest: true, gid: guestGid }
+  }
   const { data, error } = IS_KO
     ? await supabase.rpc('get_my_rank', { p_period: period, p_country: country })
     : await supabase.rpc('get_my_edition_rank', { p_app: EDITION, p_period: period })

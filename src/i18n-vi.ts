@@ -530,6 +530,8 @@ export const S_VI: Record<StrKey, string> = {
   errMailSlow: "Gửi email đang chậm. Hãy xem hộp thư (cả thư rác); nếu chưa có, thử lại sau",
   tooFastMark: "Xem kỹ rồi hãy bấm mới được điểm ⭐ (xem thẻ hơn 1,5 giây)",
   rankTop50: "Hiển thị đến hạng 50 · ngoài đó chỉ hiện hạng của bạn",
+  anonName: "Ẩn danh",
+  joinRankingGuest: "Bạn đang có tên trong bảng xếp hạng dưới dạng ẩn danh · Đăng ký bằng email để dùng tên của bạn, điểm sẽ được chuyển theo",
   monthScore: 'Điểm xếp hạng tháng này',
   pzHome: '📸 Góc chụp ảnh — tạo giấy chứng nhận',
   pzSaved: 'Đã lưu ảnh',

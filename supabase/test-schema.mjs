@@ -1392,5 +1392,70 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('backfill: not callable by users', !!(await errOf(() => as(U.ploy, () => q('select * from backfill_course_exam_points()')))))
 }
 
+// ───────── 익명 랭킹 (20261202000000): 로그인 안 한 기기도 점수 · 가입자가 50명이 안 될 때만 랭킹에 ─────────
+{
+  const G = { a: 'eeee1111-1111-1111-1111-111111111111', b: 'eeee2222-2222-2222-2222-222222222222', c: 'eeee3333-3333-3333-3333-333333333333' }
+  const asAnon = async (fn) => {
+    await db.exec(`set role anon; select set_config('request.jwt.claim.sub', '', false);`)
+    try {
+      return await fn()
+    } finally {
+      await db.exec(`reset role;`)
+    }
+  }
+  const gaward = (dev, app, kind, ref, pts, cc = null) => asAnon(async () => (await q('select award_guest_points($1,$2,$3,$4,$5,$6) as n', [dev, app, kind, ref, pts, cc])).rows[0].n)
+  check('guest: study 10 per call', (await gaward(G.a, 'ko', 'study', null, 50, 'LA')) === 10)
+  let t = 10
+  for (let i = 0; i < 45; i++) t += await gaward(G.a, 'ko', 'study', null, 10)
+  check('guest: study daily cap 400', t === 400, `t=${t}`)
+  check('guest: exam once per unit', (await gaward(G.a, 'ko', 'exam', 't-topik-1-02', 30)) === 30 && (await gaward(G.a, 'ko', 'exam', 't-topik-1-02', 30)) === 0)
+  check('guest: exam bad ref', (await gaward(G.a, 'ko', 'exam', 'hack!', 30)) === 0)
+  check('guest: promo not for guests', (await gaward(G.a, 'ko', 'promo', '1', 300)) === 0)
+  let badApp = ''
+  try { await gaward(G.a, 'xx', 'study', null, 10) } catch (e) { badApp = String(e.message) }
+  check('guest: unknown app refused', /bad_app/.test(badApp), badApp)
+  await gaward(G.b, 'ko', 'study', null, 10, 'TH')
+  await gaward(G.c, 'lo', 'study', null, 10)
+  // (이 시험은 위에서 모든 표에 select 를 줬음 — 그래도 RLS 정책이 없어서 한 줄도 안 보여야 함)
+  const seen = async (t) => asAnon(async () => { try { return (await q(`select count(*)::int as n from ${t}`)).rows[0].n } catch { return 0 } })
+  check('guest: tables not readable directly (RLS, no policy)', (await seen('guest_points')) === 0 && (await seen('guests')) === 0)
+  const privs = (await q(`select has_table_privilege('anon', 'public.guest_points', 'insert') as a, has_table_privilege('authenticated', 'public.guests', 'update') as b`)).rows[0]
+  check('guest: no direct writes', privs.a === false && privs.b === false, JSON.stringify(privs))
+  const board = (await asAnon(() => q(`select rank, user_id, display_name, country, points, is_guest from get_ranking('ko', 'month', null, 100)`))).rows
+  const ga = board.find((r) => r.is_guest && Number(r.points) === 430)
+  check('guest: on Korean ranking as #XXXX with country', !!ga && /^#[0-9A-F]{4}$/.test(ga.display_name) && ga.country === 'LA', JSON.stringify(ga))
+  check('guest: members still listed', board.filter((r) => !r.is_guest).length >= 3, String(board.filter((r) => !r.is_guest).length))
+  const old = (await asAnon(() => q(`select * from get_leaderboard('month', null, 100)`))).rows
+  check('guest: old get_leaderboard (old apps) also lists guests, same columns', old.some((r) => r.user_id === ga.user_id) && !('is_guest' in old[0]), Object.keys(old[0]).join(','))
+  const gr = (await asAnon(() => q(`select * from get_guest_rank($1, 'ko', 'month', null)`, [G.a]))).rows[0]
+  check('guest: my guest rank + gid matches board row', gr && gr.gid === ga.user_id && Number(gr.rank) === Number(ga.rank) && Number(gr.total) === board.length, JSON.stringify(gr))
+  const th = (await asAnon(() => q(`select display_name, is_guest from get_ranking('ko', 'month', 'TH', 100)`))).rows
+  check('guest: country filter', th.some((r) => r.is_guest) && th.filter((r) => r.is_guest).length === 1, JSON.stringify(th))
+  const lo = (await asAnon(() => q(`select display_name, points, is_guest from get_ranking('lo', 'month', null, 50)`))).rows
+  check('guest: edition ranking (lo) has its own guests', lo.some((r) => r.is_guest && Number(r.points) === 10) && !board.some((r) => r.is_guest && Number(r.points) === 10 && r.country === 'ZZ'), JSON.stringify(lo))
+  // 숨김
+  await q(`update guests set hidden = true where device = $1`, [G.b])
+  check('guest: hidden guest not shown', !(await asAnon(() => q(`select is_guest from get_ranking('ko', 'month', 'TH', 100)`))).rows.some((r) => r.is_guest))
+  // 가입자가 50명 이상이면 손님은 빠짐
+  await q(`insert into auth.users (id) select gen_random_uuid() from generate_series(1, 50)`)
+  await q(`insert into progress (user_id, data) select id, '{}' from auth.users where id not in (select user_id from progress) on conflict do nothing`)
+  const full = (await asAnon(() => q(`select is_guest from get_ranking('ko', 'month', null, 100)`))).rows
+  check('guest: hidden when 50+ members', full.length >= 50 && !full.some((r) => r.is_guest), `rows=${full.length}`)
+  check('guest: no guest rank when hidden', (await asAnon(() => q(`select * from get_guest_rank($1, 'ko', 'month', null)`, [G.a]))).rows.length === 0)
+  await q(`delete from auth.users where id not in (select id from auth.users where raw_user_meta_data is not null or id = any($1)) and id in (select user_id from progress where data = '{}'::jsonb) and id not in (select id from profiles where display_name in ('Noy','Keo','Ploy'))`, [Object.values(U)])
+  // 로그인하면 손님 점수를 계정으로: Keo 는 오늘 공부 20점 → 380점만 옮김 + 시험 30
+  const W = 'eeee9999-1111-1111-1111-111111111111'
+  await q('insert into auth.users values ($1) on conflict do nothing', [W])
+  await as(W, () => q(`select award_points('study', null, 10)`))
+  const moved = (await as(W, () => q(`select guest_link($1, 'ko') as n`, [G.a]))).rows[0].n
+  const wsum = (await q(`select coalesce(sum(points), 0)::int as n from point_events where user_id = $1`, [W])).rows[0].n
+  check('guest_link: moves points within daily 400 + exam', moved === 390 + 30 && wsum === 430, `moved=${moved} total=${wsum}`)
+  check('guest_link: guest points gone', (await q(`select count(*)::int as n from guest_points where device = $1 and app = 'ko'`, [G.a])).rows[0].n === 0)
+  check('guest_link: second time moves nothing', (await as(W, () => q(`select guest_link($1, 'ko') as n`, [G.a]))).rows[0].n === 0)
+  check('guest_link: anon cannot', !!(await errOf(() => asAnon(() => q(`select guest_link($1, 'ko')`, [G.c])))))
+  const lmoved = (await as(W, () => q(`select guest_link($1, 'lo') as n`, [G.c]))).rows[0].n
+  check('guest_link: edition app', lmoved === 10 && (await q(`select count(*)::int as n from edition_points where user_id = $1 and app = 'lo'`, [W])).rows[0].n === 1, `moved=${lmoved}`)
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
 process.exit(fails ? 1 : 0)

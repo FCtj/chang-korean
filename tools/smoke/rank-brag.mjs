@@ -39,7 +39,7 @@ await ctx.route('**/*.supabase.co/**', async (route) => {
   const json = (x) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) })
   if (url.includes('/auth/v1/user')) return json(user)
   const rpc = url.match(/\/rpc\/(\w+)/)?.[1]
-  if (rpc === 'get_leaderboard') return json(board)
+  if (rpc === 'get_ranking' || rpc === 'get_leaderboard') return json(board)
   if (rpc === 'get_my_rank') return json([{ rank: 2, points: 340, total: 4 }])
   return json([])
 })

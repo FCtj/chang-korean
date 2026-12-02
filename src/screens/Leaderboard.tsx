@@ -1,6 +1,6 @@
 // 리더보드: 실시간(오늘) / 이번 달 × 우리나라 / 전체
 // 서버가 연결돼 있으면 실제 랭킹(누가 점수를 얻으면 바로 갱신), 아니면 예시 랭킹
-// 실제 가입자만 보여 줌 (점수 0인 가입자도 아래쪽에)
+// 실제 가입자만 보여 줌 (점수 0인 가입자도 아래쪽에) + 가입자가 50명이 안 되면 로그인 안 한 사람도 '익명 #4F2A' 로
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loc } from '../i18n'
 import { useApp } from '../ctx'
@@ -25,7 +25,7 @@ export default function Leaderboard() {
   // 테스트 기간엔 사람이 적어서 '전체'부터 (나라를 다르게 고른 친구도 바로 보이게)
   const [scope, setScope] = useState<'country' | 'all'>('all')
   const [rows, setRows] = useState<RankRow[] | null>(null)
-  const [mine, setMine] = useState<{ rank: number; points: number; total: number } | null>(null)
+  const [mine, setMine] = useState<{ rank: number; points: number; total: number; guest?: boolean; gid?: string } | null>(null)
   const [error, setError] = useState(false)
   const [flash, setFlash] = useState(false)
   const myCountry = auth.me?.country ?? s.country
@@ -35,11 +35,16 @@ export default function Leaderboard() {
   const brag = (r: { rank: number; points: number }) =>
     push({ name: 'photozone', kind: 'rank', rank: { n: r.rank, points: r.points, period, scope: IS_KO ? scope : 'all', country: myCountry } })
 
+  /** 익명(로그인 안 한 사람)은 '익명 #4F2A', 가입자는 이름 */
+  const nameOf = (r: { guest?: boolean; name: string }) => (r.guest ? `${t('anonName')} ${r.name}` : shownName(r.name))
+  const guestMe = auth.status !== 'in' && mine?.guest ? `${t('anonName')} #${(mine.gid ?? '').replace(/-/g, '').slice(0, 4).toUpperCase()}` : null
+
   const load = useCallback(async () => {
     if (!backendReady) return
     try {
       const [list, me] = await Promise.all([fetchLeaderboard(period, countryParam), fetchMyRank(period, countryParam)])
-      setRows(list)
+      // 로그인 안 한 나(익명)의 줄 표시: 서버가 알려 준 내 번호(gid)로
+      setRows(me?.gid ? list.map((r) => (r.guest && r.userId === me.gid ? { ...r, me: true } : r)) : list)
       setMine(me)
       setError(false)
     } catch {
@@ -82,7 +87,7 @@ export default function Leaderboard() {
   const ready = list !== null && (backendReady ? auth.status !== 'loading' : true)
   useEffect(() => {
     if (!ready || !list) return
-    if (backendReady && auth.status !== 'in') return
+    if (backendReady && auth.status !== 'in' && !mine?.guest) return
     const key = `ck-cer:${todayKey()}:${period}:${scope}`
     try {
       if (localStorage.getItem(key)) return
@@ -155,17 +160,17 @@ export default function Leaderboard() {
       {backendReady && auth.status === 'out' && (
         <div className="rank-join">
           {/* 로그인 안 하면 기록이 이 폰에만 → 랭킹에 안 나옴 (가입한 줄 아는 사람이 많아서 늘 설명) */}
-          <p className="note">{t('joinRanking')}</p>
+          <p className="note">{t(guestMe ? 'joinRankingGuest' : 'joinRanking')}</p>
           <LoginButtons />
         </div>
       )}
 
-      {(auth.status === 'in' || !backendReady) && (
+      {(auth.status === 'in' || !backendReady || guestMe) && (
         <div className="my-rank">
-          <Avatar pub src={pub.avatar} name={pub.name} size={44} />
+          <Avatar pub src={guestMe ? null : pub.avatar} name={guestMe ?? pub.name} size={44} />
           <div className="my-rank-body">
             <div className="my-rank-label">{t('myRank')}</div>
-            <div className="my-rank-name">{pub.name}</div>
+            <div className="my-rank-name">{guestMe ?? pub.name}</div>
           </div>
           {myRankView ? (
             <div className="my-rank-num num">
@@ -198,8 +203,8 @@ export default function Leaderboard() {
           {[podium[1], podium[0], podium[2]].map((r) => (
             <div key={r.userId} className={`pod pod-${r.rank} ${r.me ? 'me' : ''}`}>
               {r.rank === 1 && <span className="pod-crown" aria-hidden="true">👑</span>}
-              <Avatar pub src={r.avatar} name={shownName(r.name)} size={r.rank === 1 ? 64 : 52} />
-              <span className="pod-name">{shownName(r.name)}</span>
+              <Avatar pub src={r.avatar} name={nameOf(r)} size={r.rank === 1 ? 64 : 52} />
+              <span className="pod-name">{nameOf(r)}</span>
               <span className="pod-pts num">⭐ {r.points.toLocaleString()}</span>
               <span className="pod-block num">{['🥇', '🥈', '🥉'][r.rank - 1]}</span>
             </div>
@@ -211,9 +216,9 @@ export default function Leaderboard() {
           {restShown!.map((r) => (
             <li key={r.userId + r.rank} className={r.me ? 'board-row me' : r.rank <= 3 ? 'board-row top' : 'board-row'}>
               <span className="board-rank num">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span>
-              <Avatar pub src={r.avatar} name={shownName(r.name)} size={38} />
-              <span className="board-name">
-                <span className="board-name-text">{shownName(r.name)}</span>
+              <Avatar pub src={r.avatar} name={nameOf(r)} size={38} />
+              <span className={r.guest ? 'board-name guest' : 'board-name'}>
+                <span className="board-name-text">{nameOf(r)}</span>
                 {r.me && <span className="me-tag">{t('me')}</span>}
               </span>
               {IS_KO && scope === 'all' && <span className="board-flag" title={loc(countryOf(r.country), ui)}>{countryOf(r.country).flag}</span>}
@@ -230,9 +235,9 @@ export default function Leaderboard() {
       {outside && mine && (
         <div className="board-row me board-outside" aria-label={t('myRank')}>
           <span className="board-rank num">{mine.rank}</span>
-          <Avatar pub src={pub.avatar} name={shownName(pub.name)} size={38} />
+          <Avatar pub src={guestMe ? null : pub.avatar} name={guestMe ?? shownName(pub.name)} size={38} />
           <span className="board-name">
-            <span className="board-name-text">{shownName(pub.name)}</span>
+            <span className="board-name-text">{guestMe ?? shownName(pub.name)}</span>
             <span className="me-tag">{t('me')}</span>
           </span>
           <span className="board-pts num">{mine.points.toLocaleString()}</span>

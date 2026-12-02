@@ -546,6 +546,8 @@ export const S_EN: Record<StrKey, string> = {
   errMailSlow: "Sending the email is taking long. Check your inbox (and spam); if nothing came, try again later",
   tooFastMark: "Take a moment before tapping to earn ⭐ (look at the card for 1.5s+)",
   rankTop50: "Top 50 shown · beyond that, only your own rank",
+  anonName: "Anonymous",
+  joinRankingGuest: "You're on the ranking as anonymous · sign up with email to show your name — your points come with you",
   monthScore: "This month's ranking score",
   pzHome: '📸 Photo zone — Make my study certificate',
   pzSaved: 'Photo saved',

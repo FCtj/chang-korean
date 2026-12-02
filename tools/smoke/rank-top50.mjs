@@ -45,7 +45,7 @@ async function open(meRank) {
     const json = (x) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) })
     if (url.includes('/auth/v1/user')) return json(user)
     const rpc = url.match(/\/rpc\/(\w+)/)?.[1]
-    if (rpc === 'get_leaderboard') return json(board)
+    if (rpc === 'get_ranking' || rpc === 'get_leaderboard') return json(board)
     if (rpc === 'get_my_rank') return json([{ rank: meRank, points: meRank <= 50 ? 900 - (meRank - 1) * 15 : 12, total: 64 }])
     return json([])
   })
