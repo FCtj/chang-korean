@@ -22,14 +22,15 @@ export const RANK_ANIMALS: { emoji: string; name: L10n }[] = [
 ]
 export const rankEmoji = (no: number) => RANK_ANIMALS[Math.min(5, Math.max(1, no)) - 1].emoji
 
-/** 내 계급 20단계 (2026-12-01): 동물 5마리 × 별 1~4개 — 1~4 🐣 · 5~8 🐰 · 9~12 🦊 · 13~16 🐯 · 17~20 🐲
- *  (기초 과정 안의 5단계는 '단계' — 그 단계 동물이 이 동물들) */
-export const RANK_MAX = 20
+/** 내 계급 100단계 (2026-12-02): 동물 5마리가 20계급씩 — 1~20 🐣 · 21~40 🐰 · 41~60 🦊 · 61~80 🐯 · 81~100 🐲
+ *  같은 동물 안에서는 5계급마다 별 하나 (★ ~ ★★★★). 기초 과정 안의 5단계는 '단계' (그 단계 동물이 이 동물들) */
+export const RANK_MAX = 100
+const PER_ANIMAL = RANK_MAX / 5
 /** 계급 → 동물 번호 1~5 */
-export const rankAnimalNo = (rank: number) => Math.min(5, Math.floor((Math.max(1, rank) - 1) / 4) + 1)
+export const rankAnimalNo = (rank: number) => Math.min(5, Math.floor((Math.max(1, rank) - 1) / PER_ANIMAL) + 1)
 export const rankAnimal = (rank: number) => RANK_ANIMALS[rankAnimalNo(rank) - 1]
-/** 같은 동물 안에서 몇 번째인지 별로 (★ ~ ★★★★) */
-export const rankStars = (rank: number) => '★'.repeat(((Math.max(1, rank) - 1) % 4) + 1)
+/** 같은 동물 안에서 어디쯤인지 별로 (5계급마다 ★ 하나, ★ ~ ★★★★) */
+export const rankStars = (rank: number) => '★'.repeat(Math.floor(((Math.max(1, rank) - 1) % PER_ANIMAL) / (PER_ANIMAL / 4)) + 1)
 
 /** 계급 이름 = 그 계급의 동물 (나라와 상관없이 같음) */
 export function tierName(tier: Pick<Tier, 'no' | 'name'> | undefined, _kind?: MascotKind): L10n | undefined {

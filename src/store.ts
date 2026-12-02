@@ -580,9 +580,9 @@ export function currentTierNo(s: State): number {
   return Math.min(t, TIERS.length)
 }
 
-/** 내 계급 1~20 을 올리는 '제대로 외운 단어' 수 (2026-12-02 다시 정함) — 처음엔 조금씩(10 · 25 · 45), 높을수록 오래.
- *  동물이 바뀌는 계급: 5 🐰 70 · 9 🦊 250 · 13 🐯 620 · 17 🐲 1300 · 20계급 2200 */
-export const RANK_WORDS = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320, 400, 500, 620, 760, 920, 1100, 1300, 1550, 1850, 2200]
+/** 내 계급 1~100 을 올리는 '제대로 외운 단어' 수 (2026-12-02 100단계) = 2.57 × (계급−1)^1.6 — 처음엔 몇 단어마다(3 · 8 · 15 …), 높을수록 오래.
+ *  동물이 바뀌는 계급: 21 🐰 310 · 41 🦊 940 · 61 🐯 1800 · 81 🐲 2840 · 100계급 4000 (한국어판 단어 · 문장 거의 전부) */
+export const RANK_WORDS = Array.from({ length: 100 }, (_, i) => (i === 0 ? 0 : Math.round(2.57 * i ** 1.6)))
 const masteredMemo = new WeakMap<State, number>()
 /** 계급에 세는 '제대로 외운 단어': 단원 마지막 STEP(25개씩)에서 '외웠어요' 한 단어 + 졸업시험을 통과한 단원의 모든 단어.
  *  STEP 1(5개씩)만 누른 것 · 수준 테스트로 건너뛴 단원은 세지 않음 (예전에는 이것 때문에 시작하자마자 5계급이 됐음) */
@@ -604,7 +604,7 @@ export function masteredCount(s: State): number {
   masteredMemo.set(s, ids.size)
   return ids.size
 }
-/** 내 계급 1~20 = 제대로 외운 단어 수 (모든 코스 · 기초 과정도) */
+/** 내 계급 1~100 = 제대로 외운 단어 수 (모든 코스 · 기초 과정도) */
 export function rankOf(s: State): number {
   const words = masteredCount(s)
   let r = 1
@@ -982,7 +982,7 @@ export function daysLeftInMonth(d = new Date()): number {
 
 // ───────── 오늘의 미션 (2026-12-01 v2) ─────────
 // 하루 3세트 × 미션 3개: 한 세트를 다 끝내면 새 미션 3개 (세트마다 조금 더 큰 목표). 세트마다 '바꾸기' 1번
-// 계급이 높을수록 목표가 조금 크고(1계급 ×1 → 20계급 ×2쯤) 점수도 조금 더. 미션 점수는 공부 점수 상한(하루 300 · 1시간 60)과 따로
+// 계급이 높을수록 목표가 조금 크고(1계급 ×1 → 100계급 ×2.1) 점수도 조금 더. 미션 점수는 공부 점수 상한(하루 300 · 1시간 60)과 따로
 // — 서버(award_points 'study')는 하루 400점까지라 미션을 다 해도(하루 최대 약 120점) 넘지 않게
 export type MissionKind = 'cards' | 'marks' | 'min' | 'groups' | 'correct'
 export interface Mission {
@@ -1007,15 +1007,15 @@ export interface TodayCount {
   swapped: boolean
 }
 export const MISSION_SETS = 3
-/** 미션 하나 점수 (계급 1~5: 5 · 6~10: 6 · 11~15: 7 · 16~20: 8) */
-export const missionPoints = (rank: number) => 5 + Math.floor((Math.max(1, rank) - 1) / 5)
-/** 세트를 다 끝냈을 때 더 주는 점수 (세트 1 · 2 · 3 = 10 · 15 · 20, 계급 4마다 +2) */
-export const setBonus = (set: number, rank: number) => [10, 15, 20][Math.min(3, Math.max(1, set)) - 1] + Math.floor((Math.max(1, rank) - 1) / 4) * 2
+/** 미션 하나 점수 (계급 1~25: 5 · 26~50: 6 · 51~75: 7 · 76~100: 8) */
+export const missionPoints = (rank: number) => 5 + Math.min(3, Math.floor((Math.max(1, rank) - 1) / 25))
+/** 세트를 다 끝냈을 때 더 주는 점수 (세트 1 · 2 · 3 = 10 · 15 · 20, 계급 20마다 +2 · 최대 +8) */
+export const setBonus = (set: number, rank: number) => [10, 15, 20][Math.min(3, Math.max(1, set)) - 1] + Math.min(4, Math.floor((Math.max(1, rank) - 1) / 20)) * 2
 
 const BASE_GOAL: Record<MissionKind, number> = { cards: 8, marks: 4, min: 5, groups: 1, correct: 4 }
-/** 목표 = 기본 × 계급(1계급 ×1 · 20계급 ×2.1) × 세트(×1 · ×1.5 · ×2), 보기 좋은 수로 */
+/** 목표 = 기본 × 계급(1계급 ×1 → 100계급 ×2.1) × 세트(×1 · ×1.5 · ×2), 보기 좋은 수로 */
 export function missionGoal(kind: MissionKind, set: number, rank: number): number {
-  const raw = BASE_GOAL[kind] * (1 + (Math.max(1, rank) - 1) * 0.06) * [1, 1.5, 2][Math.min(3, Math.max(1, set)) - 1]
+  const raw = BASE_GOAL[kind] * (1 + ((Math.min(100, Math.max(1, rank)) - 1) / 99) * 1.1) * [1, 1.5, 2][Math.min(3, Math.max(1, set)) - 1]
   if (kind === 'groups') return Math.max(1, Math.round(raw))
   if (raw >= 20) return Math.round(raw / 5) * 5
   return Math.max(3, Math.round(raw))

@@ -1,6 +1,6 @@
 // 계급 점검 (2026-12-02 기준): 계급 = '제대로 외운 단어'(단원 마지막 STEP 에서 외웠어요 + 졸업시험 통과 단원) 수
 // ① 수준 테스트로 건너뛴 기초 단계 · STEP 1(5개씩)만 누른 단어 200개 → 1계급 그대로
-// ② 마지막 STEP 에서 69단어 = 4계급 🐣★★★★ → '외웠어요' 1번 → 70 → 5계급 🐰★ 축하 띠 · 홈 '5계급'
+// ② (100계급) 마지막 STEP 에서 309단어 = 20계급 🐣★★★★ → '외웠어요' 1번 → 310 → 21계급 🐰★ 축하 띠 · 홈 '21계급'
 // 빌드 후 저장소 루트에서: node tools/smoke/rank-up.mjs  (스크린샷 tools/_work/shots/rank-up-*.png)
 import { createRequire } from 'module'
 import { mkdirSync } from 'fs'
@@ -31,19 +31,19 @@ async function open(seed) {
 }
 // ②
 {
-  const { ctx, p } = await open({ ...base, steps: { 't-topik-1-greet': 2 }, stepKnown: { 't-topik-1-greet#2': ids(69, 't-old') }, rankSeen: 4 })
-  check('마지막 STEP 69단어 → 4계급 병아리 ★★★★', /4계급[\s\S]*병아리[\s\S]*★★★★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
+  const { ctx, p } = await open({ ...base, steps: { 't-topik-1-greet': 2 }, stepKnown: { 't-topik-1-greet#2': ids(309, 't-old') }, rankSeen: 20 })
+  check('마지막 STEP 309단어 → 20계급 병아리 ★★★★', /20계급[\s\S]*병아리[\s\S]*★★★★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
   await p.locator('button', { hasText: '공부하러 가기' }).first().click()
   await p.waitForTimeout(1300)
   await p.locator('button', { hasText: '외웠어요' }).last().click()
   await p.waitForTimeout(500)
   const toast = await p.locator('.dm-toast').allInnerTexts()
-  check('70단어 → 5계급 축하 띠', toast.some((x) => /토끼/.test(x)), toast.join(' | ').replace(/\n/g, ' '))
+  check('310단어 → 21계급 축하 띠', toast.some((x) => /토끼/.test(x)), toast.join(' | ').replace(/\n/g, ' '))
   await p.screenshot({ path: `${OUT}/rank-up-1.png` })
   await p.waitForTimeout(2800)
   await p.locator('.topbar button').first().click()
   await p.waitForTimeout(800)
-  check('홈 5계급 · 깡총 토끼 ★', /5계급[\s\S]*토끼[\s\S]*★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
+  check('홈 21계급 · 깡총 토끼 ★', /21계급[\s\S]*토끼[\s\S]*★/.test(await p.locator('.tier-tag').innerText()), await p.locator('.tier-tag').innerText())
   await p.screenshot({ path: `${OUT}/rank-up-2.png`, clip: { x: 0, y: 0, width: 390, height: 160 } })
   await ctx.close()
 }
