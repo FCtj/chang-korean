@@ -21,6 +21,7 @@ export default function Leaderboard() {
   const [ceremony, setCeremony] = useState<Ceremony | null>(null)
   // 랭킹 = 이번 달에 모은 점수 합계가 먼저 (오늘만 보는 '실시간'은 두 번째 탭)
   const [period, setPeriod] = useState<Period>('month')
+  const [showAll, setShowAll] = useState(false)
   // 테스트 기간엔 사람이 적어서 '전체'부터 (나라를 다르게 고른 친구도 바로 보이게)
   const [scope, setScope] = useState<'country' | 'all'>('all')
   const [rows, setRows] = useState<RankRow[] | null>(null)
@@ -117,6 +118,12 @@ export default function Leaderboard() {
 
   const podium = list && list.length >= 3 ? list.filter((r) => r.rank <= 3).slice(0, 3) : []
   const rest = podium.length === 3 ? list!.filter((r) => !podium.includes(r)) : list
+  // 목록은 20위까지 먼저 · '더 보기'로 50위까지 (서버가 50위까지만 보냄) · 내 줄은 늘 보임
+  const SHOW = 20
+  const restShown = rest && !showAll ? rest.filter((r) => r.rank <= SHOW || r.me) : rest
+  const hiddenMore = (rest?.length ?? 0) - (restShown?.length ?? 0)
+  // 50위 밖이면 목록에 없음 → 내 순위만 한 줄로
+  const outside = !!mine && !list?.some((r) => r.me)
 
   return (
     <section className={flash ? 'panel board flash-update' : 'panel board'}>
@@ -199,9 +206,9 @@ export default function Leaderboard() {
           ))}
         </div>
       )}
-      {rest && rest.length > 0 && (
+      {restShown && restShown.length > 0 && (
         <ol className="board-list">
-          {rest.map((r) => (
+          {restShown!.map((r) => (
             <li key={r.userId + r.rank} className={r.me ? 'board-row me' : r.rank <= 3 ? 'board-row top' : 'board-row'}>
               <span className="board-rank num">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span>
               <Avatar pub src={r.avatar} name={shownName(r.name)} size={38} />
@@ -215,7 +222,24 @@ export default function Leaderboard() {
           ))}
         </ol>
       )}
+      {hiddenMore > 0 && (
+        <button className="btn btn-soft btn-block board-more" onClick={() => setShowAll(true)}>
+          {tf('rankMore', Math.min(50, list?.length ?? 50))}
+        </button>
+      )}
+      {outside && mine && (
+        <div className="board-row me board-outside" aria-label={t('myRank')}>
+          <span className="board-rank num">{mine.rank}</span>
+          <Avatar pub src={pub.avatar} name={shownName(pub.name)} size={38} />
+          <span className="board-name">
+            <span className="board-name-text">{shownName(pub.name)}</span>
+            <span className="me-tag">{t('me')}</span>
+          </span>
+          <span className="board-pts num">{mine.points.toLocaleString()}</span>
+        </div>
+      )}
       {myRankView && <p className="note center">{tf('rankOf', myRankView.rank, myRankView.total)}</p>}
+      {list && list.length > 0 && <p className="note center board-top50">{t('rankTop50')}</p>}
       {/* 판(한국인 학습자): 점수 얻는 법 */}
       {!IS_KO && backendReady && <p className="note center">⭐ 카드에서 처음 외운 단어 1점 · 문제를 첫 번에 맞히면 1점 · 단원 시험 첫 통과 30점 (로그인한 동안만 쌓여요)</p>}
       {!backendReady && <p className="note">{t('demoNote')}</p>}

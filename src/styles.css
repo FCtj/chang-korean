@@ -3140,6 +3140,29 @@ button:disabled {
   background: var(--pink-soft);
   border-color: var(--pink);
 }
+/* 20위 밖은 '더 보기'로 50위까지 · 50위 밖이면 내 줄만 따로 (점선 위) */
+.board-more {
+  margin-top: 10px;
+}
+.board-outside {
+  margin-top: 10px;
+  position: relative;
+}
+.board-outside::before {
+  content: '⋯';
+  position: absolute;
+  top: -15px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.board-top50 {
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
 .board-rank {
   width: 28px;
   text-align: center;
