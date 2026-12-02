@@ -53,8 +53,9 @@ await p.locator('.dm').screenshot({ path: `${OUT}/missions-2-set2.png` })
 await ctx.close()
 // 어제 미션은 오늘 새로 (세트 1 · 영어 화면) · 높은 계급은 목표가 큼
 const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } })
-const known = Object.fromEntries(Array.from({ length: 1700 }, (_, i) => [`t-old-${i}`, 1]))
-await ctx2.addInitScript((s) => { try { localStorage.setItem('chang-korean:v2', JSON.stringify(s)) } catch {} }, { ...seed({ day: key(1), cards: 30, marks: 10, correct: 0, sec: 900, groups: 2, set: 4, missions: MS, done: [], swapped: true }, 'en'), known })
+// 20계급 = 단원 마지막 STEP 에서 외운 단어 2,200개 (계급 기준 2026-12-02)
+const stepKnown = { 't-topik-1-greet#2': Object.fromEntries(Array.from({ length: 2200 }, (_, i) => [`t-old-${i}`, 1])) }
+await ctx2.addInitScript((s) => { try { localStorage.setItem('chang-korean:v2', JSON.stringify(s)) } catch {} }, { ...seed({ day: key(1), cards: 30, marks: 10, correct: 0, sec: 900, groups: 2, set: 4, missions: MS, done: [], swapped: true }, 'en'), stepKnown })
 const p2 = await ctx2.newPage()
 p2.on('pageerror', (e) => errs.push(e.message))
 await p2.goto(`file://${ROOT}/dist-web/index.html`)

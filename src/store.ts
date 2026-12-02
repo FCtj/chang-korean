@@ -580,27 +580,44 @@ export function currentTierNo(s: State): number {
   return Math.min(t, TIERS.length)
 }
 
-/** 내 계급 1~20 을 올리는 외운 단어 수 (2026-12-01 20단계) — 동물이 바뀌는 5 · 9 · 13 · 17계급은 기초 과정 단계 단어 수(112 · 321 · 554 · 760 누적)와 비슷하게,
- *  처음엔 금방(20 · 45 · 70) 오르고 높을수록 천천히 */
-export const RANK_WORDS = [0, 20, 45, 70, 100, 150, 200, 250, 300, 360, 420, 480, 550, 600, 650, 700, 750, 1000, 1300, 1700]
-/** 기초 과정 단계(승급시험) n → 적어도 이 계급 (그 단계 동물의 첫 계급) */
-const BASIC_RANK_FLOOR = [1, 5, 9, 13, 17]
-/** 내 계급 1~20: 기초 과정 단계(승급시험) 또는 다른 코스(TOPIK · 일·알바 · 육아 · 국적 …)에서 외운 단어 수 — 둘 중 높은 것
- *  (예전에는 기초 과정 승급시험으로만 올라서 다른 코스 사람은 늘 1계급이었음). 기초 과정 단원 열림은 그대로 currentTierNo */
-export function rankOf(s: State): number {
-  const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
-  let byWords = 1
-  RANK_WORDS.forEach((n, i) => {
-    if (words >= n) byWords = i + 1
-  })
-  return Math.max(BASIC_RANK_FLOOR[currentTierNo(s) - 1] ?? 1, byWords)
+/** 내 계급 1~20 을 올리는 '제대로 외운 단어' 수 (2026-12-02 다시 정함) — 처음엔 조금씩(10 · 25 · 45), 높을수록 오래.
+ *  동물이 바뀌는 계급: 5 🐰 70 · 9 🦊 250 · 13 🐯 620 · 17 🐲 1300 · 20계급 2200 */
+export const RANK_WORDS = [0, 10, 25, 45, 70, 100, 140, 190, 250, 320, 400, 500, 620, 760, 920, 1100, 1300, 1550, 1850, 2200]
+const masteredMemo = new WeakMap<State, number>()
+/** 계급에 세는 '제대로 외운 단어': 단원 마지막 STEP(25개씩)에서 '외웠어요' 한 단어 + 졸업시험을 통과한 단원의 모든 단어.
+ *  STEP 1(5개씩)만 누른 것 · 수준 테스트로 건너뛴 단원은 세지 않음 (예전에는 이것 때문에 시작하자마자 5계급이 됐음) */
+export function masteredCount(s: State): number {
+  const hit = masteredMemo.get(s)
+  if (hit != null) return hit
+  const placed = new Set(s.placedRounds)
+  const passed = new Set(s.passedRounds.filter((id) => !placed.has(id)))
+  const ids = new Set<string>()
+  for (const id of passed) for (const w of findRound(id)?.words ?? []) ids.add(w.id)
+  for (const [key, m] of Object.entries(s.stepKnown)) {
+    const i = key.lastIndexOf('#')
+    const rid = key.slice(0, i)
+    if (passed.has(rid) || placed.has(rid)) continue
+    const round = findRound(rid)
+    if (!round || Number(key.slice(i + 1)) !== finalStep(round)) continue
+    for (const id of Object.keys(m)) ids.add(id)
+  }
+  masteredMemo.set(s, ids.size)
+  return ids.size
 }
-/** 다음 계급까지 남은 단어 (다른 코스 기준, 마지막이면 0) */
+/** 내 계급 1~20 = 제대로 외운 단어 수 (모든 코스 · 기초 과정도) */
+export function rankOf(s: State): number {
+  const words = masteredCount(s)
+  let r = 1
+  RANK_WORDS.forEach((n, i) => {
+    if (words >= n) r = i + 1
+  })
+  return r
+}
+/** 다음 계급까지 남은 '제대로 외운 단어' (마지막이면 0) */
 export function wordsToNextRank(s: State): number {
   const r = rankOf(s)
   if (r >= RANK_WORDS.length) return 0
-  const words = Object.keys(s.known).filter((id) => !/^r\d+-/.test(id)).length
-  return Math.max(0, RANK_WORDS[r] - words)
+  return Math.max(0, RANK_WORDS[r] - masteredCount(s))
 }
 /** 계급이 오르면 한 번 축하 (미션 알림 띠로) — 처음 열 때는 지금 계급을 기억만 */
 function checkRank() {
@@ -612,9 +629,11 @@ function checkRank() {
 }
 /** 앱을 연 뒤(데이터를 다 불러온 뒤) 지금 계급을 기억만 — load() 안에서 부르면 단어 데이터가 아직 준비 전일 수 있음 */
 export function initRankSeen() {
-  if (state.rankSeen) return
   try {
-    update((st) => ({ ...st, rankSeen: rankOf(st) }))
+    // 처음이거나 계급 기준이 바뀌어 지금 계급이 더 낮으면 지금 계급을 기억 (그다음 오를 때마다 축하)
+    const r = rankOf(state)
+    if (state.rankSeen && state.rankSeen <= r) return
+    update((st) => ({ ...st, rankSeen: r }))
   } catch {
     /* 계급은 다음 '외웠어요' 때 다시 */
   }
@@ -917,6 +936,7 @@ export function recordExam(roundId: string, score: number, total: number): numbe
     return next
   })
   report('exam', roundId, bonus)
+  if (bonus) checkRank()
   return bonus
 }
 
