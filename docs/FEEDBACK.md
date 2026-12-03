@@ -50,7 +50,7 @@ Supabase 커넥터가 연결된 세션이면 ③⑤ 없이 Claude 가 직접 `se
    - 그림: 행의 이모지 (Emoji 13 이하, 단원 안에서 겹치지 않게).
    - 오류 · 제안: 앱 코드. 큰 기능이면 바로 만들지 말고 운영자에게 제안.
    - 같은 실수가 다른 단어에도 있으면 함께 고침 (보고에 적기).
-4. **검사 · 배포** — `npm test` · `npx tsc --noEmit -p .` · `npm run build:single` · `npm run build:editions` → CLAUDE.md 의 배포 (wip-examples → main). 화면이 바뀌면 스크린샷.
+4. **검사 · 배포** — `npm test` · `npx tsc --noEmit -p .` · `npm run build:single` · `npm run build:editions` → CLAUDE.md 의 배포 (main 에 push). 화면이 바뀌면 스크린샷.
 5. **보고** — 사람이 읽는 짧은 요약(번호마다 무엇을 어떻게) + **맨 끝에 코드 블록으로 CHANG-DONE**:
 
 ```

@@ -39,10 +39,9 @@ node tools/smoke/<이름>.mjs   # 화면 점검 (Playwright, 빌드 후 저장�
 
 ## 배포
 앱 주소는 **https://needslab.co.kr** (`/` 회사 소개 · `/ko/` 한국어판 · `/ja/` · `/en/` · `/lo/`, 2026-12-01 니즈랩 통합).
-작업 브랜치는 `wip-examples`. 끝나면:
+작업은 `main` 에서 바로 (따로 작업 브랜치 없음 — 예전 wip-* 브랜치는 2026-12-03 정리). 끝나면:
 ```bash
-git push origin wip-examples
-git push origin wip-examples:main     # main 에 올리면 검사·빌드 관문 + 예전 주소 '다리' 배포 (.github/workflows/pages.yml)
+git push origin main                  # 검사·빌드 관문 + 예전 주소 '다리' 배포 (.github/workflows/pages.yml)
 node scripts/bump-needslab.mjs        # needslab.co.kr 바로 배포 (안 해도 15분 안에 FCtj/needslab-site 워크플로가 main 을 받아 배포)
 ```
 - needslab.co.kr 은 저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 `build:single` → `build:editions` → `build:needslab` + 소리(lao-audio · ko-audio · ja-audio 브랜치, Azure 신경망 음성 — tools/tts/gen-*.mjs)로 만듦. 배포 확인: `https://needslab.co.kr/ko/version.json` 의 build = main 커밋 앞 12자리.
