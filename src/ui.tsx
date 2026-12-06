@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { IS_KO } from './edition'
+import { EDITION, IS_KO } from './edition'
 import { ALWAYS_MASK } from './config'
 import { edPron } from './edpron'
 import { useApp } from './ctx'
 import { useStore } from './store'
 import { mascotOf, type MascotKind } from './mascot'
 import { localPron } from './pron'
+import { laoHangul } from './lao'
+import { ED_READING, ED_PHRASES } from './data/tracks'
 import type { Native } from './data/words'
 
 type IconName = 'users' | 'back' | 'play' | 'pause' | 'prev' | 'next' | 'speaker' | 'lock' | 'check' | 'gear' | 'gift' | 'minus' | 'plus' | 'home' | 'repeat' | 'skip' | 'heart' | 'trophy'
@@ -563,6 +565,21 @@ export function Pron({ ko, sm, block, lang }: { ko: string; sm?: boolean; block?
     )
   const cls = `rom-pill${sm ? ' sm' : ''} nf-${n}`
   return block ? <div className={cls}>{text}</div> : <span className={cls}>{text}</span>
+}
+
+/** 라오스어판: 라오어 밑에 붙는 작은 한글 발음 (퀴즈 보기 · 단어 목록 · 칩처럼 Pron 이 없는 곳). 다른 판은 아무것도 안 그림
+ *  - 단어: 한글만 (full 이면 '로마자 · 한글'), 문장: 읽기 칸의 한글, 데이터에 없는 말(사전 글 등)은 규칙(laoHangul)으로 */
+export function LoHan({ term, full, className }: { term: string; full?: boolean; className?: string }) {
+  if (EDITION !== 'lo') return null
+  const r = ED_READING[term]
+  const han = r && ED_PHRASES.has(term) ? r : laoHangul(term)
+  const text = full && r && !ED_PHRASES.has(term) ? `${r} · ${han}` : han
+  if (!text) return null
+  return (
+    <span className={`lo-han${className ? ` ${className}` : ''}`} lang="ko">
+      {text}
+    </span>
+  )
 }
 
 /** 버튼 끝 장식: 분홍 테마는 ♥, 블랙 테마는 → */

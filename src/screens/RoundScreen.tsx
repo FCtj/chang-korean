@@ -3,7 +3,7 @@ import { loc } from '../i18n'
 import { useStudyClock } from '../activity'
 import { useApp } from '../ctx'
 import { isQuizOpen, isStepKnown, passMark, setStepKnown, stepKnownCount, stepOf, stepSizesOf, useStore } from '../store'
-import { Icon, ProgressBar, TopBar, pastel, shuffle } from '../ui'
+import { Icon, LoHan, ProgressBar, TopBar, pastel, shuffle } from '../ui'
 import { StepBar } from './Player'
 import WordHelp from './WordHelp'
 import { useState } from 'react'
@@ -122,7 +122,10 @@ export default function RoundScreen({ roundId }: { roundId: string }) {
                       <li key={w.id} className={kn ? 'known' : ''}>
                         <button className="mw" onClick={() => !done && setStepKnown(w, step, !kn)} disabled={done} aria-pressed={kn} aria-label={`${w.ko} ${t('memorized')}`}>
                           <span className="mw-emoji" aria-hidden="true">{w.emoji}</span>
-                          <span className="mw-ko ko">{w.ko}</span>
+                          <span className="mw-ko ko">
+                            {w.ko}
+                            <LoHan term={w.ko} />
+                          </span>
                           <span className="mw-lo lo">{translation(w)}</span>
                           <span className="mw-check" aria-hidden="true">
                             <Icon name="check" size={13} />

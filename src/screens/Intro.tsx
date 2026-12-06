@@ -16,7 +16,7 @@ import { StudyClock } from '../activity'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { burstFrom, fireworks, floatFrom, sparkleRain } from '../fx'
 import { backendReady, FB_LOGIN_ON, useAuth, useProviders } from '../backend'
-import { Elephant, Icon, Pron, shuffle } from '../ui'
+import { Elephant, Icon, Pron, LoHan, shuffle } from '../ui'
 import CoursePicker from './CoursePicker'
 import { EmailEntry } from './EmailAuth'
 import { LoginButtons } from './SettingsScreen'
@@ -406,7 +406,10 @@ export default function Intro() {
                       <span className={`opt-text nf-${s.native}`}>{translation(o)}</span>
                     </>
                   ) : (
-                    <span className="opt-text ko">{o.ko}</span>
+                    <span className="opt-text ko">
+                      {o.ko}
+                      <LoHan term={o.ko} full />
+                    </span>
                   )}
                 </button>
               )
@@ -484,7 +487,10 @@ export default function Intro() {
                     <span className="ta-emoji" aria-hidden="true">
                       {tq.word.emoji}
                     </span>
-                    <span className="ta-ko ko">{tq.word.ko}</span>
+                    <span className="ta-ko ko">
+                      {tq.word.ko}
+                      <LoHan term={tq.word.ko} />
+                    </span>
                     <span className={`ta-mean nf-${s.native}`}>{translation(tq.word)}</span>
                   </li>
                 )

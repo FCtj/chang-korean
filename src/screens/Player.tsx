@@ -34,7 +34,7 @@ import {
 } from '../store'
 import { burstFrom, fireworks, floatFrom, fxColors, sparkleRain } from '../fx'
 import { preloadWords, sfx, speakWord, stopSpeaking } from '../audio'
-import { Elephant, Icon, Segmented, Stepper, Toggle, TopBar, pastel, shuffle, Pron } from '../ui'
+import { Elephant, Icon, Segmented, Stepper, Toggle, TopBar, pastel, shuffle, Pron, LoHan } from '../ui'
 
 const orderOf = (words: Word[]) => (getState().settings.order === 'random' ? shuffle(words) : words)
 function chunkBy<T>(arr: T[], n: number): T[][] {
@@ -360,7 +360,10 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
                       {w.emoji}
                     </span>
                   )}
-                  <span className="wchip-ko ko">{w.ko}</span>
+                  <span className="wchip-ko ko">
+                    {w.ko}
+                    <LoHan term={w.ko} />
+                  </span>
                   {kn && <span className="wchip-badge" aria-hidden="true">✓</span>}
                 </button>
               )
@@ -393,7 +396,10 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
               {pendingWords.slice(0, 10).map((w, k) => (
                 <span key={w.id} className="iw" style={{ animationDelay: `${k * 0.05}s` }}>
                   {listPics && <span className="iw-emoji">{w.emoji}</span>}
-                  <span className="ko">{w.ko}</span>
+                  <span className="ko">
+                    {w.ko}
+                    <LoHan term={w.ko} />
+                  </span>
                 </span>
               ))}
               {pendingWords.length > 10 && <span className="iw more">+{pendingWords.length - 10}</span>}

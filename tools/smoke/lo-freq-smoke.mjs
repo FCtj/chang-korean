@@ -32,7 +32,7 @@ console.log('course:', (await p.textContent('.continue')).replace(/\s+/g, ' ').t
 await p.screenshot({ path: `${OUT}/freq-home.png` })
 await p.click('.continue')
 await p.waitForTimeout(800)
-const chips = await p.$$eval('.wchip-ko', (els) => els.map((e) => e.textContent.trim()))
+const chips = await p.$$eval('.wchip-ko', (els) => els.map((e) => (e.firstChild?.textContent ?? '').trim()))
 console.log('chips:', chips.join(' '), '| front:', (await p.textContent('.card-word')).trim(), (await p.textContent('.fcard-face.front .ed-pron, .fcard-face.front .pron').catch(() => '')).trim())
 await p.click('.fcard')
 await p.waitForTimeout(700)

@@ -10497,3 +10497,24 @@ body {
 .sp-cta .email-btn {
   margin-top: 2px;
 }
+
+/* 라오스어판: 라오어 밑 작은 한글 발음 (퀴즈 보기 · 단어 목록 · 칩 — ui.tsx LoHan) */
+.lo-han {
+  display: block;
+  font-family: var(--font-cute);
+  font-size: 0.72em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--lilac-deep);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opt-text .lo-han {
+  font-size: 0.62em;
+  margin-top: 2px;
+}
+.lala-text .lo-han,
+.lala-ex .lo-han {
+  font-size: 0.8rem;
+  margin-top: 4px;
+}

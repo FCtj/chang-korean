@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { submitFeedback, type FeedbackCategory } from '../backend'
 import { CONTACT_EMAIL } from '../config'
 import { ED_INFO } from '../edition'
+import { LoHan } from '../ui'
 
 type CatKey = 'fbCatPron' | 'fbCatMeaning' | 'fbCatExample' | 'fbCatPicture' | 'fbCatBug' | 'fbCatIdea' | 'fbCatOther'
 const WORD_CATS: [FeedbackCategory, CatKey, string][] = [
@@ -67,7 +68,10 @@ export default function FeedbackSheet({ word, preset, onClose }: { word?: Word; 
                 <span className="fb-word-emoji" aria-hidden="true">
                   {word.emoji}
                 </span>
-                <span className="fb-word-ko ko">{word.ko}</span>
+                <span className="fb-word-ko ko">
+                  {word.ko}
+                  <LoHan term={word.ko} />
+                </span>
                 <span className={`fb-word-tr nf-${s.native}`}>{translation(word)}</span>
               </div>
             ) : (

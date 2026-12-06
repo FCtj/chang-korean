@@ -11,7 +11,7 @@ import type { ExampleLine } from '../data/example-types'
 import { localPron } from '../pron'
 import { useStore } from '../store'
 import { speakText, speakWord } from '../audio'
-import { Icon, Pron } from '../ui'
+import { Icon, LoHan, Pron } from '../ui'
 import { useState } from 'react'
 import FeedbackSheet from './Feedback'
 
@@ -44,6 +44,7 @@ function LalaBox({ term }: { term: string }) {
           <div key={i} className="lala-def">
             <p className="lala-text ko" lang="lo">
               {d}
+              <LoHan term={d} />
             </p>
             <p className="lala-src">
               ⚖️ {law?.[0]} 제{art}조{law?.[1] ? ` · ${law[1]}` : ''} ·{' '}
@@ -66,6 +67,7 @@ function LalaBox({ term }: { term: string }) {
         <div className="lala-ex">
           <p className="ko" lang="lo">
             {e.x[0]}
+            <LoHan term={e.x[0]} />
           </p>
           <p className="lala-src">
             — {e.x[1]} ({e.x[2]}) ·{' '}

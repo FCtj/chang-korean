@@ -50,7 +50,7 @@ async function open() {
   while (n < 20 && (await p.locator('.prompt').count())) {
     const stageNow = (await p.textContent('.test-steps-live li.now .test-step-label')).trim()
     const prompt = (await p.textContent('.prompt-word')).trim()
-    const opts = await p.$$eval('.opt-text', (els) => els.map((e) => e.textContent.trim()))
+    const opts = await p.$$eval('.opt-text', (els) => els.map((e) => (e.firstChild?.textContent ?? '').trim()))
     const hit = lo2ko.get(prompt) ?? ko2lo.get(prompt)
     const want = hit ? (hit.ko ?? hit.lo) : null
     const knows = hit && hit.lv <= 2

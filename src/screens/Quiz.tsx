@@ -18,7 +18,7 @@ import { awardPractice, passMark, capState, completeSession, getState, recordAns
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { useStudyClock } from '../activity'
 import WordHelp from './WordHelp'
-import { Elephant, Icon, ProgressBar, TopBar, shuffle, Pron } from '../ui'
+import { Elephant, Icon, ProgressBar, TopBar, shuffle, Pron, LoHan } from '../ui'
 import { Confetti } from './Player'
 import { RankAnimal } from '../rankAnimals'
 import { RANK_ANIMALS, rankEmoji } from '../mascot'
@@ -286,7 +286,12 @@ export default function Quiz(props: { kind: QuizKind; words: Word[]; pool: Word[
                     <span className="opt-text lo">{translation(o)}</span>
                   </>
                 )}
-                {q.type === 'n2k' && <span className="opt-text ko">{o.ko}</span>}
+                {q.type === 'n2k' && (
+                  <span className="opt-text ko">
+                    {o.ko}
+                    <LoHan term={o.ko} full />
+                  </span>
+                )}
               </button>
             )
           })}
@@ -395,7 +400,10 @@ function ResultView({
               {r.wrong.map((w) => (
                 <li key={w.id}>
                   <span className="wrong-emoji" aria-hidden="true">{w.emoji}</span>
-                  <span className="ko">{w.ko}</span>
+                  <span className="ko">
+                    {w.ko}
+                    <LoHan term={w.ko} />
+                  </span>
                   <span className="muted lo">{translation(w)}</span>
                   <button className="mw-help" onClick={() => setHelpWord(w)} aria-label={`${w.ko} ?`}>
                     ?
