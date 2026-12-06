@@ -102,7 +102,7 @@ if ! npm test >$GOV/test.log 2>&1; then
 fi
 
 NEW=$(git diff -U0 tools/lao/lala/ko.tsv | grep -c '^+[^+#]')
-WORDS=$(git diff -U0 tools/lao/lala/ko.tsv | grep '^+[^+#]' | cut -f1,2 | sed 's/^+//; s/\t/ /' | paste -sd ',' - | sed 's/,/, /g')
+WORDS=$(git diff -U0 tools/lao/lala/ko.tsv | grep '^+[^+#]' | cut -f1,2 | sed 's/^+//; s/\t/ /' | paste -sd '|' - | sed 's/|/ · /g')
 git add src/data/lo/lala.ts src/data/lo/daily-8.ts tools/lao/lala/ko.tsv tools/lao/lala/daily-state.json
 git commit -q -F - <<EOF
 라오스어판 정부 글 업데이트 $(date '+%F %H')시: 새 글 ${PAGES}쪽 · 새 낱말 ${NEW}개
