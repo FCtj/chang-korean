@@ -390,6 +390,23 @@ export function resetAll() {
   listeners.forEach((l) => l())
 }
 
+/**
+ * 로그아웃: 이 기기에서 계정 흔적(이름·사진·성별·학습 기록·점수)을 지우고 처음 상태로.
+ * 다시 로그인하면 서버에서 기록을 불러옴. 화면 언어·뜻 언어·테마·나라만 남김.
+ * (남겨 두면 같은 기기에서 다른 계정으로 로그인할 때 이 기록이 그 계정에 합쳐짐)
+ */
+export function resetForLogout() {
+  const keep = { started: state.started, ui: state.ui, native: state.native, theme: state.theme, themeAuto: state.themeAuto, country: state.country }
+  state = { ...initial(), ...keep }
+  try {
+    localStorage.removeItem(STASH_KEY)
+  } catch {
+    /* 무시 */
+  }
+  persist()
+  listeners.forEach((l) => l())
+}
+
 /** 학습자 언어 바꾸기: 화면 언어도 같이 (운영자용 한국어 화면이면 그대로) */
 export function setLanguage(native: Native, opts: { country?: boolean } = {}) {
   // 나라를 따로 바꾼 적이 없으면(= 이전 언어의 기본 나라) 언어를 따라 나라·마스코트도 바뀜

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
-import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, streakOf, subscribe, update, useStore, type DayActivity, type State } from './store'
+import { currentCourse, currentJobTrack, getState, mergeServerActivity, setActivityReporter, setPointsReporter, streakOf, subscribe, update, resetForLogout, useStore, type DayActivity, type State } from './store'
 import { publicAvatar, publicName } from './privacy'
 import { appUrlOf, FACEBOOK_LOGIN, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import { saveExcluded, savedExcluded } from './data/excluded'
@@ -293,10 +293,23 @@ async function signInWith(provider: LoginProvider): Promise<void> {
   }
 }
 
+/** 로그아웃: 마지막 기록을 서버에 올리고 → 로그아웃 → 기기의 계정 흔적을 지움 (store.resetForLogout) */
 export async function signOut() {
   if (!supabase) return
+  if (pushTimer) clearTimeout(pushTimer)
+  pushTimer = null
+  await pushProgress().catch(() => {})
   await supabase.auth.signOut().catch(() => {})
   setAuth({ status: 'out', me: null })
+  resetForLogout()
+  // 손님 랭킹 번호도 새로 (이 기기의 예전 손님 점수가 다음 로그인 계정으로 옮겨지지 않게)
+  try {
+    localStorage.removeItem(DEVICE_KEY)
+  } catch {
+    /* 무시 */
+  }
+  deviceId = null
+  guestGid = null
 }
 
 /** 서버에 있는 내 정보(프로필·학습 기록·점수)를 모두 지우고 로그아웃 */

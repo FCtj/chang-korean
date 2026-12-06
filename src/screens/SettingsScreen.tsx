@@ -179,6 +179,8 @@ function ProfileSection() {
   const { t } = useApp()
   const auth = useAuth()
   const [name, setName] = useState(s.nickname)
+  // 로그인·로그아웃으로 이름이 바뀌면 입력 칸도 따라감
+  useEffect(() => setName(s.nickname), [s.nickname])
   return (
     <>
       <section className="panel form">

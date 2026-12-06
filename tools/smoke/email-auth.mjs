@@ -1,5 +1,5 @@
 // ✉️ 메일 가입 · 로그인 점검 (서버는 가짜): 설정 → '메일로 가입 · 로그인' → 가입(확인 메일 필요) → '메일함 확인' 안내 · 다시 보내기
-// → 로그인 탭 · 틀린 비밀번호 오류 → 맞으면 로그인 → 비밀번호 잊음 → 링크 보냄. 진짜 Supabase 에는 아무것도 안 보냄
+// → 로그인 탭 · 틀린 비밀번호 오류 → 맞으면 로그인 → 비밀번호 잊음 → 링크 보냄 → 로그아웃하면 기기 기록 지움. 진짜 Supabase 에는 아무것도 안 보냄
 // 빌드 후 저장소 루트에서: node tools/smoke/email-auth.mjs  (스크린샷 tools/_work/shots/email-*.png)
 import { createRequire } from 'module'
 import { mkdirSync } from 'fs'
@@ -29,7 +29,8 @@ await ctx.route('**/auth/v1/**', async (r) => {
   if (url.includes('/user')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) })
   return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
 })
-await ctx.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: r.request().method() === 'GET' ? '[]' : '{}' }))
+const rest = []
+await ctx.route('**/rest/v1/**', (r) => (rest.push(r.request().method() + ' ' + r.request().url().split('/rest/v1/')[1].split('?')[0]), r.fulfill({ status: 200, contentType: 'application/json', body: r.request().method() === 'GET' ? '[]' : '{}' })))
 await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('chang-korean:v2', JSON.stringify(s)); sessionStorage.setItem('seeded', '1') } } catch {} },
   { v: 5, started: true, ui: 'ko', native: 'lo', country: 'LA', theme: 'candy', nickname: 'Noy', course: 'topik', newsSeen: '2026-11-28m', introDone: true, placementDone: true })
 const p = await ctx.newPage()
@@ -89,6 +90,18 @@ await p.locator('.ea-sheet button[type=submit]').click()
 await p.waitForTimeout(1500)
 check('맞는 비밀번호 → 로그인 · 창 닫힘', (await p.locator('.ea-sheet').count()) === 0 && (await p.locator('.email-btn').count()) === 0, calls.filter((c) => c.startsWith('token')).join(','))
 await p.screenshot({ path: `${OUT}/email-3-in.png` })
+// 로그아웃 → 기기의 계정 흔적(이름·기록)이 지워지고 '로그인 안 한 처음 상태' (화면 언어는 그대로)
+await p.locator('.stg-row', { hasText: '내 정보' }).first().click()
+await p.waitForTimeout(500)
+const restBefore = rest.length
+await p.locator('.account-row .btn').click()
+await p.waitForTimeout(1200)
+await p.screenshot({ path: `${OUT}/email-4-out.png` })
+const after = JSON.parse(await p.evaluate(() => localStorage.getItem('chang-korean:v2')))
+check('로그아웃 → 처음 화면(실력 테스트)', (await p.getByText('테스트 시작').count()) === 1)
+check('로그아웃 → 이름 지움', !after.nickname, `nickname=${after.nickname}`)
+check('로그아웃 → 기록 지움 · 화면 언어는 그대로', !after.introDone && !after.placementDone && after.ui === 'ko' && after.native === 'lo' && after.started === true)
+check('로그아웃 전에 마지막 기록을 서버에 올림', rest.slice(restBefore).some((c) => c === 'POST progress'), rest.slice(restBefore).join(','))
 await ctx.close()
 console.log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no page errors')
 await b.close()
