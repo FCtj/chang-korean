@@ -15,6 +15,7 @@
 | ③ | `prep-freq.mjs` | 앱에 없는 자주 쓰는 말 1,000개 → 일감 `tools/_work/lao/freq-work/in-1..8.json` |
 | ④ | (에이전트) | `SPEC-freq.md` 대로 `out-N.json` 작성 → `node tools/lao/check-freq.mjs in-N.json out-N.json` |
 | ⑤ | `build-freq.mjs` | → `src/data/lo/freq-1.ts`, `freq-2.ts` (필수 ①②) + `index.ts` 레벨 순서 |
+| 매일 | `gov-daily.sh` | 하루 3번(맥 launchd): `gov-new.py`(정부 누리집 새 글만) → `gov-daily.mjs pick 5`(라-라 사전 쪽 수 · 예문 갱신 + 새 낱말 후보) → `claude -p`(한국어 뜻 초안) → `gov-daily.mjs apply`(ko.tsv · daily-8.ts) → `npm test` → main 에 올림 · 배포. 받은 번호는 `tools/lao/lala/daily-state.json` |
 
 필요한 원본 (`tools/_work/lao/`):
 ```bash

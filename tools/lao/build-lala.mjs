@@ -1,4 +1,4 @@
-// 라-라 사전 → 앱 (라오스어판)
+// 라-라 사전 → 앱 (라오스어판) — 전체 다시 만들기. 매일 새 글만 더하는 것은 tools/lao/gov-daily.mjs (lala.ts 꼴 · 코스 만드는 법을 같게 둘 것)
 //   node tools/lao/build-lala.mjs --pick [개수]   후보 고르기 → tools/_work/sources/gov/pick.tsv (한국어 뜻 쓰기 전)
 //   node tools/lao/build-lala.mjs                 앱 데이터 만들기:
 //       src/data/lo/lala.ts     라-라 사전 (낱말 → 법이 정한 뜻 · KPL 기사 수 · 예문) — 모든 라오어 단어 '?' 창
@@ -93,7 +93,11 @@ writeFileSync(
 import type { LalaEntry } from '../edition-data'
 
 export const LALA_LAWS: [title: string, issued: string, url: string][] = ${esc(laws)}
-export const LALA: Record<string, LalaEntry> = ${esc(dict)}
+export const LALA: Record<string, LalaEntry> = {
+${Object.entries(dict)
+  .map(([k, v]) => `  ${esc(k)}: ${esc(v)},`)
+  .join('\n')}
+}
 `,
 )
 

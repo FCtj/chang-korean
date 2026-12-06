@@ -45,4 +45,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
   - 쓰임 · 예문: **라오스 국영 통신사 KPL**(kpl.gov.la, 정보문화관광부) 기사 + **국회**(na.gov.la) · **재무부**(mof.gov.la) 누리집 글 (`tools/lao/kpl-corpus.py` · `gov-sites.py`, robots.txt 허용 · 천천히). 글은 저장소에 넣지 않고 낱말마다 나온 쪽 수 · 예문 한 부분(90자 안) · 글 제목 · 날짜 · 주소만. 메뉴 · 바닥글처럼 모든 쪽에 같은 문단은 뺌
   - 코스 단어: 다른 라오스어판 코스에 없는 말 중 법이 뜻을 정한 말 먼저, 그다음 누리집 글에 많이 나오는 순 (`node tools/lao/gov-dict.mjs` → `node tools/lao/build-lala.mjs --pick`). 이름 조각(ພົມວິຫານ · ສະຫວັນ) · 문법 낱말끼리 붙은 말(ມີການ · ເປັນຜູ້) · 더 긴 말의 앞부분(ລັດຖະ ← ລັດຖະບານ)은 뺌
   - 한국어 뜻 · 그림 · 주제 · 예문 번역: 앱에서 새로 씀 (`tools/lao/lala/ko.tsv`, 초안 — 원어민 · 전문가 검수 필요)
+  - **매일 업데이트 (2026-12-06~, 하루 3번 08 · 14 · 20시)**: 위 세 누리집의 새 글만 받아(`tools/lao/gov-new.py`) 라-라 사전의 쪽 수 · 예문을 가장 새 글로 갱신하고, 새 글에 나온 말 중 정부 사전에 있고 정부 글 3쪽 이상인 말을 한 번에 최대 5개 코스에 더함(`tools/lao/gov-daily.mjs`). 한국어 뜻 · 그림 · 예문 번역은 Claude 가 쓴 초안 (ko.tsv 마지막 칸 `자동 날짜`). 맥 예약 작업 `tools/lao/gov-daily.sh`
 

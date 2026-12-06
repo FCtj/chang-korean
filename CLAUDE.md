@@ -47,6 +47,7 @@ node scripts/bump-needslab.mjs        # needslab.co.kr 바로 배포 (안 해도
 - needslab.co.kr 은 저장소 `FCtj/needslab-site` 의 워크플로가 이 저장소 main 을 받아 `build:single` → `build:editions` → `build:needslab` + 소리(lao-audio · ko-audio · ja-audio 브랜치, Azure 신경망 음성 — tools/tts/gen-*.mjs)로 만듦. 배포 확인: `https://needslab.co.kr/ko/version.json` 의 build = main 커밋 앞 12자리.
 - 예전 주소 `fctj.github.io/chang-korean` = 이 저장소 Pages: `npm test` → 빌드 4개(관문, 하나라도 실패하면 배포 안 됨) → `dist-bridge`(기기 학습 기록을 `#ck-import=` 로 담아 새 주소로 넘김, 예전 APK 용 소리 파일은 그대로) — `scripts/make-bridge.mjs`.
 - 점검: `npm run build:single && npm run build:editions && npm run build:needslab && npm run build:bridge && node tools/smoke/needslab-move.mjs`
+- **라오스어판 정부 글 자동 업데이트**: 사용자 맥의 launchd 가 하루 3번(08 · 14 · 20시) `tools/lao/gov-daily.sh` 를 따로 받은 작업 저장소(`~/needslab/chang/lao-gov-daily`)에서 돌려 main 에 바로 올리고 배포함 (기록 `~/Library/Logs/chang-lao-gov-daily.log`). 그래서 main 이 자주 바뀜 — 작업 전 `git pull`. 설치 · 지우기: `bash tools/lao/gov-daily.sh --install` · `--uninstall`.
 
 ## 데이터 규칙
 - 단어는 **출처가 있는 목록**을 바탕으로 (AI 가 임의로 고른 목록 X). 출처는 각 판 `SOURCES.md` 와 설정 화면 '단어 출처'.
