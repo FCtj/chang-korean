@@ -134,7 +134,7 @@ if (mode === 'vcollect') {
 }
 
 if (mode === 'apply') {
-  const acc = readJson(`${DIR}/accepted.json`, [])
+  const acc = readJson(arg || `${DIR}/accepted.json`, []) // 다른 파일을 주면 그것을 (손으로 고른 수정 묶음)
   const before = new Map((await A.loadItems()).map((x) => [x.id, x]))
   const res = await A.apply(acc, before) // → { done: [...행], failed: [{...행, err}] }
   const LOG = `${ROOT}/tools/audit/log-${app}.json`

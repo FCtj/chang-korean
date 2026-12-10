@@ -178,7 +178,7 @@ export const UNITS: EdUnit[] = [
       ['ການທຳລາຍຫຼັກຖານ', 'kanthamlailakthan', '증거인멸', '🔥'],
       ['ໂຕນໜີ', 'tonni', '도주', '🏃'],
       ['ກົດຈະລາຈອນ', 'kotchalachon', '교통법규', '🚦'],
-      ['ອຸບປະຕິເຫດ', 'uppatihet', '사고', '💥'],
+      ['ອຸບປະຕິເຫດ', 'uppatihet', '사고 (= ອຸບັດຕິເຫດ)', '💥'],
       ['ພາຫະນະ', 'phahana', '차량', '🚙'],
     ],
     phrases: [
