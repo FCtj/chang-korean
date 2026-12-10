@@ -31,7 +31,7 @@ export function ago(iso: string | null): string {
 }
 export const countryLabel = (code: string) => {
   const c = COUNTRIES.find((x) => x.code === code)
-  return c ? `${c.flag} ${c.ko}` : code === 'ZZ' ? '🌏 기타' : code
+  return c ? `${c.flag} ${c.ko}` : code === 'ZZ' ? '🌏 기타' : /^[A-Z]{2}$/.test(code) ? `${flagOf(code)} ${regionKo(code)}` : code
 }
 export const regionKo = (code: string) => {
   try {

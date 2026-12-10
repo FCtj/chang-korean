@@ -1,4 +1,4 @@
-// 📊 관리자 통계 — 안쪽 탭으로 한 번에 한 주제만: 한눈에 · 가입 · 공부 · 나라·목적 · 기기 · 로그인
+// 📊 관리자 통계 — 안쪽 탭으로 한 번에 한 주제만: 한눈에 · 가입 · 공부 · 나라 · 목적 · 기기 · 로그인
 // 탭마다: 큰 숫자 타일 → 그래프 하나 → 자세한 표 · 풀이는 접어 둠. 앱 · 기간 고르기는 맨 위 한 곳.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Segmented } from '../../ui'
@@ -40,12 +40,13 @@ import {
   type PApp,
 } from './util'
 
-export type StatSub = 'home' | 'signup' | 'study' | 'people' | 'devices' | 'login'
+export type StatSub = 'home' | 'signup' | 'study' | 'people' | 'purpose' | 'devices' | 'login'
 const SUBS: [StatSub, string][] = [
   ['home', '한눈에'],
   ['signup', '가입'],
   ['study', '공부'],
-  ['people', '나라·목적'],
+  ['people', '나라'],
+  ['purpose', '목적'],
   ['devices', '기기'],
   ['login', '로그인'],
 ]
@@ -230,8 +231,6 @@ function Study({ ov, n, app, eds }: { ov: AdminOverview; n: number; app: Edition
         <Kpi label="7일 공부 시간" value={fmtDurBig(ov.seconds_7d + (ov.anon_seconds_7d ?? 0))} sub={`로그인 ${fmtDur(ov.seconds_7d)} · 기기 ${fmtDur(ov.anon_seconds_7d ?? 0)}`} />
         <Kpi label="7일 동안 공부한 사람" value={fmtNum(ov.active_7d + (ov.anon_7d ?? 0))} unit="명" sub={`로그인 ${fmtNum(ov.active_7d)} · 기기 ${fmtNum(ov.anon_7d ?? 0)}`} />
         <Kpi label="30일 동안 공부한 계정" value={fmtNum(ov.active_30d)} unit="명" sub="로그인한 사람만" />
-        <Kpi label="다시 온 비율" value={`${ov.users ? Math.round((ov.active_7d * 100) / ov.users) : 0}`} unit="%" sub="가입자 중 7일 안에 공부" />
-        <Kpi label="7일 포인트" value={fmtNum(ov.points_7d)} sub="서버에 기록된 것만" />
       </div>
       {metric === 'people' ? (
         <DayChart title="날짜별 공부한 사람" data={p.cur.map((d) => ({ day: d.day, v: d.active, v2: d.anon_active ?? 0 }))} unit="명" legend={['로그인', '로그인 안 한 기기']} prev={p.peoplePrev} vs={vs} right={metricPick} />
@@ -367,8 +366,6 @@ function Purpose({ days, app }: { days: string; app: PApp }) {
 
 function People({ ov, days, app, tick }: { ov: AdminOverview; days: Days; app: Edition | null; tick: number }) {
   const { data: places } = useLoad(() => adminAccessPlaces(Number(days), app), [days, app, tick])
-  const [pApp, setPApp] = useState<'ko' | 'lo'>('ko')
-  const purposeApp: PApp = app ?? pApp
   return (
     <>
       {places && (
@@ -377,62 +374,68 @@ function People({ ov, days, app, tick }: { ov: AdminOverview; days: Days; app: E
           <Kpi label="접속한 나라" value={fmtNum(Object.keys(places.countries).length)} unit="곳" />
         </div>
       )}
-      <div className="adm-grid2">
-        {places && (
-          <Card
-            title="접속한 나라"
-            hint={places.people != null ? 'IP로 추정한 위치예요. 로그인 안 한 기기도 들어 있어요.' : '로그인한 사람만 셈 — 20261129000000_device_geo.sql 을 실행하면 로그인 안 한 기기도 들어가요'}
-          >
-            <RankBars counts={places.countries} label={countryName} />
-            {Object.keys(places.by_app ?? {}).length > 0 && (
-              <Fold title="앱별로 보기">
-                {Object.entries(places.by_app ?? {}).map(([a, c]) => (
-                  <div key={a} className="adm-kv">
-                    <span className="adm-kv-k">{APP_LABEL[a] ?? a}</span>
-                    <span className="adm-kv-v">
-                      {Object.entries(c)
-                        .sort((x, y) => y[1] - x[1])
-                        .slice(0, 5)
-                        .map(([k, n]) => `${flagOf(k) || k} ${n}`)
-                        .join('  ')}
-                    </span>
-                  </div>
-                ))}
-              </Fold>
-            )}
-          </Card>
-        )}
-        {places && (
-          <Card title="접속한 도시" hint="IP로 추정한 대략적인 위치예요. 통신사 · VPN에 따라 다른 도시로 나올 수 있어요.">
-            <RankBars counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))} label={(k) => k} />
-          </Card>
-        )}
-        {(!app || app === 'ko') && (
-          <Card title="내 언어" hint="성별 · 언어는 설정에서 동의한 사람만 서버에 있어요.">
-            <RankBars counts={ov.natives} label={nativeLabel} />
-          </Card>
-        )}
-      </div>
-      <Card
-        title={`🎯 배우는 목적 · ${APP_LABEL[purposeApp]}`}
-        hint="처음 시작할 때 · 설정 → 내 정보에서 고른 것이에요 (여러 개 고를 수 있음). 로그인 안 한 기기는 공부 기록을 보낼 때 함께 남아요 (이름 · 연락처 없음)."
-        right={
-          !app ? (
-            <Segmented<'ko' | 'lo'>
-              name="앱"
-              value={pApp}
-              onChange={setPApp}
-              options={[
-                { id: 'ko', label: '한국어판' },
-                { id: 'lo', label: '라오스어판' },
-              ]}
-            />
-          ) : undefined
-        }
-      >
-        <Purpose days={days} app={purposeApp} />
-      </Card>
+      {places && (
+        <Card
+          title="접속한 나라"
+          hint={places.people != null ? 'IP로 추정한 위치예요. 로그인 안 한 기기도 들어 있어요.' : '로그인한 사람만 셈 — 20261129000000_device_geo.sql 을 실행하면 로그인 안 한 기기도 들어가요'}
+        >
+          <RankBars counts={places.countries} label={countryName} limit={5} />
+          {Object.keys(places.by_app ?? {}).length > 0 && (
+            <Fold title="앱별로 보기">
+              {Object.entries(places.by_app ?? {}).map(([a, c]) => (
+                <div key={a} className="adm-kv">
+                  <span className="adm-kv-k">{APP_LABEL[a] ?? a}</span>
+                  <span className="adm-kv-v">
+                    {Object.entries(c)
+                      .sort((x, y) => y[1] - x[1])
+                      .slice(0, 5)
+                      .map(([k, n]) => `${flagOf(k) || k} ${n}`)
+                      .join('  ')}
+                  </span>
+                </div>
+              ))}
+            </Fold>
+          )}
+        </Card>
+      )}
+      {places && (
+        <Card title="접속한 도시" hint="IP로 추정한 대략적인 위치예요. 통신사 · VPN에 따라 다른 도시로 나올 수 있어요.">
+          <RankBars counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))} label={(k) => k} limit={5} />
+        </Card>
+      )}
+      {(!app || app === 'ko') && (
+        <Card title="내 언어" hint="성별 · 언어는 설정에서 동의한 사람만 서버에 있어요.">
+          <RankBars counts={ov.natives} label={nativeLabel} />
+        </Card>
+      )}
     </>
+  )
+}
+
+function PurposeTab({ days, app }: { days: Days; app: Edition | null }) {
+  const [pApp, setPApp] = useState<'ko' | 'lo'>('ko')
+  const purposeApp: PApp = app ?? pApp
+  return (
+    <Card
+      className="adm-span"
+      title={`🎯 배우는 목적 · ${APP_LABEL[purposeApp]}`}
+      hint="처음 시작할 때 · 설정 → 내 정보에서 고른 것이에요 (여러 개 고를 수 있음). 로그인 안 한 기기는 공부 기록을 보낼 때 함께 남아요 (이름 · 연락처 없음)."
+      right={
+        !app ? (
+          <Segmented<'ko' | 'lo'>
+            name="앱"
+            value={pApp}
+            onChange={setPApp}
+            options={[
+              { id: 'ko', label: '한국어판' },
+              { id: 'lo', label: '라오스어판' },
+            ]}
+          />
+        ) : undefined
+      }
+    >
+      <Purpose days={days} app={purposeApp} />
+    </Card>
   )
 }
 
@@ -606,13 +609,13 @@ function Login({ days, app, tick }: { days: LoginDays; app: Edition | null; tick
           <>
             <div className="adm-legend">
               <span className="adm-legend-item">
-                <i className="adm-key ok" /> ✅ 성공
+                <i className="adm-key ok" /> 성공
               </span>
               <span className="adm-legend-item">
-                <i className="adm-key bad" /> ❌ 오류
+                <i className="adm-key bad" /> 오류
               </span>
               <span className="adm-legend-item">
-                <i className="adm-key off" /> ↩️ 그만둠
+                <i className="adm-key off" /> 그만둠
               </span>
             </div>
             <ul className="adm-login-rows">
@@ -683,7 +686,7 @@ export default function StatsTab({ app, tick, onToday, filters }: { app: Edition
       /* 기억 못 해도 괜찮음 */
     }
   }
-  const needOv = sub !== 'login'
+  const needOv = sub !== 'login' && sub !== 'purpose'
   // 지난 기간과 견주려고 두 배 기간을 받음 (서버 상한 180일 · 판/기기는 90일)
   const ov = useLoad(() => adminOverview(Math.min(2 * n, 180), app), [n, app, tick], needOv)
   const eds = useLoad(() => adminEditionOverview(Math.min(2 * n, 90)), [n, tick], sub === 'study')
@@ -738,6 +741,7 @@ export default function StatsTab({ app, tick, onToday, filters }: { app: Edition
         {sub === 'signup' && ov.data && <Signup ov={ov.data} n={n} app={app} />}
         {sub === 'study' && ov.data && <Study ov={ov.data} n={n} app={app} eds={eds.data} />}
         {sub === 'people' && ov.data && <People ov={ov.data} days={days} app={app} tick={tick} />}
+        {sub === 'purpose' && <PurposeTab days={days} app={app} />}
         {sub === 'devices' && (
           <>
             {devs.data ? <Devices devs={devs.data} n={n} app={app} today={ov.data?.today ?? new Date().toISOString().slice(0, 10)} /> : !devs.busy && <p className="note">기기 기록을 불러오지 못했어요 (서버 SQL 실행 전일 수 있어요)</p>}

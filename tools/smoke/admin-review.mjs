@@ -69,7 +69,7 @@ await p.goBack?.().catch(() => {})
 await p.goto(`file://${ROOT}/dist-web/index.html#admin`)
 await p.waitForTimeout(2000)
 // 탭: 📮 요청이 먼저 → 다른 탭들 사진 → 📚 단어
-for (const [name, tag] of [['요청', 'req'], ['현황', 'ov'], ['사람', 'users'], ['앱·로그인', 'apps']]) {
+for (const [name, tag] of [['요청', 'req'], ['통계', 'stats'], ['사람', 'users']]) {
   await p.locator('.adm-tab', { hasText: name }).click()
   await p.waitForTimeout(500)
   await p.screenshot({ path: `${OUT}/adm-tab-${tag}.png` })

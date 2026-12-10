@@ -10384,7 +10384,7 @@ body {
 .adm-subtab {
   flex: 1 0 auto;
   min-height: 40px;
-  padding: 8px 9px;
+  padding: 8px 8px;
   border: 0;
   border-radius: 11px;
   background: transparent;
@@ -10431,7 +10431,7 @@ body {
   }
   .adm-body.wide .adm-pane > .adm-kpis,
   .adm-body.wide .adm-pane > .adm-chartcard,
-  .adm-body.wide .adm-pane > .adm-grid2,
+  .adm-body.wide .adm-pane > .adm-span,
   .adm-body.wide .adm-pane > p {
     grid-column: 1 / -1;
   }
@@ -10809,16 +10809,6 @@ body {
   text-decoration: underline;
   cursor: pointer;
 }
-.adm-grid2 {
-  display: grid;
-  gap: 12px;
-  align-items: start;
-}
-@media (min-width: 760px) {
-  .adm-grid2 {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
-}
 .adm-cols {
   display: grid;
   gap: 16px;
@@ -10913,4 +10903,22 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* 앱 고르기: 한 줄 (좁으면 옆으로 밀기) */
+.adm-appchips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.adm-appchips::-webkit-scrollbar {
+  display: none;
+}
+.adm-appchips {
+  gap: 4px;
+}
+.adm-appchips .cchip {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }

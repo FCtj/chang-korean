@@ -65,11 +65,8 @@ await ctx.route('**/*.supabase.co/**', async (route) => {
 })
 const p = await ctx.newPage()
 p.on('pageerror', (e) => errors.push(e.message))
-await p.goto(`file://${ROOT}/dist-web/index.html`)
-await p.waitForTimeout(1500)
-await p.locator('.tabbar button, .tabbar a').last().click()
-await p.waitForTimeout(1200)
-await p.getByText('관리자 · 사용 현황').first().click()
+await p.goto(`file://${ROOT}/dist-web/index.html#admin`) // 새 소식 창에 가리지 않게 주소로 바로
+await p.waitForSelector('.adm-tabs', { timeout: 15000 })
 await p.waitForTimeout(1500)
 await p.screenshot({ path: `${OUT}/adm-fb-1-new.png` })
 // 첫 요청: 지시를 붙여 맡기기

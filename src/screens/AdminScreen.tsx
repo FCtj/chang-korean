@@ -38,7 +38,7 @@ import {
 
 // 기본은 다 보임(관리자만 보는 화면) — 화면 공유할 때만 '가리기'를 켬 (예전 키는 기본이 가림이라 새 키)
 const MASK_KEY = 'chang-korean:admin-mask-v2'
-// 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 통계(안쪽 탭: 한눈에 · 가입 · 공부 · 나라·목적 · 기기 · 로그인) · 👥 사람
+// 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 통계(안쪽 탭: 한눈에 · 가입 · 공부 · 나라 · 목적 · 기기 · 로그인) · 👥 사람
 type AdmTab = 'requests' | 'words' | 'stats' | 'users'
 const ADM_TABS: [AdmTab, string, string][] = [
   ['requests', '📮', '요청'],
@@ -607,7 +607,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
   }
   const total = users[0]?.total ?? 0
   const appChips = (
-    <div className="adm-chips" role="radiogroup" aria-label="앱">
+    <div className="adm-chips adm-appchips" role="radiogroup" aria-label="앱" data-scroll-x>
       {APP_FILTERS.map((x) => (
         <button key={x.id} role="radio" aria-checked={app === x.id} className={app === x.id ? 'cchip on' : 'cchip'} onClick={() => setApp(x.id)}>
           {x.label}
@@ -669,7 +669,7 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
         {/* 📚 코스 단어·문장 검토: 괜찮음 · 제외 · 고칠 곳 */}
         {tab === 'words' && <AdminReview />}
 
-        {/* 📊 통계: 한눈에 · 가입 · 공부 · 나라·목적 · 기기 · 로그인 */}
+        {/* 📊 통계: 한눈에 · 가입 · 공부 · 나라 · 목적 · 기기 · 로그인 */}
         {tab === 'stats' && <StatsTab app={appSel} tick={tick} onToday={setToday} filters={appChips} />}
 
         {tab === 'users' && (
