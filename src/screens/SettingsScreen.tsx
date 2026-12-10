@@ -7,7 +7,7 @@ import type { Lang, Purpose } from '../data/words'
 import { NATIVE_INFO, makeT, nativeInfo } from '../i18n'
 import { useApp } from '../ctx'
 import type { UiLang } from '../i18n'
-import { resetAll, setLanguage, setSettings, update, useStore, type Direction, type Order } from '../store'
+import { resetAll, retakeIntro, setLanguage, setSettings, update, useStore, type Direction, type Order } from '../store'
 import NativePicker from './NativePicker'
 import { ALWAYS_MASK, PUBLIC_PROFILE, SITE_URL } from '../config'
 import FeedbackSheet from './Feedback'
@@ -26,7 +26,7 @@ export type SettingsSection = 'profile' | 'lang' | 'study' | 'voice' | 'screen' 
 /** 설정 탭: 맨 위 내 계정 → 내 설정 · 도움 · 기타 메뉴 (할아버지도 한눈에) */
 export default function SettingsScreen() {
   const s = useStore()
-  const { t, push } = useApp()
+  const { t, push, home } = useApp()
   const me = nativeInfo(s.native)
   const [fbOpen, setFbOpen] = useState(false)
   const auth = useAuth()
@@ -101,19 +101,29 @@ export default function SettingsScreen() {
 
       <SetGroup title={t('groupHelp')}>
         <SetRow icon="✉️" title={t('fbTitle')} onClick={() => setFbOpen(true)} />
-        <SetRow icon="🔍" title={t('reviewTitle')} onClick={() => push({ name: 'review' })} />
+        {/* 번역 검수(원어민이 라오 · 태국 · 베트남 · 몽골 · 아랍어 뜻 확인)는 한국어판 것 — 다른 판에는 그 번역이 없음 */}
+        {IS_KO && <SetRow icon="🔍" title={t('reviewTitle')} onClick={() => push({ name: 'review' })} />}
         {!IS_KO && <SetRow icon="📚" title={t('wordSources')} onClick={() => go('sources')} />}
         <SetRow icon="🔒" title={t('privacyMore')} onClick={() => go('privacy')} />
       </SetGroup>
       {fbOpen && <FeedbackSheet onClose={() => setFbOpen(false)} />}
 
       <SetGroup title={t('groupEtc')}>
-        <SetRow icon="✏️" title={t('retakeTest')} onClick={() => push({ name: 'placement' })} />
+        {/* 한국어판 = 기초 코스 수준 테스트 · 다른 판 = 처음에 본 실력 테스트를 다시 (예전에는 한국어판 테스트가 떴음) */}
+        <SetRow
+          icon="✏️"
+          title={t('retakeTest')}
+          onClick={() => {
+            if (IS_KO) return push({ name: 'placement' })
+            home('learn')
+            retakeIntro()
+          }}
+        />
         <SetRow icon="🗑️" title={t('reset')} danger onClick={() => go('reset')} />
       </SetGroup>
 
       <p className="foot-note">
-        {ED_INFO.app} v0.17.0 (MVP) · {t('contentDraft')}
+        {ED_INFO.app} v{__APP_VERSION__} (MVP) · {IS_KO ? t('contentDraft') : '뜻 · 예문은 검수 전 초안이에요'}
       </p>
     </div>
   )

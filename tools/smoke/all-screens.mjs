@@ -6,19 +6,20 @@
 // 결과: tools/_work/all/<판>/NNN-이름.png · report.md(검사 표) · report.json · sheet-*.png(4장씩 묶어 훑어보기)
 // 자동 검사: 가로 스크롤 · 화면 밖 요소 · 잘린 글자 · 칸 밖으로 넘친 글자 · 겹친/가려진 버튼 · 32px 미만 버튼 · 깨진 그림 ·
 //   undefined/NaN/null/□ · (한국어판 다른 화면 언어) 남은 한글 · 흐린 글자(대비 2.2 미만) · 콘솔 오류 · 실패한 요청
-import { rmSync } from 'fs'
+import { rmSync, readFileSync } from 'fs'
 import { pathToFileURL } from 'url'
-import { chromium, open, shot, writeReport, OUT, ROOT, REPORT } from './all-lib.mjs'
+import { chromium, open, shot, writeReport, OUT, ROOT, REPORT, KEY } from './all-lib.mjs'
 
 const args = process.argv.slice(2)
 const EDS = args.filter((a) => /^(lo|ko|ja|en)$/.test(a))
 if (!EDS.length) EDS.push('lo', 'ko', 'ja')
 const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean)
 const want = (g) => !only.length || only.includes(g)
-if (!only.length) for (const e of EDS) rmSync(`${OUT}/${e}`, { recursive: true, force: true })
+rmSync(OUT, { recursive: true, force: true })
 
 const b = await chromium.launch()
-const NEWS_SEEN = '2099-01-01' // 소식 창은 따로 한 번만 찍음
+// 소식 창은 따로 한 번만 찍음 — 나머지는 '봤음'으로
+const NEWS_SEEN = (readFileSync(`${ROOT}/src/data/news.ts`, 'utf8').match(/NEWS_ID\s*=\s*'([^']+)'/) || [])[1] ?? ''
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
 
 // ───────── 작은 도구 ─────────
@@ -27,7 +28,7 @@ async function click(p, sel, o = {}) {
   const l = typeof sel === 'string' ? p.locator(sel).first() : sel
   try {
     await l.click({ timeout: o.timeout ?? T, force: o.force })
-    await p.waitForTimeout(o.wait ?? 450)
+    await p.waitForTimeout(o.wait ?? 320)
     return true
   } catch {
     if (!o.quiet) console.log(`    · 못 누름: ${typeof sel === 'string' ? sel : '(locator)'}`)
@@ -124,7 +125,8 @@ async function first(ed, o = {}) {
         await shot(S, `${pre}-signup-email-error`)
       }
     }
-    await click(p, p.locator('.intro-signup > .link-btn.center').last())
+    await closeSheet(p)
+    await click(p, p.getByRole('button', { name: '로그인 없이 시작하기' }))
     if (await has(p, '.purpose-list')) {
       await shot(S, `${pre}-purpose`)
       await click(p, '.purpose-btn >> nth=1')
@@ -170,7 +172,7 @@ async function home(ed, o = {}) {
         await click(p, '.sheet-sub-head .btn', { quiet: true })
       } else {
         // 바로 골라짐 → 홈
-        await shot(S, `${pre}-course-${i + 1}-picked`)
+        await shot(S, `${pre}-course-${i + 1}-picked`, { scroll: false })
         if (!(await click(p, '.course-change', { quiet: true }))) break
       }
     }
@@ -198,7 +200,7 @@ const longestInRound = (p) =>
 /** 단원 → 단어 설명 창 · 카드 앞/뒤 (target = 단어 글자, 없으면 그 단원에서 가장 긴 것) */
 async function unitDeep(S, pre, targets = []) {
   const { p } = S
-  await shot(S, `${pre}-round`, { maxPages: 3 })
+  await shot(S, `${pre}-round`, { maxPages: 2 })
   const lg = await longestInRound(p)
   if (!lg) return
   const idx = new Set()
@@ -218,11 +220,20 @@ async function unitDeep(S, pre, targets = []) {
       await closeSheet(p)
     }
   }
-  // 복습(전체 카드)으로 들어가 그 카드로
+  // 복습(전체 카드)으로 들어가, 그 카드가 나올 때까지 다음(→)을 눌러 감
   if (await click(p, '.round-hero .btn-block >> nth=-1')) {
+    const nowTerm = () => p.evaluate(() => (document.querySelector('.wchip.now .wchip-ko')?.childNodes[0]?.textContent || '').trim())
     for (const [k, term] of terms.entries()) {
-      const chip = p.locator('.wchip').filter({ has: p.locator('.wchip-ko', { hasText: term }) }).first()
-      if (!(await click(p, chip, { quiet: true }))) continue
+      let found = (await nowTerm()) === term
+      for (let n = 0; n < 45 && !found; n++) {
+        const chip = p.locator('.wchip').filter({ has: p.locator('.wchip-ko', { hasText: term }) }).first()
+        if (await chip.count()) await chip.click({ timeout: 800 }).catch(() => {})
+        else await p.locator('.mini-ctrl .round-btn').last().click({ timeout: 800 }).catch(() => {})
+        await p.waitForTimeout(140)
+        found = (await nowTerm()) === term
+      }
+      if (!found) { console.log(`    · 카드를 못 찾음: ${term.slice(0, 20)}`); continue }
+      await p.waitForTimeout(250)
       await shot(S, `${pre}-card-${k + 1}-front`, { scroll: false })
       await click(p, '.fcard', { wait: 700 })
       await shot(S, `${pre}-card-${k + 1}-back`, { scroll: false })
@@ -272,7 +283,7 @@ async function units(ed, o = {}) {
     await shot(S, `${name}-list`, { maxPages: 3 })
     // 단원별 볼 것: 처음 · 가운데 · 끝(가장 긴 것 없이도) + 가장 긴 단어/뜻/예문/문장이 있는 단원
     const plan = new Map()
-    for (const i of [0, Math.floor(tr.units / 2), tr.units - 1]) plan.set(i, [])
+    for (const i of [0, tr.units - 1]) plan.set(i, [])
     for (const k of ['term', 'mean', 'ex', 'phrase']) if (tr.best[k]) plan.set(tr.best[k].ui, [...(plan.get(tr.best[k].ui) ?? []), tr.best[k].term])
     for (const [i, targets] of [...plan].sort((a, c) => a[0] - c[0])) {
       if (!(await click(p, `.unit-card >> nth=${i}`))) continue
@@ -332,61 +343,88 @@ async function study(ed, o = {}) {
   await S.ctx.close()
 }
 
-/** 문제: 연습 · 듣기 · 단원 시험(통과/실패) · 결과 */
+/** 지금 코스 첫 단원의 id (공부 화면에서 한 번 '외웠어요'를 누르면 저장 상태에 남음) */
+const roundIds = new Map()
+async function firstRoundId(ed, seed) {
+  const k = JSON.stringify([ed, seed.course, seed.topikLevel, seed.jobTrack, seed.native])
+  if (roundIds.has(k)) return roundIds.get(k)
+  const S = await open(b, { ed, seed })
+  await click(S.p, '.continue')
+  await click(S.p, '.btn-mint', { wait: 700 })
+  const id = await S.p.evaluate((key) => {
+    const s = JSON.parse(localStorage.getItem(key) || '{}')
+    const one = Object.keys(s.stepKnown ?? {})[0] ?? Object.keys(s.lastChunk ?? {})[0] ?? Object.keys(s.known ?? {})[0] ?? ''
+    return one.split('#')[0] || null
+  }, KEY[ed])
+  await S.ctx.close()
+  roundIds.set(k, id)
+  return id
+}
+
+/** 문제: 연습 · 듣기 · 단원 시험(통과/실패) · 결과 · 틀린 단어 설명 */
 async function quiz(ed, o = {}) {
   const pre = o.pre ?? 'quiz'
+  const seed0 = seedOf(ed, { ...o.seed })
+  const id = await firstRoundId(ed, seed0)
+  if (!id) return console.log('    · 첫 단원 id 를 못 찾음 → 문제 화면 건너뜀')
   for (const mode of o.modes ?? ['practice', 'listen', 'exam-fail', 'exam-pass']) {
-    const round = ed === 'ko' ? null : 't-topik-1'
-    const S = await open(b, { ed, seed: seedOf(ed, { ...o.seed }), ...o })
+    // STEP 을 다 끝낸 상태로 열어야 문제 · 단원 시험이 열림
+    const S = await open(b, { ed, seed: { ...seed0, steps: { [id]: 9 } }, ...o })
     S.st.tag = o.tag ?? ed
     if (o.noHangul) S.st.noHangul = true
     const { p } = S
     await click(p, '.all-units')
     await click(p, '.unit-card, .pack-card, .round-card:not(.locked)')
+    // 단어 ↔ 뜻 (맞는 답을 고르려고)
+    const pairs = await p.evaluate(() => [...document.querySelectorAll('.mini-words li')].map((li) => [(li.querySelector('.mw-ko')?.childNodes[0]?.textContent || '').trim(), (li.querySelector('.mw-lo')?.textContent || '').trim()]))
+    const answer = async (right) => {
+      const idx = await p.evaluate(({ pairs, right }) => {
+        const q = (document.querySelector('.prompt-word')?.childNodes[0]?.textContent || document.querySelector('.prompt-word')?.textContent || '').trim()
+        const opts = [...document.querySelectorAll('.options .opt')].map((e) => (e.querySelector('.opt-text')?.childNodes[0]?.textContent || e.querySelector('.opt-text')?.textContent || '').trim())
+        const pair = pairs.find((x) => x[0] === q || x[1] === q)
+        let ok = pair ? opts.findIndex((t) => t === pair[0] || t === pair[1]) : -1
+        if (ok < 0 && pair) ok = opts.findIndex((t) => t.startsWith(pair[0]) || t.startsWith(pair[1]))
+        if (right) return ok < 0 ? 0 : ok
+        return ok === opts.length - 1 ? 0 : opts.length - 1
+      }, { pairs, right })
+      await click(p, `.options .opt >> nth=${idx}`, { quiet: true, wait: 450 })
+    }
     if (mode === 'practice' || mode === 'listen') {
       if (!(await click(p, `.set-actions .btn >> nth=${mode === 'practice' ? 0 : 1}`))) { await S.ctx.close(); continue }
       await shot(S, `${pre}-${mode}-q`, { scroll: false })
-      // 틀리게 → 안내, 맞게 → 안내
-      await click(p, '.options .opt >> nth=-1', { wait: 500 })
-      await shot(S, `${pre}-${mode}-answered-1`, { scroll: false })
-      for (let i = 0; i < 12 && !(await has(p, '.result')); i++) {
-        if (await has(p, '.feedback .btn-pink')) await click(p, '.feedback .btn-pink', { quiet: true, wait: 300 })
-        else await click(p, '.options .opt >> nth=0', { quiet: true, wait: 600 })
-        if (i === 1) await shot(S, `${pre}-${mode}-answered-2`, { scroll: false })
+      await answer(false)
+      await shot(S, `${pre}-${mode}-wrong`, { scroll: false })
+      await click(p, '.feedback .btn-pink', { quiet: true, wait: 300 })
+      if (mode === 'practice') {
+        await answer(true)
+        await shot(S, `${pre}-${mode}-right`, { scroll: false, wait: 150 })
+      }
+      for (let i = 0; i < 30 && !(await has(p, '.result')); i++) {
+        if (await has(p, '.feedback .btn-pink')) await click(p, '.feedback .btn-pink', { quiet: true, wait: 250 })
+        else { await answer(i % 2 === 0); await p.waitForTimeout(700) }
       }
       await shot(S, `${pre}-${mode}-result`, { wait: 900 })
-    } else {
-      // 단원 시험은 STEP 을 끝내야 열림 → 저장 상태로 열어 둠
-      await S.ctx.close()
-      const S2 = await open(b, { ed, seed: seedOf(ed, { ...o.seed, quizOpen: ['*'], steps: {} }), ...o })
-      S2.st.tag = o.tag ?? ed
-      if (o.noHangul) S2.st.noHangul = true
-      const q = S2.p
-      await click(q, '.all-units')
-      await click(q, '.unit-card, .pack-card, .round-card:not(.locked)')
-      // 시험 카드가 없으면 STEP 을 끝낸 것으로 다시
-      if (!(await has(q, '.exam-card'))) {
-        const id = await q.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); return Object.keys(s.lastChunk ?? {})[0] ?? null }, (await import('./all-lib.mjs')).KEY[ed])
-        void id
-        void round
+      if (await click(p, '.result .mw-help', { quiet: true })) {
+        await shot(S, `${pre}-${mode}-result-help`)
+        await closeSheet(p)
       }
-      if (await has(q, '.exam-card')) {
-        await shot(S2, `${pre}-exam-card`)
-        await click(q, '.exam-actions .btn-butter')
-        await shot(S2, `${pre}-${mode}-q`, { scroll: false })
-        const pass = mode === 'exam-pass'
-        for (let i = 0; i < 80 && !(await has(q, '.result')); i++) {
-          if (await has(q, '.feedback .btn-pink')) { await click(q, '.feedback .btn-pink', { quiet: true, wait: 200 }); continue }
-          if (pass) {
-            // 맞는 답: 문제 낱말과 보기의 짝을 화면에서 알 수 없으므로 하나씩 눌러 보고 틀리면 실패로 둠
-            await click(q, '.options .opt >> nth=0', { quiet: true, wait: 500 })
-          } else await click(q, '.options .opt >> nth=-1', { quiet: true, wait: 500 })
-        }
-        await shot(S2, `${pre}-${mode}-result`, { wait: 1200 })
-      } else console.log('    · 단원 시험 카드가 안 열림')
-      await S2.ctx.close()
-      continue
-    }
+    } else if (await has(p, '.exam-card')) {
+      if (mode === 'exam-fail') await shot(S, `${pre}-exam-card`)
+      await click(p, '.exam-actions .btn-butter')
+      if (mode === 'exam-fail') await shot(S, `${pre}-exam-q`, { scroll: false })
+      const pass = mode === 'exam-pass'
+      for (let i = 0; i < 90 && !(await has(p, '.result')); i++) {
+        if (await has(p, '.feedback .btn-pink')) { await click(p, '.feedback .btn-pink', { quiet: true, wait: 200 }); continue }
+        await answer(pass || i % 3 === 0)
+        await p.waitForTimeout(pass ? 750 : 250)
+      }
+      await shot(S, `${pre}-${mode}-result`, { wait: 1500 })
+      // 통과 → 포토존(인증서) · 통과한 단원 화면
+      if (pass && (await click(p, '.result .btn-pink', { quiet: true }))) {
+        await shot(S, `${pre}-exam-photozone`, { wait: 900 })
+        await back(p)
+      }
+    } else console.log('    · 단원 시험 카드가 안 열림')
     await S.ctx.close()
   }
 }
@@ -470,15 +508,11 @@ async function settings(ed, o = {}) {
       await S.ctx.close()
       continue
     }
-    if (await click(p, '.ed-row', { quiet: true })) {
-      await shot(S, `${pre}-edition-switch`)
-      await closeSheet(p)
-      if (!(await has(p, '.settings-menu'))) await back(p)
-    }
-    const rows = await p.locator('.stg-group .stg-row').count()
+    // (다른 언어 배우기 줄은 다른 주소로 가므로 누르지 않음)
+    const rows = await p.locator('.stg-group .stg-row:not(.ed-row)').count()
     for (let i = 0; i < rows; i++) {
-      const title = (await p.locator(`.stg-group .stg-row >> nth=${i} >> .stg-row-title`).innerText().catch(() => String(i))).trim()
-      if (!(await click(p, `.stg-group .stg-row >> nth=${i}`))) continue
+      const title = (await p.locator(`.stg-group .stg-row:not(.ed-row) >> nth=${i} >> .stg-row-title`).innerText().catch(() => String(i))).trim()
+      if (!(await click(p, `.stg-group .stg-row:not(.ed-row) >> nth=${i}`))) continue
       await shot(S, `${pre}-${i + 1}`, { maxPages: 5 })
       if (await has(p, '.sheet-backdrop')) {
         // 수정 요청 창: 글을 써 본 모습도
@@ -564,7 +598,7 @@ async function core(ed, pre, o = {}) {
   await tab(p, 'settings')
   await shot(S, `${pre}-settings`, { maxPages: 2 })
   for (const i of [2, 4]) {
-    if (await click(p, `.stg-group .stg-row >> nth=${ed === 'ko' ? i : i - 1}`, { quiet: true })) {
+    if (await click(p, `.stg-group .stg-row:not(.ed-row) >> nth=${ed === 'ko' ? i : i - 1}`, { quiet: true })) {
       await shot(S, `${pre}-settings-${i}`, { maxPages: 2 })
       await back(p)
     }

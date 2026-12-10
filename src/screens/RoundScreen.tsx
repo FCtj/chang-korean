@@ -119,7 +119,7 @@ export default function RoundScreen({ roundId }: { roundId: string }) {
                   {words.map((w) => {
                     const kn = isK(w)
                     return (
-                      <li key={w.id} className={kn ? 'known' : ''}>
+                      <li key={w.id} className={`${kn ? 'known' : ''}${w.kind === 'phrase' ? ' phrase' : ''}`}>
                         <button className="mw" onClick={() => !done && setStepKnown(w, step, !kn)} disabled={done} aria-pressed={kn} aria-label={`${w.ko} ${t('memorized')}`}>
                           <span className="mw-emoji" aria-hidden="true">{w.emoji}</span>
                           <span className="mw-ko ko">

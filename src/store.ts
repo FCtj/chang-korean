@@ -419,8 +419,18 @@ export function grantPoints(n: number) {
 }
 /** 체험 끝: 환영 포인트 주고 끝 표시 */
 export function finishIntro(welcome: number) {
-  // 처음 시작한 사람은 '새로워졌어요' 를 따로 보여 주지 않음
-  update((s) => (s.introDone ? s : { ...s, introDone: true, newsSeen: NEWS_ID, totalPoints: s.totalPoints + welcome }))
+  // 처음 시작한 사람은 '새로워졌어요' 를 따로 보여 주지 않음 · 다시 보는 테스트(retakeIntro)에는 환영 점수를 또 주지 않음
+  const again = introRetake
+  introRetake = false
+  update((s) => (s.introDone ? s : { ...s, introDone: true, newsSeen: NEWS_ID, totalPoints: s.totalPoints + (again ? 0 : welcome) }))
+}
+
+/** 일본어 · 영어 · 라오스어판: 설정 '수준 테스트 다시 보기' — 처음의 실력 테스트를 다시 (가입 화면 · 목적 고르기는 건너뜀, 공부 기록은 그대로) */
+let introRetake = false
+export const isIntroRetake = () => introRetake
+export function retakeIntro() {
+  introRetake = true
+  update((s) => ({ ...s, introDone: false }))
 }
 
 /** 성별 고르기: 남자 → 블랙(carbon) 테마, 여자 → 분홍(candy) 테마. 테마는 설정에서 따로 바꿀 수 있음 */

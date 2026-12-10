@@ -2,13 +2,14 @@
 // - open(): 판 · 화면 크기 · 저장 상태 · 서버 흉내(로그인 안 함/함)로 앱 열기
 // - shot(): 캡처 + 자동 검사(가로 스크롤 · 화면 밖 · 잘린 글자 · 겹친 버튼 · 작은 버튼 · 깨진 그림 · 이상한 글자 · 남은 한글 · 흐린 글자 · 콘솔 오류)
 import { createRequire } from 'module'
-import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync } from 'fs'
+import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync, appendFileSync } from 'fs'
 import { createServer } from 'http'
 import { extname, join, normalize } from 'path'
 
 export const ROOT = process.cwd()
 export const WORK = process.env.CK_WORK || `${ROOT}/tools/_work`
-export const OUT = `${WORK}/all`
+const LABEL = (process.argv.find((a) => a.startsWith('--label=')) || '--label=full').slice(8)
+export const OUT = `${WORK}/all/${LABEL}`
 export const { chromium } = (() => {
   const r = createRequire(import.meta.url)
   try {
@@ -207,6 +208,8 @@ function auditInPage(opt) {
       const cs = getComputedStyle(el)
       if (cs.position === 'absolute' || cs.position === 'fixed') continue
       if (el.closest('.fcard-face') && !el.closest('.fcard.flipped .fcard-face.back, .fcard:not(.flipped) .fcard-face.front')) continue
+      // 말줄임(…)으로 가려진 글자는 '잘림' 쪽에서 셈
+      if (/(hidden|clip)/.test(cs.overflowX) || /(hidden|clip)/.test(getComputedStyle(el.parentElement).overflowX)) continue
       if (tr.right > br.right + 2.5 || tr.left < br.left - 2.5 || tr.bottom > br.bottom + 4 || tr.top < br.top - 4) {
         // 넘친 곳을 칸이 가려 주면 '잘림' 쪽에서 잡힘
         out.spill.push(`${desc(el)} ← ${desc(box).split('「')[0]} (${Math.round(tr.left - br.left)},${Math.round(br.right - tr.right)},${Math.round(br.bottom - tr.bottom)})`)
@@ -281,7 +284,7 @@ function auditInPage(opt) {
  */
 export async function shot(S, name, o = {}) {
   const { p, st } = S
-  await p.waitForTimeout(o.wait ?? 450)
+  await p.waitForTimeout(o.wait ?? 350)
   const dir = `${OUT}/${st.tag ?? st.ed}`
   mkdirSync(dir, { recursive: true })
   const n = String(++seq).padStart(3, '0')
@@ -337,6 +340,7 @@ export async function shot(S, name, o = {}) {
   }
   const rec = { n, ed: st.ed, tag: st.tag ?? st.ed, name, size: `${st.w}×${st.h}`, files, ...a, errors: st.errors.splice(0), failed: st.failed.splice(0) }
   REPORT.push(rec)
+  appendFileSync(`${OUT}/report.jsonl`, JSON.stringify(rec) + '\n') // 중간에 끊겨도 남게
   const flags = issueLines(rec)
   console.log(`${flags.length ? '⚠' : '✓'} ${rec.tag} ${base}${files.length > 1 ? ` (${files.length}장)` : ''}${flags.length ? '\n    ' + flags.join('\n    ') : ''}`)
   return rec
@@ -363,7 +367,7 @@ export function issueLines(r) {
 }
 
 /** 검사 표(report.md · report.json) + 훑어보기용 묶음 그림(4장씩) */
-export async function writeReport(b, sheetCols = 4) {
+export async function writeReport(b, sheetCols = 4, sheetRows = 2) {
   mkdirSync(OUT, { recursive: true })
   writeFileSync(`${OUT}/report.json`, JSON.stringify(REPORT, null, 1))
   const KINDS = [['hscroll', '가로'], ['off', '밖'], ['cut', '잘림'], ['spill', '넘침'], ['overlap', '겹침'], ['covered', '가림'], ['small', '작음'], ['img', '그림'], ['bad', '글자'], ['hangul', '한글'], ['lowc', '흐림'], ['errors', '오류'], ['failed', '요청']]
@@ -382,20 +386,21 @@ export async function writeReport(b, sheetCols = 4) {
   writeFileSync(`${OUT}/report.md`, md)
   // 묶음 그림
   const groups = new Map()
-  for (const r of REPORT) for (const f of r.files) { const k = `${r.tag}-${r.size}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, `${r.n} ${r.name}${f.includes('~') ? ' ' + f.match(/~\d+/)[0] : ''}`]) }
+  for (const r of REPORT) for (const f of r.files) { const k = `${r.tag}-${r.size}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, `${r.n} ${r.name}${f.includes('~') ? ' ' + f.match(/~\d+/)[0] : ''}`, !!(r.hscroll || r.off?.length || r.cut?.length || r.spill?.length || r.overlap?.length || r.covered?.length || r.bad?.length || r.img?.length || r.errors?.length)]) }
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } })
   const p = await ctx.newPage()
   const sheets = []
+  const per = sheetCols * sheetRows
   for (const [k, list] of groups) {
     const [w, h] = k.split('-').pop().split('×').map(Number)
-    for (let i = 0; i < list.length; i += sheetCols) {
-      const part = list.slice(i, i + sheetCols)
-      const html = `<body style="margin:0;background:#888;display:flex;gap:6px;font:12px sans-serif">${part.map(([f, cap]) => `<div style="width:${w}px"><div style="background:#222;color:#fff;padding:2px 6px;height:16px;overflow:hidden;white-space:nowrap">${cap}</div><img src="file://${f}" width="${w}" height="${h}"></div>`).join('')}</body>`
-      await p.setViewportSize({ width: (w + 6) * sheetCols, height: h + 20 })
+    for (let i = 0; i < list.length; i += per) {
+      const part = list.slice(i, i + per)
+      const html = `<body style="margin:0;background:#888;display:grid;grid-template-columns:repeat(${sheetCols},${w}px);gap:6px;font:13px sans-serif">${part.map(([f, cap, bad]) => `<div style="width:${w}px"><div style="background:${bad ? '#b00' : '#222'};color:#fff;padding:2px 6px;height:18px;overflow:hidden;white-space:nowrap">${cap}</div><img src="file://${f}" width="${w}" height="${h}"></div>`).join('')}</body>`
+      await p.setViewportSize({ width: (w + 6) * sheetCols, height: (h + 28) * Math.ceil(part.length / sheetCols) })
       writeFileSync(`${OUT}/_sheet.html`, `<!doctype html><meta charset="utf-8">${html}`)
       await p.goto(`file://${OUT}/_sheet.html`)
       await p.waitForTimeout(150)
-      const f = `${OUT}/sheet-${k}-${String(i / sheetCols + 1).padStart(2, '0')}.png`
+      const f = `${OUT}/sheet-${k}-${String(i / per + 1).padStart(2, '0')}.png`
       await p.screenshot({ path: f })
       sheets.push(f)
     }

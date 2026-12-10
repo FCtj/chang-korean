@@ -10921,4 +10921,46 @@ body {
   padding: 6px 8px;
   font-size: 0.8rem;
   white-space: nowrap;
+/* ═════════ 화면 전수 점검(tools/smoke/all-screens.mjs)에서 고친 것 — 2026-12-11 ═════════ */
+/* 단원 단어 목록: 긴 단어 · 뜻이 한 줄에서 …로 잘려 내용을 읽을 수 없었음 → 줄을 바꿔 보여 줌 (뜻은 두 줄까지) */
+.mini-words .mw-ko {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mini-words .mw-lo {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+:root[lang='ko'] .mini-words .mw-lo {
+  word-break: keep-all;
+}
+/* 문장은 칸이 좁아 대부분 잘렸음 → 문장 한 줄, 그 아래 뜻 (끝까지) */
+.mini-words li.phrase .mw {
+  grid-template-columns: 26px minmax(0, 1fr) 24px;
+  row-gap: 1px;
+}
+.mini-words li.phrase .mw-emoji,
+.mini-words li.phrase .mw-check {
+  grid-row: 1 / span 2;
+}
+.mini-words li.phrase .mw-ko,
+.mini-words li.phrase .mw-lo {
+  grid-column: 2;
+}
+.mini-words li.phrase .mw-lo {
+  display: block;
+}
+/* 한국어 화면 글: 낱말 가운데에서 줄이 바뀌던 곳 ('누\A르기' · '하\A나를' · '괜찮\A아요') → 띄어쓰기에서만 */
+:root[lang='ko'] :is(.dm-label, .dm-foot, .dm-swap-hint, .purpose-text, .sp-tag, .sp-title, .test-cover-sub, .test-cover .note, .signup-lead, .signup-points, .course-desc, .level-card-text, .foot-note, .exam-desc, .hint) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 가입 화면 '개인정보처리방침' 링크가 브라우저 기본 파란색이었음 */
+.signup-legal a {
+  color: inherit;
+  text-decoration: underline;
 }

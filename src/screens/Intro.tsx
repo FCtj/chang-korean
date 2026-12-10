@@ -11,7 +11,7 @@ import { PACKS, ROUNDS, translation, type Purpose, type Word } from '../data/wor
 import { SHOP } from '../data/shop'
 import { JOB_TRACKS, TOPIK_TRACKS, findCourse, topikTrack, type CourseId } from '../data/courses'
 import { POINTS_ENABLED, WELCOME_POINTS } from '../config'
-import { addActivity, finishIntro, setCourse, update, useStore, MIN_ANSWER_MS } from '../store'
+import { addActivity, finishIntro, isIntroRetake, setCourse, update, useStore, MIN_ANSWER_MS } from '../store'
 import { StudyClock } from '../activity'
 import { sfx, speakWord, stopSpeaking } from '../audio'
 import { burstFrom, fireworks, floatFrom, sparkleRain } from '../fx'
@@ -125,9 +125,10 @@ export default function Intro() {
   const [passed, setPassed] = useState(0)
   const [purpose, setPurpose] = useState<(typeof PURPOSES)[number] | null>(null)
   const firstStage = PURPOSES.length ? 'purpose' : 'cover'
-  const [stage, setStage] = useState<'purpose' | 'cover' | 'test' | 'result' | 'gift' | 'shop' | 'course'>(firstStage)
+  // 설정에서 '수준 테스트 다시 보기'로 온 사람은 목적 고르기 · 가입 화면 없이 바로 테스트 표지부터
+  const [stage, setStage] = useState<'purpose' | 'cover' | 'test' | 'result' | 'gift' | 'shop' | 'course'>(() => (isIntroRetake() ? 'cover' : firstStage))
   // 일본어·영어판: 맨 처음 회원가입(로그인) 화면 → '로그인 없이 시작하기'를 누르면 건너뜀
-  const [skipSignup, setSkipSignup] = useState(false)
+  const [skipSignup, setSkipSignup] = useState(() => isIntroRetake())
   const [qi, setQi] = useState(0)
   const [picked, setPicked] = useState<Answer | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
