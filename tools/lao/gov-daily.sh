@@ -4,6 +4,7 @@
 #   2) 라-라 사전 쪽 수 · 예문 갱신 + 새 낱말 후보 최대 5개              tools/lao/gov-daily.mjs pick 5
 #   3) 후보의 한국어 뜻 · 그림 · 주제 · 예문 번역을 Claude 가 씀 (초안)   claude -p (도구 없이 글만)
 #   4) ko.tsv 에 더하고 daily-8.ts 다시 만듦 → npm test → main 에 올리고 needslab.co.kr 배포
+#   5) 실행마다 보고 기록 tools/lao/lala/daily-log.json → 대시보드 needslab.co.kr/lo-updates/ (tools/lao/gov-report.mjs)
 # ⚠️ 작업용 따로 받은 저장소에서만 돌림 (git reset --hard 를 씀): 처음 한 번 bash tools/lao/gov-daily.sh --install
 #   작업 저장소: ~/needslab/chang/lao-gov-daily · 기록: ~/Library/Logs/chang-lao-gov-daily.log
 set -uo pipefail
@@ -41,6 +42,20 @@ cd "$JOB" || { log "작업 저장소가 없어요: $JOB (--install 먼저)"; exi
 mkdir /tmp/chang-lao-gov-daily.lock 2>/dev/null || { log "이미 돌고 있음 — 건너뜀"; exit 0; }
 trap 'rmdir /tmp/chang-lao-gov-daily.lock' EXIT
 log "── 시작"
+export GOV_AT=$(TZ=Asia/Seoul date '+%F %H:%M')
+GOV=tools/_work/sources/gov
+rm -f $GOV/daily-pending.bak # 지난 실행 것을 되돌리지 않게
+# 실패: 이번 변경은 버리고 실패만 기록해서 올림 (대시보드에 보이게)
+fail() {
+  log "$1"
+  git reset -q --hard
+  cp $GOV/daily-pending.bak $GOV/daily-pending.json 2>/dev/null
+  node tools/lao/gov-report.mjs record fail "$1" >/dev/null 2>&1 &&
+    git add tools/lao/lala/daily-log.json && git commit -q -m "라오스어판 정부 글: 업데이트 실패 기록 $GOV_AT [skip ci]" &&
+    { git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }; } &&
+    node scripts/bump-needslab.mjs >/dev/null 2>&1
+  exit 1
+}
 
 git fetch -q origin main && git reset -q --hard origin/main || { log "git 받기 실패"; exit 1; }
 # 재료: 정부 사전(LaoNLP) · node_modules (package-lock 이 바뀌었을 때만 다시)
@@ -49,20 +64,20 @@ if [ ! -d tools/_work/lao/dl/whl/laonlp/corpus ]; then
 fi
 LOCKSUM=$(shasum package-lock.json | cut -c1-40)
 if [ ! -d node_modules ] || [ "$(cat tools/_work/.lock-sum 2>/dev/null)" != "$LOCKSUM" ]; then
-  npm ci --no-audit --no-fund -s >/dev/null 2>&1 && echo "$LOCKSUM" > tools/_work/.lock-sum || { log "npm ci 실패"; exit 1; }
+  npm ci --no-audit --no-fund -s >/dev/null 2>&1 && echo "$LOCKSUM" > tools/_work/.lock-sum || fail "npm ci 실패"
 fi
 
-GOV=tools/_work/sources/gov
 mkdir -p $GOV
 cp $GOV/daily-pending.json $GOV/daily-pending.bak 2>/dev/null
-python3 tools/lao/gov-new.py || { log "새 글 받기 실패"; exit 1; }
+python3 tools/lao/gov-new.py || fail "정부 누리집에서 새 글 받기 실패"
 PAGES=$(wc -l < $GOV/new-pages.jsonl | tr -d ' ')
 if [ "$PAGES" = "0" ]; then
   log "새 글 없음"
-  git add tools/lao/lala/daily-state.json && git commit -q -m "라오스어판 정부 글: 새 글 없음 [skip ci]" && git push -q origin HEAD:main
+  node tools/lao/gov-report.mjs record none >/dev/null
+  git add tools/lao/lala/daily-state.json tools/lao/lala/daily-log.json && git commit -q -m "라오스어판 정부 글: 새 글 없음 [skip ci]" && git push -q origin HEAD:main
   exit 0
 fi
-node tools/lao/gov-daily.mjs pick 5 || { log "pick 실패"; git reset -q --hard; exit 1; }
+node tools/lao/gov-daily.mjs pick 5 || fail "새 낱말 고르기(pick) 실패"
 
 ROWS=$GOV/daily-rows.tsv
 : > $ROWS
@@ -88,22 +103,38 @@ $EXAMPLES"
   # 도구 없이 글만 (10분 안)
   printf '%s' "$PROMPT" | perl -e 'alarm 600; exec @ARGV' claude -p --tools "" > $ROWS 2>>"$LOG" || log "claude 가 답하지 못함 — 새 낱말 없이 진행"
 fi
-node tools/lao/gov-daily.mjs apply $ROWS || { log "apply 실패"; git reset -q --hard; cp $GOV/daily-pending.bak $GOV/daily-pending.json 2>/dev/null; exit 1; }
+node tools/lao/gov-daily.mjs apply $ROWS || fail "새 낱말 넣기(apply) 실패"
 
+STATUS=ok
+NOTE=
 if ! npm test >$GOV/test.log 2>&1; then
-  log "검사 실패 — 새 낱말 빼고 다시 ($(grep -m3 '✗' $GOV/test.log | tr '\n' ' '))"
+  ERR=$(grep -m3 '✗' $GOV/test.log | tr '\n' ' ')
+  # 검사에 걸린 낱말(따옴표 속 라오어)만 빼고 다시 — 그래도 안 되면 새 낱말 없이
+  BAD=$(grep '✗' $GOV/test.log | perl -CSD -ne 'print "$1\n" while /"([\x{0E80}-\x{0EFF}]+)"/g' | sort -u)
   git checkout -q -- tools/lao/lala/ko.tsv src/data/lo/daily-8.ts
-  node tools/lao/gov-daily.mjs apply >/dev/null
-  if ! npm test >$GOV/test.log 2>&1; then
-    log "검사 또 실패 — 이번 업데이트 버림"
-    git reset -q --hard; cp $GOV/daily-pending.bak $GOV/daily-pending.json 2>/dev/null
-    exit 1
+  STATUS=retry
+  OK=
+  if [ -n "$BAD" ]; then
+    printf '%s\n' "$BAD" | awk -F'\t' 'NR==FNR{bad[$0];next} !($1 in bad)' - $ROWS > $ROWS.ok
+    if node tools/lao/gov-daily.mjs apply $ROWS.ok >/dev/null && npm test >$GOV/test.log 2>&1; then
+      OK=1
+      NOTE="검사에 걸려서 뺀 낱말: $(printf '%s' "$BAD" | paste -sd ' ' - | sed 's/ / · /g') — $ERR"
+    else
+      git checkout -q -- tools/lao/lala/ko.tsv src/data/lo/daily-8.ts
+    fi
   fi
+  if [ -z "$OK" ]; then
+    node tools/lao/gov-daily.mjs apply >/dev/null
+    npm test >$GOV/test.log 2>&1 || fail "검사 실패 — 이번 업데이트 버림 ($(grep -m3 '✗' $GOV/test.log | tr '\n' ' '))"
+    NOTE="검사에 걸려서 이번 새 낱말을 모두 뺌 — $ERR"
+  fi
+  log "$NOTE"
 fi
+node tools/lao/gov-report.mjs record $STATUS "$NOTE" >/dev/null
 
 NEW=$(git diff -U0 tools/lao/lala/ko.tsv | grep -c '^+[^+#]')
 WORDS=$(git diff -U0 tools/lao/lala/ko.tsv | grep '^+[^+#]' | cut -f1,2 | sed 's/^+//; s/\t/ /' | paste -sd '|' - | sed 's/|/ · /g')
-git add src/data/lo/lala.ts src/data/lo/daily-8.ts tools/lao/lala/ko.tsv tools/lao/lala/daily-state.json
+git add src/data/lo/lala.ts src/data/lo/daily-8.ts tools/lao/lala/ko.tsv tools/lao/lala/daily-state.json tools/lao/lala/daily-log.json
 git commit -q -F - <<EOF
 라오스어판 정부 글 업데이트 $(date '+%F %H')시: 새 글 ${PAGES}쪽 · 새 낱말 ${NEW}개
 
@@ -115,6 +146,6 @@ EOF
 for i in 1 2 3; do
   git push -q origin HEAD:main && break
   git pull -q --rebase origin main
-done || { log "올리기 실패"; exit 1; }
+done || { log "올리기 실패 (다음 실행 때 git reset 으로 버려짐)"; exit 1; }
 node scripts/bump-needslab.mjs >/dev/null 2>&1 || log "배포 요청 실패 (15분 안에 자동 배포됨)"
 log "끝 — 새 글 ${PAGES}쪽 · 새 낱말 ${NEW}개 ${WORDS} · $(git rev-parse --short HEAD)"

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /lo-updates/
 Sitemap: https://needslab.co.kr/sitemap.xml

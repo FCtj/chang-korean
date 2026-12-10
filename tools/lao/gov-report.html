@@ -1,0 +1,294 @@
+<title>라오스어 정부 글 업데이트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- tools/lao/gov-report.mjs html 이 아래 /*__DATA__*/ 자리에 데이터를 넣어 만듦 (이 파일만으로는 빈 쪽) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 업무 일지 같은 한 줄 흐름: 위에 상태 · 숫자 → 날마다 막대 → 실행 기록(새것 먼저) · 탭으로 넣은 낱말 전체 */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --line: #dfe3ea; --ink: #1b2230; --muted: #5d6778;
+  --accent: #23408e; --accent-soft: #e6ebf7; --red: #b8343b;
+  --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #9a6200; --warn-soft: #fbf0db; --bad: #b8343b; --bad-soft: #fae6e7; --none: #8a93a3; --none-soft: #eceef2;
+  --kpl: #23408e; --na: #c0464d; --mof: #4c9a8a;
+  --f-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-lao: "Noto Sans Lao", "Lao Sangam MN", "Phetsarath OT", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47; --red: #ec7b81;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --kpl: #8fa8ec; --na: #ec7b81; --mof: #7cc9b8; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47; --red: #ec7b81;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --kpl: #8fa8ec; --na: #ec7b81; --mof: #7cc9b8; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-ui); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+h1 { font-size: 1.55rem; line-height: 1.25; margin: 0; text-wrap: balance; letter-spacing: -0.01em }
+h2 { font-size: 1.05rem; margin: 0; }
+.lao { font-family: var(--f-lao); }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted) }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.top .sub { margin: 6px 0 0; color: var(--muted); font-size: .9rem }
+.state { display: grid; gap: 6px; justify-items: start; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.s-ok { color: var(--ok); background: var(--ok-soft) } .s-retry { color: var(--warn); background: var(--warn-soft) }
+.s-fail { color: var(--bad); background: var(--bad-soft) } .s-none { color: var(--none); background: var(--none-soft) }
+.dots { display: flex; gap: 3px; flex-wrap: wrap; max-width: 340px }
+.dot { width: 10px; height: 18px; border-radius: 3px; background: var(--none-soft) }
+.dot.ok { background: var(--ok) } .dot.retry { background: var(--warn) } .dot.fail { background: var(--bad) } .dot.none { background: var(--none); opacity: .45 }
+.late { color: var(--bad); font-weight: 600; font-size: .85rem }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.kpi { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px }
+.kpi b { font-family: var(--f-mono); font-size: 1.7rem; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums }
+.kpi span { color: var(--muted); font-size: .82rem }
+.kpi em { font-style: normal; color: var(--ok); font-size: .8rem; font-family: var(--f-mono) }
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; min-width: 0 }
+.panel-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.chart { overflow-x: auto }
+.chart svg { display: block; width: 100%; min-width: 520px; height: auto }
+.chart text { fill: var(--muted); font: 11px var(--f-mono) }
+.chart .grid { stroke: var(--line) }
+.chart .wlab { fill: var(--accent); font-weight: 500 }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line) }
+.tabs button { font: inherit; font-weight: 600; font-size: .92rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; cursor: pointer; margin-bottom: -1px }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+.tools { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; font-size: .88rem; color: var(--muted) }
+.tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer }
+.tools input[type=search] { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; width: 240px; max-width: 100% }
+
+.runs { display: grid; gap: 10px }
+.run { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0 }
+.run.quiet { padding: 8px 16px; background: transparent; border-style: dashed }
+.run-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center }
+.run-head time { font-family: var(--f-mono); font-weight: 500 }
+.run-sum { color: var(--muted); font-size: .88rem }
+.run-sum b { color: var(--ink); font-weight: 600 }
+.note { font-size: .85rem; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--ink) }
+.note.fail { background: var(--bad-soft) }
+.src { display: inline-flex; gap: 10px; font-family: var(--f-mono); font-size: .8rem }
+.src span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; background: var(--c) }
+
+.words { display: grid; gap: 8px }
+.word { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft) }
+.word .em { font-size: 1.7rem; line-height: 1.2; text-align: center; grid-row: span 2 }
+.word .line1 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
+.word .term { font-family: var(--f-lao); font-size: 1.25rem; font-weight: 600 }
+.word .han { color: var(--accent); font-size: .85rem }
+.word .ko { font-weight: 600 }
+.word .unit { font-size: .75rem; color: var(--muted); border: 1px solid var(--line); background: var(--surface); padding: 0 7px; border-radius: 999px }
+.word .ex { font-size: .86rem; display: grid; gap: 1px; min-width: 0 }
+.word .ex .lao { overflow-wrap: anywhere }
+.word .ex a { font-size: .78rem }
+.dropped { font-size: .84rem; color: var(--muted); display: grid; gap: 2px }
+.dropped .lao { color: var(--ink) }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; display: inline-flex; gap: 6px; align-items: baseline }
+.chip .lao { font-size: .9rem }
+.chip .num { color: var(--muted); font-size: .75rem }
+details { font-size: .86rem }
+details summary { cursor: pointer; color: var(--muted); font-weight: 500 }
+details ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 3px }
+details li { overflow-wrap: anywhere }
+details li .lao { font-size: .92rem }
+.k { font-size: .72rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .86rem }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: .75rem; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface) }
+tr:last-child td { border-bottom: 0 }
+td .lao { font-size: 1.02rem }
+td.exc { max-width: 380px }
+.empty { color: var(--muted); padding: 18px; text-align: center }
+footer { color: var(--muted); font-size: .8rem; display: grid; gap: 4px }
+@media (prefers-reduced-motion: no-preference) { .run { transition: border-color .15s } .run:hover { border-color: var(--accent) } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>라오스어 정부 글 업데이트</h1>
+      <p class="sub">라오스어판 '정부 공문서 말' 코스 · 하루 3번(08 · 14 · 20시) KPL 통신사 · 국회 · 재무부 새 글을 읽고 라-라 사전과 코스를 고칩니다.</p>
+    </div>
+    <div class="state" id="state"></div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="요약"></section>
+
+  <section class="panel" aria-labelledby="chart-h">
+    <div class="panel-head">
+      <h2 id="chart-h">날마다 읽은 새 글 · 넣은 새 낱말 (최근 14일)</h2>
+      <div class="legend"><span><i style="background:var(--kpl)"></i>KPL 통신사</span><span><i style="background:var(--na)"></i>국회</span><span><i style="background:var(--mof)"></i>재무부</span><span><b style="color:var(--accent)">+n</b> 새 낱말</span></div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-runs" aria-selected="true" aria-controls="view-runs">실행 기록</button>
+    <button role="tab" id="tab-words" aria-selected="false" aria-controls="view-words">자동으로 넣은 낱말 <span class="num" id="auto-n"></span></button>
+  </div>
+
+  <section id="view-runs" role="tabpanel" aria-labelledby="tab-runs" style="display:grid;gap:12px">
+    <div class="tools"><label><input type="checkbox" id="only-new"> 새 낱말이 있는 실행만</label></div>
+    <div class="runs" id="runs"></div>
+  </section>
+  <section id="view-words" role="tabpanel" aria-labelledby="tab-words" hidden style="display:grid;gap:12px">
+    <div class="tools"><input type="search" id="q" placeholder="라오어 · 뜻 · 단원으로 찾기" aria-label="낱말 찾기"><span id="q-n"></span></div>
+    <div class="tablewrap"><table><thead><tr><th>넣은 날</th><th>낱말</th><th>뜻</th><th>단원</th><th>예문 · 번역</th></tr></thead><tbody id="auto"></tbody></table></div>
+  </section>
+
+  <footer>
+    <span>새로 넣은 낱말의 한국어 뜻 · 그림 · 예문 번역은 Claude 가 쓴 초안이에요. 틀린 곳은 앱의 「틀린 곳 알리기」나 tools/lao/lala/ko.tsv 에서 고칩니다.</span>
+    <span id="made"></span>
+  </footer>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent) || { log: [], auto: [], course: { units: 0, words: 0 }, made: '' }
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const link = (u, t) => (/^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : t)
+  const LABEL = { ok: '잘 됨', retry: '일부 뺌', none: '새 글 없음', fail: '실패' }
+  const TOPIC = { gov: '나라·정부', law: '법·치안', econ: '경제·재정', soc: '사회·교육', intl: '외교', land: '농업·환경', admin: '공문서 표현' }
+  const SRC = [['kpl', 'KPL'], ['na', '국회'], ['mof', '재무부']]
+  const log = D.log.slice().sort((a, b) => a.at.localeCompare(b.at))
+  const runs = log.slice().reverse()
+  const nAdded = (e) => (e.added || []).length
+  const nPages = (e) => (e.add || [0, 0, 0]).reduce((a, b) => a + b, 0)
+
+  // 한국 시각
+  const kstNow = () => new Date(Date.now() + 9 * 3600e3)
+  const parseKst = (s) => new Date(s.replace(' ', 'T') + ':00+09:00')
+  const day = (d) => d.toISOString().slice(0, 10)
+
+  // ── 상태
+  const last = runs[0]
+  const st = $('state')
+  if (last) {
+    const now = kstNow()
+    const h = now.getUTCHours()
+    const next = [8, 14, 20].find((x) => x > h)
+    const nextTxt = next == null ? '내일 08:00' : `오늘 ${String(next).padStart(2, '0')}:00`
+    const ageH = (Date.now() - parseKst(last.at).getTime()) / 3600e3
+    const dots = log.slice(-24).map((e) => `<span class="dot ${e.status}" title="${esc(e.at)} · ${LABEL[e.status]}${nAdded(e) ? ` · 새 낱말 ${nAdded(e)}` : ''}"></span>`).join('')
+    st.innerHTML = `<div><span class="pill s-${last.status}">${LABEL[last.status]}</span> <span class="mono">마지막 ${esc(last.at)}</span></div>
+      <div class="dots" aria-label="최근 실행 ${Math.min(24, log.length)}번">${dots}</div>
+      ${ageH > 7.5 ? `<div class="late">${Math.floor(ageH)}시간 동안 실행이 없었어요 — 맥이 꺼져 있었는지 확인해 주세요</div>` : `<div class="muted" style="font-size:.85rem">다음 실행 ${nextTxt}</div>`}`
+  } else st.innerHTML = '<span class="muted">아직 기록이 없어요</span>'
+
+  // ── 숫자 (최근 7일)
+  const since = day(new Date(kstNow().getTime() - 6 * 86400e3))
+  const week = log.filter((e) => e.at.slice(0, 10) >= since)
+  const sum = (f) => week.reduce((n, e) => n + f(e), 0)
+  const wAdded = sum(nAdded)
+  const fails = week.filter((e) => e.status === 'fail').length
+  $('kpis').innerHTML = [
+    [D.course.words, `코스 낱말 (${D.course.units}단원)`, D.auto.length ? `자동 ${D.auto.length}개 포함` : ''],
+    [wAdded, '새 낱말 · 최근 7일', ''],
+    [sum(nPages), '읽은 새 글 · 최근 7일', ''],
+    [sum((e) => e.newEx || 0), '바뀐 사전 예문 · 최근 7일', ''],
+  ].map(([n, l, x]) => `<div class="kpi"><b>${Number(n).toLocaleString('ko-KR')}</b><span>${l}</span>${x ? `<em>${x}</em>` : ''}</div>`).join('')
+  if (fails) $('kpis').insertAdjacentHTML('afterend', `<div class="note fail">최근 7일에 실패한 실행이 ${fails}번 있어요. 아래 기록에서 까닭을 볼 수 있어요.</div>`)
+
+  // ── 막대 (최근 14일)
+  const days = []
+  for (let i = 13; i >= 0; i--) days.push(day(new Date(kstNow().getTime() - i * 86400e3)))
+  const by = Object.fromEntries(days.map((d) => [d, { s: [0, 0, 0], w: 0, runs: 0 }]))
+  for (const e of log) {
+    const b = by[e.at.slice(0, 10)]
+    if (!b) continue
+    b.runs++
+    b.w += nAdded(e)
+    ;(e.add || []).forEach((n, i) => (b.s[i] += n))
+  }
+  const max = Math.max(10, ...days.map((d) => by[d].s.reduce((a, b) => a + b, 0)))
+  const step = max <= 20 ? 5 : max <= 60 ? 10 : 20
+  const top = Math.ceil(max / step) * step
+  const W = 720, H = 210, L = 34, R = 8, T = 22, B = 30
+  const cw = (W - L - R) / days.length
+  const y = (v) => T + (H - T - B) * (1 - v / top)
+  let svg = ''
+  for (let v = 0; v <= top; v += step) svg += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`
+  days.forEach((d, i) => {
+    const b = by[d]
+    const x = L + i * cw + cw * 0.18
+    const bw = cw * 0.64
+    let acc = 0
+    b.s.forEach((n, k) => {
+      if (!n) return
+      svg += `<rect x="${x}" y="${y(acc + n)}" width="${bw}" height="${y(acc) - y(acc + n)}" fill="var(--${SRC[k][0]})" rx="1.5"><title>${d} ${SRC[k][1]} ${n}쪽</title></rect>`
+      acc += n
+    })
+    if (b.w) svg += `<text class="wlab" x="${x + bw / 2}" y="${y(acc) - 6}" text-anchor="middle">+${b.w}</text>`
+    if (!b.runs) svg += `<text x="${x + bw / 2}" y="${y(0) - 4}" text-anchor="middle" opacity=".6">·</text>`
+    svg += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${d.slice(5).replace('-', '.')}</text>`
+  })
+  const chartBox = $('chart')
+  chartBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 14일 날마다 읽은 새 글 수와 새 낱말 수">${svg}</svg>`
+  chartBox.scrollLeft = chartBox.scrollWidth // 좁은 화면에서는 최근 날부터 보이게
+
+  // ── 실행 기록
+  const wordCard = (w) => `<div class="word">
+      <div class="em" aria-hidden="true">${esc(w.emoji)}</div>
+      <div class="line1"><span class="term" lang="lo">${esc(w.term)}</span><span class="han">${esc(w.hangul)}</span><span class="ko">${esc(w.ko)}</span>${w.unit ? `<span class="unit">${esc(w.unit)}</span>` : ''}${w.law ? `<span class="unit">법: ${esc(w.law)}</span>` : ''}</div>
+      <div class="ex"><span class="lao" lang="lo">${esc(w.ex)}</span><span>${esc(w.exKo)}</span>${w.from ? `<span>${link(w.from.url, `예문 출처: ${esc(w.from.date)} 글`)}</span>` : ''}</div>
+    </div>`
+  function renderRuns() {
+    const only = $('only-new').checked
+    const list = runs.filter((e) => !only || nAdded(e))
+    $('runs').innerHTML = list.length ? list.map((e) => {
+      if (e.status === 'none') return `<article class="run quiet"><div class="run-head"><time>${esc(e.at)}</time><span class="pill s-none">새 글 없음</span></div></article>`
+      const pg = e.add ? `<span class="src">${SRC.map(([k, l], i) => `<span style="--c:var(--${k})">${l} ${e.add[i]}</span>`).join('')}</span>` : ''
+      const parts = []
+      if (e.note) parts.push(`<div class="note ${e.status === 'fail' ? 'fail' : ''}">${esc(e.note)}</div>`)
+      if (nAdded(e)) parts.push(`<div class="words">${e.added.map(wordCard).join('')}</div>`)
+      const dr = [...(e.dropped || []).map((d) => `<span>뺌 · <span class="lao" lang="lo">${esc(d.term)}</span> ${esc(d.hangul || '')} — ${esc(d.why)}</span>`), ...(e.skipped || []).map((d) => `<span>다음에 다시 · <span class="lao" lang="lo">${esc(d.term)}</span> — ${esc(d.why)}</span>`)]
+      if (dr.length) parts.push(`<div class="dropped">${dr.join('')}</div>`)
+      if (e.top && e.top.length) parts.push(`<div style="display:grid;gap:6px"><span class="k">이번 글에 많이 나온 말</span><div class="chips">${e.top.map((t) => `<span class="chip"><span class="lao" lang="lo">${esc(t.term)}</span><span>${esc(t.hangul)}</span>${t.ko ? `<span>${esc(t.ko)}</span>` : ''}<span class="num">${t.n}쪽</span></span>`).join('')}</div></div>`)
+      if (e.pages && e.pages.length) parts.push(`<details><summary>읽은 글 ${nPages(e)}쪽 보기</summary><ol>${e.pages.map((p) => `<li><span class="muted mono">${esc(p.date || '')}</span> ${link(p.url, `<span class="lao" lang="lo">${esc(p.title || p.url)}</span>`)}</li>`).join('')}</ol></details>`)
+      const sumTxt = e.status === 'fail' ? '이번 업데이트는 올리지 않았어요' : `새 글 <b>${nPages(e)}</b>쪽 · 사전 낱말 <b>${e.touched ?? '–'}</b>개 쪽 수 갱신 · 새 예문 <b>${e.newEx ?? '–'}</b>개 · 새 낱말 <b>${nAdded(e)}</b>개${e.cands != null ? ` <span class="muted">(후보 ${e.cands})</span>` : ''}`
+      return `<article class="run"><div class="run-head"><time>${esc(e.at)}</time><span class="pill s-${e.status}">${LABEL[e.status]}</span>${pg}${e.commit ? `<span class="mono muted" style="font-size:.78rem">${link(`https://github.com/FCtj/chang-korean/commit/${e.commit}`, esc(e.commit))}</span>` : ''}</div><div class="run-sum">${sumTxt}</div>${parts.join('')}</article>`
+    }).join('') : '<div class="empty">조건에 맞는 실행이 없어요</div>'
+  }
+  $('only-new').addEventListener('change', renderRuns)
+  renderRuns()
+
+  // ── 자동으로 넣은 낱말 전체
+  const auto = D.auto.slice().reverse()
+  $('auto-n').textContent = auto.length
+  function renderAuto() {
+    const q = $('q').value.trim().toLowerCase()
+    const list = auto.filter((w) => !q || [w.term, w.hangul, w.ko, w.unit, TOPIC[w.topic], w.exKo].some((x) => String(x || '').toLowerCase().includes(q)))
+    $('q-n').textContent = q ? `${list.length}개` : ''
+    $('auto').innerHTML = list.length ? list.map((w) => `<tr><td class="mono">${esc(w.date)}</td><td><span class="lao" lang="lo">${esc(w.term)}</span><br><span class="muted">${esc(w.hangul)}</span></td><td>${esc(w.emoji)} ${esc(w.ko)}</td><td>${esc(w.unit || TOPIC[w.topic] || '')}</td><td class="exc"><span class="lao" lang="lo">${esc(w.ex)}</span><br>${esc(w.exKo)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">찾는 낱말이 없어요</td></tr>'
+  }
+  $('q').addEventListener('input', renderAuto)
+  renderAuto()
+
+  // ── 탭
+  const tabs = [['tab-runs', 'view-runs'], ['tab-words', 'view-words']]
+  for (const [t, v] of tabs) $(t).addEventListener('click', () => {
+    for (const [t2, v2] of tabs) { $(t2).setAttribute('aria-selected', String(t2 === t)); $(v2).hidden = t2 !== t }
+  })
+  $('made').textContent = `이 쪽 만든 시각 ${D.made} (한국 시각) · 실행 ${log.length}번 기록`
+})()
+</script>

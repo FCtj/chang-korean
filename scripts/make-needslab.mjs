@@ -4,6 +4,8 @@
 //   소리 파일(lao-audio · ko-audio 브랜치)은 배포 워크플로가 /lo/audio-lo · /ko/audio-ko 로 넣음
 //   배포: 저장소 FCtj/needslab-site 의 워크플로가 이 저장소를 받아 이 스크립트로 만들고 Pages(needslab.co.kr)에 올림
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 const root = new URL('..', import.meta.url)
 const src = (p) => new URL(p, root)
@@ -25,6 +27,13 @@ mkdirSync(new URL('ko/', OUT))
 for (const f of ['index.html', 'version.json', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'og.png', 'fonts']) cpSync(src(`dist-web/${f}`), new URL(`ko/${f}`, OUT), { recursive: true })
 // 일본어 · 영어 · 라오스어판
 for (const ed of ['ja', 'en', 'lo']) cpSync(src(`dist-web/${ed}`), new URL(`${ed}/`, OUT), { recursive: true })
+// 라오스어판 정부 글 자동 업데이트 보고 → /lo-updates/ (검색 제외 · 앱 서비스 워커 범위 /lo/ 밖) — tools/lao/gov-report.mjs
+//   만들지 못해도 사이트 배포는 계속 (보고 쪽만 빠짐)
+try {
+  execFileSync(process.execPath, ['tools/lao/gov-report.mjs', 'html', 'dist-needslab/lo-updates/index.html', '--standalone'], { cwd: fileURLToPath(root), stdio: 'inherit' })
+} catch (e) {
+  console.warn(`⚠️ /lo-updates/ 를 만들지 못함 — ${e.message.split('\n')[0]}`)
+}
 // 검색 엔진용 목록
 const day = new Date().toISOString().slice(0, 10)
 writeFileSync(

@@ -115,8 +115,13 @@ if (mode === 'pick') {
   // 다른 코스에 이미 있는 말
   const { LEVELS } = await import(pathToFileURL(`${ROOT}/src/data/lo/index.ts`).href)
   const other = new Set()
+  const meaning = new Map() // 낱말 → 한국어 뜻 (보고서용)
   for (const lv of [...LEVELS, ...(await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((i) => import(pathToFileURL(`${ROOT}/src/data/lo/daily-${i}.ts`).href))))])
-    for (const u of lv.UNITS) for (const r of [...u.words, ...u.phrases]) other.add(N(r[0]))
+    for (const u of lv.UNITS)
+      for (const r of [...u.words, ...u.phrases]) {
+        other.add(N(r[0]))
+        if (!meaning.has(N(r[0]))) meaning.set(N(r[0]), r[2])
+      }
 
   // 이번에 받은 글
   const SRCS = ['kpl', 'na', 'mof']
@@ -136,7 +141,8 @@ if (mode === 'pick') {
     if (ps.length >= 3) for (const a of ps) a.text = a.text.split('\n').filter((p) => (cnt.get(p) ?? 0) < Math.max(2, ps.length * 0.5)).join('\n')
   }
   // 기사 끝 기자 · 편집자 줄 '(ບັນນາທິການຂ່າວ: …) ຮຽບຮຽງ ຂ່າວໂດຍ: 이름' · 사진 설명은 지움
-  const BYLINE = /ບັນນາທິການຂ່າວ|ຮຽບຮຽງ\s*ຂ່າວ|ຂ່າວ\s*ໂດຍ\s*:|ພາບ\s*ໂດຍ\s*:|ຂ່າວ-ພາບ\s*:/
+  //   · 바닥글 '(ສະຫງວນລິຂະສິດ @ 2014 (ຂປລ) ສຳນັກຂ່າວສານປະເທດລາວ' (저작권) — 새 글이 1~2쪽이면 위 방법으로 못 거름
+  const BYLINE = /ບັນນາທິການຂ່າວ|ຮຽບຮຽງ\s*ຂ່າວ|ຂ່າວ\s*ໂດຍ\s*:|ພາບ\s*ໂດຍ\s*:|ຂ່າວ-ພາບ\s*:|ສະຫງວນ\s*ລິຂະສິດ|ສະຫງວນ\s*ສິດ|©|copyright/i
   for (const a of pages) a.text = a.text.split('\n').filter((p) => !(BYLINE.test(p) && p.length < 160)).join('\n')
   pages = pages.filter((a) => a.text.length > 150).sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
@@ -248,6 +254,16 @@ if (mode === 'pick') {
   writeLala(LALA_TS, head, LAWS, LALA)
   writeFileSync(pendPath, JSON.stringify(pending))
   writeFileSync(`${GOV}/daily-pick.json`, JSON.stringify(pick, null, 1))
+  // 보고서 재료 (tools/lao/gov-report.mjs record 가 읽음): 받은 글 목록 · 이번에 자주 나온 말
+  const top = [...runCount]
+    .filter(([w]) => LALA[w] && laoSyllables(w).length >= 2 && !allGram(w))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([w, n]) => ({ term: w, hangul: laoHangul(w), n, k: LALA[w].k, ko: meaning.get(w) ?? '' }))
+  writeFileSync(
+    `${GOV}/daily-run.json`,
+    JSON.stringify({ pages: pages.map((a) => ({ src: a.src, title: a.title, url: a.url, date: a.date })), add, touched, newEx, cands: cands.length, top }),
+  )
   console.log(`새 글 ${pages.length}쪽 (KPL ${add[0]} · 국회 ${add[1]} · 재무부 ${add[2]}) → 라-라 사전 낱말 ${touched}개 쪽 수 갱신 · 새 예문 ${newEx}개`)
   console.log(`새 낱말 후보 ${cands.length}개 중 ${pick.length}개 → ${GOV}/daily-pick.json${pick.length ? ': ' + pick.map((c) => c.term).join(' ') : ''}`)
   process.exit(0)
@@ -268,6 +284,10 @@ const picks = existsSync(`${GOV}/daily-pick.json`) ? JSON.parse(readFileSync(`${
 const byPick = new Map(picks.map((p) => [N(p.term), p]))
 const added = []
 const dropped = []
+const addedInfo = [] // 보고서용
+const droppedInfo = []
+const skipped = []
+const HANGUL = /[가-힣]/
 if (rowsPath) {
   for (const l of readFileSync(rowsPath, 'utf8').split('\n')) {
     const c = l.split('\t').map((x) => x.trim())
@@ -276,15 +296,20 @@ if (rowsPath) {
     if (!p || koTerms.has(term)) continue
     if (c[1] === 'DROP') {
       dropped.push(`# DROP ${term} — ${(c[2] ?? '').replace(/\s+/g, ' ').slice(0, 80)}`)
+      droppedInfo.push({ term, hangul: laoHangul(term), why: (c[2] ?? '').replace(/\s+/g, ' ').slice(0, 80) })
       koTerms.add(term)
       continue
     }
     const [, ko, emoji, topic, exKo] = c
-    if (!ko || !emoji || !TOPICS.some((t) => t[0] === topic) || !exKo || /[\t\n]/.test(ko + exKo)) {
-      console.error(`건너뜀 (칸이 모자라거나 주제를 모름): ${l.slice(0, 120)}`)
+    // 뜻 · 예문 번역은 한글이 있어야 함 (없으면 npm test 가 실패해서 이번 새 낱말이 다 빠짐 — 이 말만 건너뜀, 다음에 다시 후보)
+    const why = !ko || !emoji || !exKo ? '칸이 모자람' : !TOPICS.some((t) => t[0] === topic) ? `모르는 주제 ${topic}` : !HANGUL.test(ko) || !HANGUL.test(exKo) ? '뜻 · 예문 번역에 한글이 없음' : ''
+    if (why) {
+      console.error(`건너뜀 (${why}): ${l.slice(0, 120)}`)
+      skipped.push({ term, why })
       continue
     }
     added.push([term, ko, emoji, topic, p.ex, exKo, `자동 ${today}`].join('\t'))
+    addedInfo.push({ term, hangul: laoHangul(term), ko, emoji, topic, ex: p.ex, exKo, from: p.exFrom, law: p.law?.title ?? '' })
     koTerms.add(term)
   }
   if (added.length || dropped.length) {
@@ -342,4 +367,7 @@ if (unknown.length) throw new Error(`주제를 모르는 줄: ${unknown.map((r) 
 const d8src = readFileSync(D8, 'utf8')
 const d8head = d8src.slice(0, d8src.indexOf('\nimport type'))
 writeFileSync(D8, `${d8head}\nimport type { EdUnit, EdExampleMap } from '../edition-types'\n\nexport const UNITS: EdUnit[] = ${esc(units)}\n\nexport const EX: EdExampleMap = ${esc(EX)}\n\nexport const SRC: Record<string, string> = ${esc(SRC)}\n`)
+// 보고서 재료 (tools/lao/gov-report.mjs record): 들어간 말은 단원 이름까지
+const unitOf = new Map(units.flatMap((u) => u.words.map((w) => [w[0], u.title])))
+writeFileSync(`${GOV}/daily-applied.json`, JSON.stringify({ added: addedInfo.map((a) => ({ ...a, unit: unitOf.get(a.term) ?? '' })), dropped: droppedInfo, skipped, total: rows.length }))
 console.log(`✓ ko.tsv +${added.length}${dropped.length ? ` (DROP ${dropped.length})` : ''} · daily-8.ts ${units.length}단원 · 단어 ${rows.length}`)
