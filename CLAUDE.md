@@ -50,6 +50,7 @@ node scripts/bump-needslab.mjs        # needslab.co.kr 바로 배포 (안 해도
 - **라오스어판 정부 글 자동 업데이트**: 사용자 맥의 launchd 가 하루 3번(08 · 14 · 20시) `tools/lao/gov-daily.sh` 를 따로 받은 작업 저장소(`~/needslab/chang/lao-gov-daily`)에서 돌려 main 에 바로 올리고 배포함 (기록 `~/Library/Logs/chang-lao-gov-daily.log`). 그래서 main 이 자주 바뀜 — 작업 전 `git pull`. 설치 · 지우기: `bash tools/lao/gov-daily.sh --install` · `--uninstall`.
   실행마다 `tools/lao/lala/daily-log.json` 에 기록 → 대시보드 **https://needslab.co.kr/lo-updates/** (새 글 · 새 낱말 · 뺀 낱말 · 실패, `tools/lao/gov-report.mjs`, 사이트 만들 때 생김). 사용자에게 업데이트 결과를 보여 줄 때 이 주소를 줌.
 - **일본어 · 영어 · 한국어판 예문 실제 문장**: launchd 가 하루 2번(10:30 · 22:30) `tools/exreal/daily.sh` 를 작업 저장소(`~/needslab/chang/ex-real-daily`)에서 돌려, 초안 예문 ①을 Tatoeba 원어민 문장(CC BY 2.0 FR)으로 조금씩 바꿈 (판마다 `ex-real.ts`, 번역은 초안, 출처 번호는 ? 창에 보임). 기록 `~/Library/Logs/chang-ex-real-daily.log` · 대시보드 **https://needslab.co.kr/ex-updates/** (`tools/exreal/report.mjs`). 설치 · 지우기: `bash tools/exreal/daily.sh --install` · `--uninstall`.
+- **단어 · 문장 전수 검수**: `tools/audit/` (Claude 가 카드를 전부 읽고 → 눈 가린 A/B 확인 → 통과분만 반영, 순서는 tools/README.md 7.). 고친 기록 `tools/audit/log-<판>.json` · 대시보드 **https://needslab.co.kr/fix-updates/** (`tools/audit/report.mjs`).
 
 ## 데이터 규칙
 - 단어는 **출처가 있는 목록**을 바탕으로 (AI 가 임의로 고른 목록 X). 출처는 각 판 `SOURCES.md` 와 설정 화면 '단어 출처'.

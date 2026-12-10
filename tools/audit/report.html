@@ -1,0 +1,129 @@
+<title>단어 · 문장 검수 기록</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- tools/audit/report.mjs html 이 아래 /*__DATA__*/ 자리에 데이터를 넣어 만듦 (이 파일만으로는 빈 쪽) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+Lao:wght@400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 예문 대시보드(tools/exreal/report.html)와 같은 색 · 글꼴: 판별 건수 → 고른 판의 전 · 후 목록 */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --line: #dfe3ea; --ink: #1b2230; --muted: #5d6778;
+  --accent: #23408e; --accent-soft: #e6ebf7;
+  --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #9a6200; --warn-soft: #fbf0db; --bad: #b8343b; --bad-soft: #fae6e7; --none: #8a93a3; --none-soft: #eceef2;
+  --ja: #c0464d; --en: #23408e; --ko: #4c9a8a;
+  --f-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-ja: "Noto Sans JP", "Hiragino Sans", "IBM Plex Sans KR", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --ja: #ec7b81; --en: #8fa8ec; --ko: #7cc9b8; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --ja: #ec7b81; --en: #8fa8ec; --ko: #7cc9b8; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-ui), "Noto Sans Lao", sans-serif; }
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0; text-wrap: balance }
+.muted { color: var(--muted) } .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+button, select, input { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 60ch }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap }
+.tab { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; text-align: left; min-width: 132px; flex: 1 1 132px }
+.tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft) }
+.tab b { display: block; font-size: 1.5rem; line-height: 1.2 } .tab span { font-size: .85rem; color: var(--muted) }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.bar select, .bar input { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; min-height: 38px }
+.bar input { flex: 1 1 160px; min-width: 0 }
+.chips { display: flex; gap: 6px; flex-wrap: wrap }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: .9rem; min-height: 34px }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.list { display: grid; gap: 10px }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px }
+.row header { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline }
+.term { font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere }
+.where { font-size: .82rem; color: var(--muted) }
+.tag { font-size: .75rem; border-radius: 6px; padding: 1px 7px; background: var(--none-soft); color: var(--muted); white-space: nowrap }
+.tag.s3 { background: var(--bad-soft); color: var(--bad) } .tag.s2 { background: var(--warn-soft); color: var(--warn) } .tag.s1 { background: var(--ok-soft); color: var(--ok) }
+.diff { display: grid; grid-template-columns: 2.6em 1fr; gap: 2px 8px; font-size: .95rem }
+.diff dt { color: var(--muted); font-size: .78rem; padding-top: 2px } .diff dd { margin: 0; overflow-wrap: anywhere }
+.old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--bad) } .new { color: var(--ink) }
+.why { font-size: .88rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px }
+.more { justify-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 20px; cursor: pointer; min-height: 40px }
+.empty { color: var(--muted); text-align: center; padding: 28px 0 }
+</style>
+<div class="wrap">
+  <div>
+    <h1>단어 · 문장 검수 기록</h1>
+    <p class="lede">앱의 카드를 전부 읽어 고칠 곳을 찾고, 어느 쪽이 지금 것인지 가린 채 다시 비교해서 분명히 나은 것만 반영한 기록이에요. 번역과 예문은 여전히 초안이니 틀린 곳은 앱의 「틀린 곳 알리기」로 보내 주세요.</p>
+    <p class="muted" id="made" style="margin:6px 0 0;font-size:.85rem"></p>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="판"></div>
+  <div class="bar"><select id="course" aria-label="코스"></select><input id="q" type="search" placeholder="단어 · 뜻으로 찾기" aria-label="찾기"></div>
+  <div class="chips" id="groups" aria-label="무엇을 고쳤나"></div>
+  <div class="list" id="list"></div>
+  <button class="more" id="more" hidden>더 보기</button>
+</div>
+<script>
+const DATA = /*__DATA__*/null
+const $ = (id) => document.getElementById(id)
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+const APPS = DATA ? DATA.apps.filter((a) => a.log.length) : []
+const FIELD = { ko: '뜻', ex: '예문', exko: '번역', lo: '라오', th: '태국', vi: '베트남', mn: '몽골', ar: '아랍', exlo: '라오', exth: '태국', exvi: '베트남', exmn: '몽골', exar: '아랍', term: '문장', reading: '읽기', exrom: '읽기', ex2: '예문②', ex2rom: '읽기', ex2ko: '번역', ex3: '예문③', ex3rom: '읽기', ex3ko: '번역' }
+const SEV = { 3: '틀림', 2: '어색함', 1: '더 나음' }
+let cur = 0, group = '', shown = 50
+function rows() {
+  const a = APPS[cur]; if (!a) return []
+  const c = $('course').value, q = $('q').value.trim().toLowerCase()
+  return a.log.filter((r) => (!c || r.card.course === c) && (!group || r.group === group) && (!q || JSON.stringify([r.card, r.old, r.new]).toLowerCase().includes(q)))
+}
+function draw() {
+  const list = $('list'); list.textContent = ''
+  const rs = rows()
+  if (!rs.length) list.append(el('p', 'empty', APPS.length ? '맞는 기록이 없어요.' : '아직 기록이 없어요.'))
+  for (const r of rs.slice(0, shown)) {
+    const row = el('article', 'row'), h = el('header')
+    h.append(el('span', 'term', r.card.lo ?? r.card.term ?? r.card.ko), el('span', 'tag', r.group), el('span', 'tag s' + r.sev, SEV[r.sev] ?? ''), el('span', 'where', r.card.course + ' · ' + r.card.unit))
+    row.append(h)
+    const dl = el('dl', 'diff')
+    for (const f of Object.keys(r.new)) {
+      dl.append(el('dt', '', FIELD[f] ?? f)); const dd = el('dd')
+      dd.append(el('div', 'old', r.old[f] ?? ''), el('div', 'new', r.new[f])); dl.append(dd)
+    }
+    row.append(dl)
+    if (r.why) row.append(el('div', 'why', r.why))
+    list.append(row)
+  }
+  $('more').hidden = rs.length <= shown
+  $('more').textContent = '더 보기 (' + (rs.length - shown) + '건 남음)'
+}
+function pick(i) {
+  cur = i; group = ''; shown = 50
+  ;[...$('tabs').children].forEach((b, j) => b.setAttribute('aria-selected', j === i))
+  const a = APPS[i]; if (!a) return draw()
+  const cs = [...new Set(a.log.map((r) => r.card.course))]
+  const sel = $('course'); sel.textContent = ''; sel.append(new Option('모든 코스 (' + a.log.length + ')', ''))
+  for (const c of cs) sel.append(new Option(c + ' (' + a.log.filter((r) => r.card.course === c).length + ')', c))
+  const g = $('groups'); g.textContent = ''
+  for (const [k, label] of [['', '전체'], ...[...new Set(a.log.map((r) => r.group))].map((x) => [x, x])]) {
+    const b = el('button', 'chip', label + (k ? ' ' + a.log.filter((r) => r.group === k).length : '')); b.type = 'button'; b.setAttribute('aria-pressed', k === group)
+    b.onclick = () => { group = k; shown = 50; [...g.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); draw() }
+    g.append(b)
+  }
+  draw()
+}
+if (DATA) {
+  $('made').textContent = '만든 때 ' + DATA.made + ' (한국 시간)'
+  APPS.forEach((a, i) => { const b = el('button', 'tab'); b.type = 'button'; b.setAttribute('role', 'tab'); b.append(el('b', 'num', a.log.length.toLocaleString() + '건'), el('span', '', a.name + ' · 카드 ' + a.cards.toLocaleString() + '장')); b.onclick = () => pick(i); $('tabs').append(b) })
+  $('course').onchange = () => { shown = 50; draw() }
+  $('q').oninput = () => { shown = 50; draw() }
+  $('more').onclick = () => { shown += 100; draw() }
+  pick(0)
+}
+</script>
