@@ -67,6 +67,7 @@ fail() {
 }
 
 git fetch -q origin main && git reset -q --hard origin/main || { log "git 받기 실패"; exit 1; }
+mkdir -p tools/_work
 LOCKSUM=$(shasum package-lock.json | cut -c1-40)
 if [ ! -d node_modules ] || [ "$(cat tools/_work/.lock-sum 2>/dev/null)" != "$LOCKSUM" ]; then
   npm ci --no-audit --no-fund -s >/dev/null 2>&1 && echo "$LOCKSUM" > tools/_work/.lock-sum || fail "npm ci 실패"
