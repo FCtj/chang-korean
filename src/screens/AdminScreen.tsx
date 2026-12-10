@@ -1,28 +1,17 @@
-// 🛠️ 관리자 · 사용 현황 — 신규 가입 · 활동자 · 사용자별 공부 기록 · 의심 신호
+// 🛠️ 관리자 · 사용 현황 — 📮 요청 · 📚 단어 검토 · 📊 통계 · 👥 사람
 // 들어오는 길: 설정의 '관리자' 버튼(관리자 계정만 보임) 또는 주소 끝에 #admin
 // 서버 함수(admin_*)가 관리자만 허용하므로, 화면을 열어도 관리자가 아니면 숫자는 하나도 안 보임
 // 운영자 화면이라 한국어만. 이름·사진은 기본으로 가림(화면 공유용) — 사용자가 직접 가린 이름은 원래 가려져 있음
+// 📊 통계는 src/screens/admin/Stats.tsx (안쪽 탭) · 그래프 · 숫자 타일은 admin/charts.tsx · 이름 · 숫자 모양은 admin/util.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Avatar, Icon, Segmented, Toggle } from '../ui'
-import { NATIVE_INFO } from '../i18n'
-import { COURSES } from '../data/courses'
 import { maskName } from '../privacy'
-import { findTrack } from '../data/tracks'
 import AdminReview from './AdminReview'
-import { ED, type Edition } from '../edition'
+import StatsTab from './admin/Stats'
+import { DayChart, Kpi } from './admin/charts'
+import { APP_LABEL, PROVIDER, ago, countryLabel, courseLabel, courseLabelAll, fmtDay, fmtDur, fmtNum, placeLabel } from './admin/util'
+import { type Edition } from '../edition'
 import {
-  checkActivityLogging,
-  lastActivityReport,
-  adminAccessPlaces,
-  adminPurposeOverview,
-  type PurposeOverview,
-  type AccessPlaces,
-  adminEditionOverview,
-  adminDeviceOverview,
-  adminLoginOverview,
-  type LoginOverview,
-  type DeviceStats,
-  type EditionStats,
   adminModerate,
   adminReports,
   adminFeedback,
@@ -31,12 +20,10 @@ import {
   type AdminFeedback,
   type FeedbackCounts,
   type FeedbackStatus,
-  adminOverview,
   adminUserDetail,
   adminUsers,
   isAppFilterMissing,
   checkAdmin,
-  COUNTRIES,
   signInWithEmail,
   FB_LOGIN_ON,
   signInWithFacebook,
@@ -45,32 +32,32 @@ import {
   useAuth,
   type AdminOrder,
   type AdminReport,
-  type AdminOverview,
   type AdminUser,
   type AdminUserDetail,
 } from '../backend'
 
 // 기본은 다 보임(관리자만 보는 화면) — 화면 공유할 때만 '가리기'를 켬 (예전 키는 기본이 가림이라 새 키)
 const MASK_KEY = 'chang-korean:admin-mask-v2'
-// 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 현황 · 👥 사람 · 📱 앱·로그인
-type AdmTab = 'requests' | 'words' | 'overview' | 'users' | 'apps'
+// 탭: 📮 요청(매일 먼저) · 📚 단어 검토 · 📊 통계(안쪽 탭: 한눈에 · 가입 · 공부 · 나라·목적 · 기기 · 로그인) · 👥 사람
+type AdmTab = 'requests' | 'words' | 'stats' | 'users'
 const ADM_TABS: [AdmTab, string, string][] = [
   ['requests', '📮', '요청'],
   ['words', '📚', '단어 검토'],
-  ['overview', '📊', '현황'],
+  ['stats', '📊', '통계'],
   ['users', '👥', '사람'],
-  ['apps', '📱', '앱·로그인'],
 ]
 const TAB_KEY = 'chang-korean:admin-tab'
 const readTab = (): AdmTab => {
   try {
-    const t = localStorage.getItem(TAB_KEY) as AdmTab | null
-    return t && ADM_TABS.some(([id]) => id === t) ? t : 'requests'
+    const t = localStorage.getItem(TAB_KEY)
+    // 예전 탭 이름(📊 현황 · 📱 앱·로그인)은 통계로
+    if (t === 'overview' || t === 'apps') return 'stats'
+    return t && ADM_TABS.some(([id]) => id === t) ? (t as AdmTab) : 'requests'
   } catch {
     return 'requests'
   }
 }
-// 앱별 보기: 전체 · 한국어판 · 일본어판 · 영어판 · 라오스어판 — 📊 현황 · 📱 앱·로그인 · 👥 사람 · 📮 요청 탭에서 (탭처럼 이 기기에 기억)
+// 앱별 보기: 전체 · 한국어판 · 일본어판 · 영어판 · 라오스어판 — 📊 통계 · 👥 사람 · 📮 요청 탭에서 (탭처럼 이 기기에 기억)
 type AppFilter = 'all' | Edition
 const APP_FILTERS: { id: AppFilter; label: string }[] = [
   { id: 'all', label: '전체' },
@@ -79,7 +66,7 @@ const APP_FILTERS: { id: AppFilter; label: string }[] = [
   { id: 'en', label: '💼 영어' },
   { id: 'lo', label: '🇱🇦 라오스어' },
 ]
-const APP_FILTER_TABS: AdmTab[] = ['overview', 'apps', 'users', 'requests']
+const APP_FILTER_TABS: AdmTab[] = ['users', 'requests']
 const APP_KEY = 'chang-korean:admin-app'
 const readApp = (): AppFilter => {
   try {
@@ -99,317 +86,12 @@ const readMask = () => {
   }
 }
 
-const fmtNum = (n: number) => Math.round(n).toLocaleString('ko')
-const fmtDur = (sec: number) => {
-  const m = Math.round(sec / 60)
-  if (m < 60) return `${m}분`
-  const h = Math.floor(m / 60)
-  return `${h}시간 ${m % 60 ? `${m % 60}분` : ''}`.trim()
-}
-const fmtDay = (iso: string) => {
-  const [, mo, d] = iso.slice(0, 10).split('-')
-  return `${Number(mo)}/${Number(d)}`
-}
-function ago(iso: string | null): string {
-  if (!iso) return '기록 없음'
-  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
-  if (min < 60) return `${min}분 전`
-  if (min < 60 * 24) return `${Math.round(min / 60)}시간 전`
-  return `${Math.round(min / 1440)}일 전`
-}
-const countryLabel = (code: string) => {
-  const c = COUNTRIES.find((x) => x.code === code)
-  return c ? `${c.flag} ${c.ko}` : code === 'ZZ' ? '🌏 기타' : code
-}
-const regionKo = (code: string) => {
-  try {
-    return new Intl.DisplayNames(['ko'], { type: 'region' }).of(code) ?? code
-  } catch {
-    return code
-  }
-}
-const flagOf = (code: string | null) => (code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : '')
-/** 접속 위치: "🇱🇦 Vientiane" (IP로 추정한 대략적인 위치) */
-const placeLabel = (country: string | null, city: string | null) => [flagOf(country), city || country || ''].filter(Boolean).join(' ') || '위치 모름'
-const nativeLabel = (id: string) => {
-  const n = NATIVE_INFO.find((x) => x.id === id)
-  return n ? `${n.flag} ${n.name}` : '응답 없음'
-}
-const courseLabel = (id: string, level?: number | null) => {
-  const c = COURSES.find((x) => x.id === id)
-  const name = c ? c.title.ko : id
-  return id === 'topik' && level ? `TOPIK ${level}급` : name
-}
-/** 첫 화면 '공부 중인 코스': 판은 'ja:topik' 처럼 앱 이름이 붙어 옴 */
-const courseLabelAll = (k: string) => {
-  const i = k.indexOf(':')
-  if (i < 0) return courseLabel(k)
-  const app = k.slice(0, i)
-  const c = k.slice(i + 1)
-  return `${APP_LABEL[app] ?? app} · ${c === 'topik' ? '레벨 코스' : c === 'job' ? '생활·학교 코스' : c}`
-}
 /** 의심 신호: 1시간 상한에 닿은 횟수 · 1초 안에 누른 정답 비율(정답 20개 이상일 때만) */
 function suspect(u: AdminUser): string | null {
   const parts: string[] = []
   if (u.hour_caps > 0) parts.push(`1시간 상한 ${u.hour_caps}회`)
   if (u.correct >= 20 && u.fast / u.correct >= 0.4) parts.push(`빠른 답 ${Math.round((u.fast * 100) / u.correct)}%`)
   return parts.length ? parts.join(' · ') : null
-}
-
-/** 막대 그래프 한 개 (한 가지 숫자 · 날짜별). 막대를 누르거나 올리면 그날 값 */
-function DayBars({
-  title,
-  data,
-  unit,
-  fmt = fmtNum,
-  legend,
-}: {
-  title: string
-  /** v2 가 있으면 막대 위에 옅은 색으로 쌓음 (예: v 로그인한 계정 · v2 로그인 안 한 기기) */
-  data: { day: string; v: number; v2?: number }[]
-  unit: string
-  fmt?: (n: number) => string
-  legend?: [string, string]
-}) {
-  const [hover, setHover] = useState<number | null>(null)
-  const sum = (d: { v: number; v2?: number }) => d.v + (d.v2 ?? 0)
-  const max = Math.max(1, ...data.map(sum))
-  const total = data.reduce((n, d) => n + sum(d), 0)
-  const total1 = data.reduce((n, d) => n + d.v, 0)
-  const W = 320
-  const H = 120
-  const gap = 2
-  const bw = Math.max(2, (W - gap * (data.length - 1)) / data.length)
-  const sel = hover !== null ? data[hover] : null
-  const split = (a: number, b: number) => (legend ? ` (${legend[0]} ${fmt(a)} · ${legend[1]} ${fmt(b)})` : '')
-  return (
-    <section className="adm-chart panel">
-      <div className="adm-chart-head">
-        <h3 className="adm-h">{title}</h3>
-        <span className="adm-chart-val">{sel ? `${fmtDay(sel.day)} · ${fmt(sum(sel))}${unit}${split(sel.v, sel.v2 ?? 0)}` : `합계 ${fmt(total)}${unit}`}</span>
-      </div>
-      {legend && (
-        <div className="adm-legend note">
-          <span className="adm-key" /> {legend[0]} {fmt(total1)}
-          {unit} <span className="adm-key k2" /> {legend[1]} {fmt(total - total1)}
-          {unit}
-        </div>
-      )}
-      <svg className="adm-bars" viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={`${title}: 최근 ${data.length}일, 합계 ${fmt(total)}${unit}`} onMouseLeave={() => setHover(null)}>
-        <line className="adm-grid" x1={0} x2={W} y1={0.5} y2={0.5} />
-        <line className="adm-grid" x1={0} x2={W} y1={H / 2} y2={H / 2} />
-        <line className="adm-base" x1={0} x2={W} y1={H} y2={H} />
-        <text className="adm-tick" x={W} y={10} textAnchor="end">
-          {fmt(max)}
-        </text>
-        {data.map((d, i) => {
-          const t = sum(d)
-          const h = t > 0 ? Math.max(3, (t / max) * (H - 14)) : 0
-          const h1 = t > 0 ? (h * d.v) / t : 0
-          const x = i * (bw + gap)
-          const r = Math.min(4, bw / 2, h)
-          const top = `M${x},${H} v${-(h - r)} q0,${-r} ${r},${-r} h${bw - 2 * r} q${r},0 ${r},${r} v${h - r} z`
-          return (
-            <g key={d.day} onMouseEnter={() => setHover(i)} onClick={() => setHover(hover === i ? null : i)}>
-              {h > 0 && <path className={hover === i ? 'adm-bar on' : d.v2 ? 'adm-bar k2' : 'adm-bar'} d={top} />}
-              {h > 0 && d.v2 ? h1 > 0 && <rect className={hover === i ? 'adm-bar on' : 'adm-bar'} x={x} y={H - h1} width={bw} height={h1} /> : null}
-              <rect className="adm-hit" x={x - gap / 2} y={0} width={bw + gap} height={H} />
-            </g>
-          )
-        })}
-        {[0, Math.floor((data.length - 1) / 2), data.length - 1].map((i) =>
-          data[i] ? (
-            <text key={i} className="adm-tick" x={i * (bw + gap) + bw / 2} y={H + 14} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}>
-              {fmtDay(data[i].day)}
-            </text>
-          ) : null,
-        )}
-      </svg>
-    </section>
-  )
-}
-
-/** 항목별 사용자 수 (가로 막대, 큰 순서) */
-function Breakdown({ title, counts, label, note }: { title: string; counts: Record<string, number>; label: (k: string) => string; note?: string }) {
-  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1])
-  const max = Math.max(1, ...rows.map((r) => r[1]))
-  const sum = rows.reduce((n, r) => n + r[1], 0)
-  return (
-    <section className="adm-break panel">
-      <h3 className="adm-h">{title}</h3>
-      {rows.length === 0 && <p className="note">아직 없음</p>}
-      {rows.map(([k, n]) => (
-        <div key={k} className="adm-break-row" title={`${label(k)} ${n}명`}>
-          <span className="adm-break-label">{label(k)}</span>
-          <span className="adm-break-track">
-            <span className="adm-break-bar" style={{ width: `${(n / max) * 100}%` }} />
-          </span>
-          <span className="adm-break-n num">
-            {n}
-            <small> {sum ? Math.round((n * 100) / sum) : 0}%</small>
-          </span>
-        </div>
-      ))}
-      {note && <p className="note">{note}</p>}
-    </section>
-  )
-}
-
-/** 🎯 배우는 목적 (한국어판): 목적별 · 나라별 · 조합 · 목적별로 고른 코스 — 로그인한 계정 + 로그인 안 한 기기 */
-const PURPOSE_LABEL: Record<string, string> = {
-  work: '💼 한국에서 일하기',
-  parttime: '🍜 식당·가게 알바',
-  citizen: '🇰🇷 국적·영주 준비',
-  travel: '✈️ 한국 여행',
-  school: '🎓 학교·시험',
-  kpop: '🎤 K-POP·드라마',
-  family: '👨‍👩‍👧 가족·친구와 대화',
-  life: '🏠 (라오스어판) 라오스에서 생활',
-  interpret: '🗣️ (라오스어판) 통역·전문',
-}
-const PURPOSE_SHORT: Record<string, string> = { work: '💼 일', parttime: '🍜 알바', citizen: '🇰🇷 국적', travel: '✈️ 여행', school: '🎓 학교', kpop: '🎤 K-POP', family: '👨‍👩‍👧 가족', life: '🏠 생활', interpret: '🗣️ 통역' }
-const purposeIcon = (k: string) => PURPOSE_SHORT[k] ?? k
-type PApp = 'ko' | 'ja' | 'en' | 'lo'
-/** 판(라오스어 · 일본어 · 영어)의 목적 이름 — 그 판의 '어디에 쓰실 거예요?' 고르기 (src/edition.ts) */
-const purposeLabelOf = (app: PApp) => (k: string) => {
-  if (app === 'ko') return PURPOSE_LABEL[k] ?? k
-  const p = ED[app].purposes?.find((x) => x.id === k)
-  return p ? `${p.icon} ${p.label}` : k
-}
-const purposeIconOf = (app: PApp) => (k: string) => {
-  if (app === 'ko') return purposeIcon(k)
-  const p = ED[app].purposes?.find((x) => x.id === k)
-  return p ? `${p.icon} ${p.label.split(/[·\s]/)[0]}` : k
-}
-/** 판 코스 글자(job:daily-7 · topik:2) → 그 판의 코스 이름 */
-const coursePrettyOf = (app: PApp) => (k: string) => {
-  if (app === 'ko') return coursePretty(k)
-  const [c, sub] = k.split(':')
-  const info = ED[app]
-  if (c === 'job') {
-    const n = Number(/daily-(\d+)/.exec(sub ?? '')?.[1] ?? 0)
-    const lv = n ? info.daily.levels[n - 1] : undefined
-    return lv ? `${lv.icon} ${lv.title}` : `${info.daily.title || '코스'} (${sub ?? ''})`
-  }
-  if (c === 'topik') return `📘 ${info.exam} ${info.levelLabel(Number(sub) || 1)}`
-  return k
-}
-/** 코스 글자(basic · topik:2 · job:massage · citizen) → 이름 */
-const coursePretty = (k: string) => {
-  const [c, sub] = k.split(':')
-  if (c === 'topik') return `📝 TOPIK ${sub ?? ''}급`
-  if (c === 'job') {
-    const tr = findTrack(sub ?? '')
-    return tr ? `${tr.icon} ${tr.title.ko}` : `💼 일·알바 (${sub ?? ''})`
-  }
-  return courseLabel(c)
-}
-function PurposePanel({ days, app = 'ko' }: { days: string; app?: PApp }) {
-  const [o, setO] = useState<PurposeOverview | null>(null)
-  const [err, setErr] = useState('')
-  useEffect(() => {
-    let alive = true
-    setErr('')
-    setO(null)
-    adminPurposeOverview(Number(days), app).then(
-      (x) => alive && setO(x),
-      (e) => alive && (setO(null), setErr(String((e as Error).message ?? e))),
-    )
-    return () => {
-      alive = false
-    }
-  }, [days, app])
-  const appName = { ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }[app]
-  const PURPOSE_LABEL = purposeLabelOf(app)
-  const purposeIcon = purposeIconOf(app)
-  const coursePretty = coursePrettyOf(app)
-  if (err)
-    return (
-      <section className="panel adm-purpose">
-        <h3 className="adm-h">🎯 배우는 목적 · {appName}</h3>
-        <p className="adm-flag">
-          {/admin_purpose_overview|function|schema cache|p_app/i.test(err)
-            ? app === 'ko'
-              ? '서버에 목적 분석 SQL 을 아직 실행하지 않았어요 (20261129010000_purpose_stats.sql)'
-              : '판별 목적은 Supabase SQL 편집기에서 20261130010000_purpose_all_apps.sql 을 실행해야 보여요'
-            : err}
-        </p>
-      </section>
-    )
-  if (!o) return null
-  const countries = Object.entries(o.by_country)
-    .map(([c, m]) => [c, m, Object.values(m).reduce((a, b) => a + b, 0)] as const)
-    .sort((a, b) => b[2] - a[2])
-    .slice(0, 6)
-  return (
-    <section className="panel adm-purpose">
-      <h3 className="adm-h">
-        🎯 배우는 목적 · {appName} <small className="note">· 최근 {days}일 · {fmtNum(o.people)}명 중 목적을 고른 사람 {fmtNum(o.with_purpose)}명 (로그인 안 한 기기 포함)</small>
-      </h3>
-      <div className="adm-breaks">
-        <Breakdown title="목적별 (여러 개 고를 수 있음)" counts={o.purposes} label={PURPOSE_LABEL} />
-        <Breakdown title="지금 공부하는 코스" counts={o.courses} label={coursePretty} />
-      </div>
-      <div className="adm-purpose-grid">
-        <div className="adm-purpose-box">
-          <div className="adm-ed-title">🌏 나라별 목적</div>
-          {countries.length === 0 && <p className="note">아직 없음</p>}
-          {countries.map(([c, m, total]) => (
-            <div key={c} className="adm-purpose-row">
-              <span className="adm-purpose-key">
-                {c === 'ZZ' ? '🌐 모름' : `${flagOf(c)} ${COUNTRIES.find((x) => x.code === c)?.ko ?? regionKo(c)}`} <small className="note">{total}</small>
-              </span>
-              <span className="adm-purpose-vals">
-                {Object.entries(m)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([p, n]) => `${purposeIcon(p)} ${n}`)
-                  .join('  ')}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="adm-purpose-box">
-          <div className="adm-ed-title">🧩 함께 고른 목적 (많은 순)</div>
-          {o.combos.length === 0 && <p className="note">아직 없음</p>}
-          {o.combos.slice(0, 6).map((c) => (
-            <div key={c.set} className="adm-purpose-row">
-              <span className="adm-purpose-key">{c.set.split(',').map(purposeIcon).join(' + ')}</span>
-              <span className="adm-purpose-vals num">{c.n}명</span>
-            </div>
-          ))}
-        </div>
-        <div className="adm-purpose-box">
-          <div className="adm-ed-title">🧭 목적별로 고른 코스</div>
-          {Object.keys(o.course_by_purpose).length === 0 && <p className="note">아직 없음</p>}
-          {Object.entries(o.course_by_purpose)
-            .sort((a, b) => (o.purposes[b[0]] ?? 0) - (o.purposes[a[0]] ?? 0))
-            .map(([p, m]) => (
-              <div key={p} className="adm-purpose-row">
-                <span className="adm-purpose-key">{PURPOSE_LABEL(p)}</span>
-                <span className="adm-purpose-vals">
-                  {Object.entries(m)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 3)
-                    .map(([k, n]) => `${coursePretty(k)} ${n}`)
-                    .join(' · ')}
-                </span>
-              </div>
-            ))}
-        </div>
-      </div>
-      <p className="note">목적은 처음 시작할 때·설정 → 내 정보에서 고른 것이에요. 로그인 안 한 기기는 공부 기록을 보낼 때 함께 남아요 (이름·연락처 없음).</p>
-    </section>
-  )
-}
-
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="adm-tile">
-      <span className="adm-tile-label">{label}</span>
-      <span className="adm-tile-value num">{value}</span>
-      {sub && <span className="adm-tile-sub">{sub}</span>}
-    </div>
-  )
 }
 
 function UserSheet({ user, mask, onClose }: { user: AdminUser; mask: boolean; onClose: () => void }) {
@@ -447,11 +129,11 @@ function UserSheet({ user, mask, onClose }: { user: AdminUser; mask: boolean; on
           </div>
         </div>
         {err && <p className="note bad">불러오지 못했어요: {err}</p>}
-        <div className="adm-tiles">
-          <Tile label="활동한 날" value={`${user.active_days}일`} sub={d ? `공부한 날(기기 기록) ${d.study_days}일` : undefined} />
-          <Tile label="공부 시간" value={fmtDur(user.study_seconds)} sub={`단어 ${fmtNum(user.words)} · 문제 ${fmtNum(user.questions)}`} />
-          <Tile label="포인트" value={fmtNum(user.points)} sub={`최근 7일 ${fmtNum(user.points_7d)}`} />
-          <Tile label="그룹" value={d ? `${d.groups}개` : '…'} sub={d?.streak ? `연속 ${d.streak}일` : undefined} />
+        <div className="adm-kpis">
+          <Kpi label="활동한 날" value={`${user.active_days}일`} sub={d ? `공부한 날(기기 기록) ${d.study_days}일` : undefined} />
+          <Kpi label="공부 시간" value={fmtDur(user.study_seconds)} sub={`단어 ${fmtNum(user.words)} · 문제 ${fmtNum(user.questions)}`} />
+          <Kpi label="포인트" value={fmtNum(user.points)} sub={`최근 7일 ${fmtNum(user.points_7d)}`} />
+          <Kpi label="그룹" value={d ? `${d.groups}개` : '…'} sub={d?.streak ? `연속 ${d.streak}일` : undefined} />
         </div>
         {suspect(user) && <p className="adm-flag">⚠️ {suspect(user)}</p>}
         {d && d.activity.some((a) => a.country || a.city) && (
@@ -471,7 +153,7 @@ function UserSheet({ user, mask, onClose }: { user: AdminUser; mask: boolean; on
             </ul>
           </>
         )}
-        <DayBars title="최근 60일 공부 시간" data={days} unit="분" />
+        <DayChart title="최근 60일 공부 시간" data={days} unit="분" />
         <h3 className="adm-h">최근 포인트 기록</h3>
         <ul className="adm-events">
           {(d?.points ?? []).map((p, i) => (
@@ -492,53 +174,7 @@ function UserSheet({ user, mask, onClose }: { user: AdminUser; mask: boolean; on
   )
 }
 
-/** 🩺 기록 점검: 이 기기에서 공부 기록이 서버에 잘 저장되는지 */
-function LoggingCheck() {
-  const auth = useAuth()
-  const [res, setRes] = useState<Awaited<ReturnType<typeof checkActivityLogging>> | null>(null)
-  const [busy, setBusy] = useState(false)
-  const last = lastActivityReport
-  return (
-    <section className="panel adm-check">
-      <h3 className="adm-h">🩺 기록 점검 (이 기기)</h3>
-      <p className="note">로그인: {auth.status === 'in' ? `✓ ${auth.me?.id.slice(0, 8)}…` : '✗ 로그인 안 됨 — 로그인해야 서버에 기록돼요'}</p>
-      <p className="note">
-        마지막 자동 기록: {last ? `${last.ok ? '✓ 성공' : `✗ 실패 (${last.error})`} · ${ago(new Date(last.at).toISOString())} · ${last.sec}초` : '아직 없음 (공부 화면에서 1분마다 보내요)'}
-      </p>
-      <button
-        className="btn btn-soft btn-block"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          setRes(await checkActivityLogging())
-          setBusy(false)
-        }}
-      >
-        {busy ? '확인 중…' : '지금 기록 보내고 서버에서 읽어 보기'}
-      </button>
-      {res && (
-        <div className="adm-check-res">
-          <p className={res.send ? 'adm-flag' : 'note'}>{res.send ? `✗ 보내기 실패: ${res.send}` : '✓ 보내기 성공'}</p>
-          {res.readError && <p className="adm-flag">✗ 읽기 실패: {res.readError}</p>}
-          <ul className="adm-events">
-            {res.rows.map((r) => (
-              <li key={r.day} className="adm-place">
-                <span>{fmtDay(r.day)}</span>
-                <span>
-                  {fmtDur(r.study_seconds)} · 앱 연 횟수 {r.sessions} · {ago(r.last_seen)}
-                </span>
-              </li>
-            ))}
-            {!res.readError && res.rows.length === 0 && <li className="note">서버에 내 기록이 없어요</li>}
-          </ul>
-        </div>
-      )}
-    </section>
-  )
-}
 
-const PROVIDER: Record<string, string> = { kakao: '💬 카카오', facebook: '📘 Facebook', email: '✉️ 이메일' }
-const APP_LABEL: Record<string, string> = { ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }
 const REASON_KO: Record<string, string> = { spam: '광고·스팸', abuse: '욕설·괴롭힘', sexual: '성적인 내용', privacy: '개인정보', other: '기타' }
 
 /** 🚩 신고된 글·댓글: 3명 이상이면 자동으로 숨겨져 있음 → 숨김 유지 · 되살리기 · 삭제 */
@@ -880,94 +516,7 @@ function FeedbackPanel({ mask, app }: { mask: boolean; app: Edition | null }) {
   )
 }
 
-const STAGE: Record<string, string> = { start: '▶️ 시작', success: '✅ 성공', error: '❌ 오류', abandoned: '↩️ 그만둠' }
-
-/** 🔑 로그인 시도: 앱·로그인 방법별 시도·성공·오류·그만둠 + 실제로 생긴 계정 + 서버에 남은 끝나지 않은 로그인 + 최근 기록 */
-function LoginPanel({ app }: { app: Edition | null }) {
-  const [days, setDays] = useState<'1' | '7' | '30'>('7')
-  const [d, setD] = useState<LoginOverview | null>(null)
-  const [err, setErr] = useState('')
-  useEffect(() => {
-    setD(null)
-    setErr('')
-    adminLoginOverview(Number(days)).then(setD, (e) => setErr(String((e as Error).message ?? e)))
-  }, [days])
-  if (err.includes('admin_login_overview') || err.includes('function'))
-    return (
-      <section className="panel adm-logins">
-        <h3 className="adm-h">🔑 로그인 시도</h3>
-        <p className="adm-flag">서버에 로그인 시도 SQL(20261123020000_login_attempts.sql)을 아직 실행하지 않았어요</p>
-      </section>
-    )
-  const fmtAt = (t: string) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-  // 앱별 보기: 시도·최근 기록은 그 앱만 (생긴 계정·끝나지 않은 로그인은 서버에 앱 구분이 없어 모든 앱)
-  const by = (d?.by ?? []).filter((r) => !app || r.app === app)
-  const recent = (d?.recent ?? []).filter((r) => !app || r.app === app)
-  return (
-    <section className="panel adm-logins">
-      <h3 className="adm-h">🔑 로그인 시도{app && <small className="note"> · {APP_LABEL[app]}</small>}</h3>
-      <Segmented<'1' | '7' | '30'>
-        name="기간"
-        value={days}
-        onChange={setDays}
-        options={[
-          { id: '1', label: '오늘·어제' },
-          { id: '7', label: '7일' },
-          { id: '30', label: '30일' },
-        ]}
-      />
-      {err && <p className="adm-flag">{err}</p>}
-      {!d && !err && <p className="note">…</p>}
-      {d && (
-        <>
-          {by.length === 0 && <p className="note">{app ? `${APP_LABEL[app]}에서 로그인 버튼을 누른 기록이 없어요` : '아직 로그인 버튼을 누른 기록이 없어요 (이 기능을 배포한 뒤부터 쌓여요)'}</p>}
-          <ul className="adm-list">
-            {by.map((r) => (
-              <li key={r.app + r.provider} className="adm-login-row">
-                <b>
-                  {APP_LABEL[r.app] ?? r.app} · {PROVIDER[r.provider] ?? r.provider}
-                </b>
-                <span className="note">
-                  {' '}
-                  — 시도 {fmtNum(r.start)} · <b>성공 {fmtNum(r.success)}</b> · 오류 {fmtNum(r.error)} · 그만둠 {fmtNum(r.abandoned)} (기기 {fmtNum(r.devices)}대)
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="note">
-            실제로 생긴 계정{app ? ' (모든 앱)' : ''}: {d.signups.length ? d.signups.map((x) => `${PROVIDER[x.provider] ?? x.provider} ${x.n}`).join(' · ') : '없음'}
-            {d.server_pending.length > 0 && (
-              <>
-                <br />
-                서버에 남은 끝나지 않은 로그인: {d.server_pending.map((x) => `${PROVIDER[x.provider] ?? x.provider} ${x.n} (마지막 ${fmtAt(x.last_at)})`).join(' · ')}
-              </>
-            )}
-          </p>
-          {recent.length > 0 && (
-            <ul className="adm-list adm-login-recent">
-              {recent.map((r, i) => (
-                <li key={i} className={`adm-login-item st-${r.stage}`}>
-                  <span className="note">{fmtAt(r.at)}</span> {STAGE[r.stage] ?? r.stage} · {APP_LABEL[r.app] ?? r.app} · {PROVIDER[r.provider] ?? r.provider}
-                  {r.browser && <span className="note"> · {r.browser}</span>}
-                  {r.device_id && <span className="note"> · 기기 {r.device_id.slice(0, 4)}</span>}
-                  {r.error && <div className="adm-flag">{r.error}</div>}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="note">
-            읽는 법: 📘 Facebook 이 시작만 있고 성공이 없으면 → Meta 앱이 '개발 모드'인지 확인 (개발 모드면 앱 역할이 있는 사람만 로그인됨). ❌ 오류에 KOE 로 시작하는 코드가 있으면 카카오 설정 문제.
-            '카카오톡 앱 안'·'페이스북·인스타 앱 안' 브라우저에서 그만둠이 많으면 → 크롬·사파리로 열도록 안내.
-          </p>
-        </>
-      )}
-    </section>
-  )
-}
-
 function Dashboard({ onClose }: { onClose?: () => void }) {
-  const [days, setDays] = useState<'7' | '30' | '90'>('30')
-  const [ov, setOv] = useState<AdminOverview | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [order, setOrder] = useState<AdminOrder>('recent')
   const [search, setSearch] = useState('')
@@ -976,12 +525,13 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
   const [loading, setLoading] = useState(false)
   const [mask, setMask] = useState(readMask)
   const [open, setOpen] = useState<AdminUser | null>(null)
-  const [places, setPlaces] = useState<AccessPlaces | null>(null)
-  const [eds, setEds] = useState<Partial<Record<'ja' | 'en' | 'lo', EditionStats>> | null>(null)
-  const [devs, setDevs] = useState<Partial<Record<'ko' | 'ja' | 'en' | 'lo', DeviceStats>> | null>(null)
   const [tab, setTabState] = useState<AdmTab>(readTab)
   const [fbNew, setFbNew] = useState<number | null>(null)
   const [app, setAppState] = useState<AppFilter>(readApp)
+  /** 통계 기준일 (라오스 시간) — 통계 탭이 알려 줌 */
+  const [today, setToday] = useState('')
+  /** 새로 고침 누른 횟수 (통계 탭이 다시 불러옴) */
+  const [tick, setTick] = useState(0)
   /** 고른 앱 (전체면 null) — 서버 함수에는 앱을 골랐을 때만 p_app 을 보냄 */
   const appSel: Edition | null = app === 'all' ? null : app
   /** 앱을 골랐는데 서버에 앱별 함수가 없음 (20261130000000_admin_app_filter.sql 실행 전) */
@@ -1004,41 +554,37 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
       /* 기억 못 해도 괜찮음 */
     }
   }
+  const onUsers = tab === 'users'
 
+  // 탭 배지: 새 수정 요청 + 맡김 (모든 앱)
+  useEffect(() => {
+    let alive = true
+    adminFeedbackCounts().then((c) => alive && setFbNew((c.new ?? 0) + (c.todo ?? 0)), () => alive && setFbNew(null))
+    return () => {
+      alive = false
+    }
+  }, [tick])
+  // 👥 사람 탭을 열었을 때만 사용자 목록을 받음
   const load = useCallback(async () => {
-    // 앱·기간을 빨리 바꿔도 마지막에 고른 것만 화면에 (먼저 보낸 요청이 늦게 와도 덮어쓰지 않게)
+    if (!onUsers) return
+    // 앱·정렬을 빨리 바꿔도 마지막에 고른 것만 화면에 (먼저 보낸 요청이 늦게 와도 덮어쓰지 않게)
     const id = ++reqId.current
     const live = () => id === reqId.current
     setLoading(true)
     setErr('')
     setNeedSql(false)
-    const fail = (e: unknown) => {
+    try {
+      const u = await adminUsers(q, order, 50, 0, appSel)
+      if (live()) setUsers(u)
+    } catch (e) {
       if (!live()) return
+      setUsers([])
       if (appSel && isAppFilterMissing(e)) setNeedSql(true)
       else setErr(String((e as Error).message ?? e))
     }
-    const [o, u] = await Promise.allSettled([adminOverview(Number(days), appSel), adminUsers(q, order, 50, 0, appSel)])
-    if (!live()) return
-    if (o.status === 'fulfilled') setOv(o.value)
-    else {
-      setOv(null)
-      fail(o.reason)
-    }
-    if (u.status === 'fulfilled') setUsers(u.value)
-    else {
-      setUsers([])
-      fail(u.reason)
-    }
-    setLoading(false)
-    // 접속 위치는 서버에 새 함수가 없으면(SQL 실행 전) 조용히 건너뜀
-    adminAccessPlaces(Number(days), appSel).then((x) => live() && setPlaces(x), () => live() && setPlaces(null))
-    // 일본어판·영어판 현황도 SQL 실행 전이면 조용히 건너뜀 (앱별 보기는 화면에서 고름)
-    adminEditionOverview(Number(days)).then((x) => live() && setEds(x), () => live() && setEds(null))
-    // 로그인 안 한 사용(기기 기준)도 SQL 실행 전이면 조용히 건너뜀
-    adminDeviceOverview(Number(days)).then((x) => live() && setDevs(x), () => live() && setDevs(null))
-    // 탭 배지: 새 수정 요청 + 맡김 (모든 앱)
-    adminFeedbackCounts().then((c) => live() && setFbNew((c.new ?? 0) + (c.todo ?? 0)), () => live() && setFbNew(null))
-  }, [days, q, order, appSel])
+    if (live()) setLoading(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, order, appSel, onUsers, tick])
   useEffect(() => {
     load()
   }, [load])
@@ -1059,9 +605,16 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
       /* 이 기기에서만 기억 못 함 */
     }
   }
-  const series = ov?.series ?? []
-  const last7Active = series.slice(-7).reduce((n, d) => n + d.active, 0)
   const total = users[0]?.total ?? 0
+  const appChips = (
+    <div className="adm-chips" role="radiogroup" aria-label="앱">
+      {APP_FILTERS.map((x) => (
+        <button key={x.id} role="radio" aria-checked={app === x.id} className={app === x.id ? 'cchip on' : 'cchip'} onClick={() => setApp(x.id)}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <div className="screen adm">
@@ -1073,15 +626,18 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
         )}
         <div className="topbar-title">
           <div className="topbar-main">🛠️ 관리자 · 사용 현황</div>
-          <div className="topbar-sub">{appSel ? `${APP_LABEL[appSel]} · ` : ''}{ov ? `기준일 ${ov.today} (라오스 시간)` : loading ? '불러오는 중…' : ''}</div>
+          <div className="topbar-sub">
+            {appSel && tab !== 'words' ? `${APP_LABEL[appSel]} · ` : ''}
+            {tab === 'stats' && today ? `기준일 ${today} (라오스 시간)` : loading ? '불러오는 중…' : ''}
+          </div>
         </div>
-        <button className="bubble-btn" onClick={() => load()} aria-label="새로 고침" disabled={loading}>
+        <button className="bubble-btn" onClick={() => setTick((t) => t + 1)} aria-label="새로 고침" disabled={loading}>
           <Icon name="repeat" />
         </button>
       </header>
 
-      <div className="adm-body">
-        {/* 탭: 같은 종류끼리 모아서 — 세로로 길게 내리지 않게 */}
+      <div className={tab === 'stats' ? 'adm-body wide' : 'adm-body'}>
+        {/* 큰 탭 4개 — 통계는 그 안에서 다시 주제별 탭 */}
         <nav className="adm-tabs" role="tablist" aria-label="관리자 화면">
           {ADM_TABS.map(([id, icon, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'adm-tab on' : 'adm-tab'} onClick={() => setTab(id)}>
@@ -1093,36 +649,14 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
             </button>
           ))}
         </nav>
-        {APP_FILTER_TABS.includes(tab) && (
-          <div className="adm-chips" role="radiogroup" aria-label="앱">
-            {APP_FILTERS.map((x) => (
-              <button key={x.id} role="radio" aria-checked={app === x.id} className={app === x.id ? 'cchip on' : 'cchip'} onClick={() => setApp(x.id)}>
-                {x.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {(tab === 'overview' || tab === 'apps') && (
-          <div className="adm-controls">
-            <Segmented<'7' | '30' | '90'>
-              name="기간"
-              value={days}
-              onChange={setDays}
-              options={[
-                { id: '7', label: '7일' },
-                { id: '30', label: '30일' },
-                { id: '90', label: '90일' },
-              ]}
-            />
-          </div>
-        )}
+        {APP_FILTER_TABS.includes(tab) && appChips}
         {(tab === 'requests' || tab === 'users') && (
           <div className="adm-controls">
             <Toggle id="adm-mask" label="이름·사진 가리기 (화면 공유용)" on={mask} onChange={setMaskSaved} />
           </div>
         )}
-        {err && <p className="adm-flag">불러오지 못했어요: {err}</p>}
-        {needSql && (tab === 'overview' || tab === 'users') && <p className="adm-flag">{APP_SQL_NOTE}</p>}
+        {err && tab === 'users' && <p className="adm-flag">불러오지 못했어요: {err}</p>}
+        {needSql && tab === 'users' && <p className="adm-flag">{APP_SQL_NOTE}</p>}
 
         {tab === 'requests' && (
           <>
@@ -1135,130 +669,8 @@ function Dashboard({ onClose }: { onClose?: () => void }) {
         {/* 📚 코스 단어·문장 검토: 괜찮음 · 제외 · 고칠 곳 */}
         {tab === 'words' && <AdminReview />}
 
-        {tab === 'overview' && (
-          <>
-            {ov && (
-              <>
-                {appSel && (
-                  <p className="note">
-                    {APP_LABEL[appSel]}만 센 숫자예요. 가입자 = 이 앱에 기록이 있는 계정 (여러 앱을 쓰면 앱마다 셈)
-                  </p>
-                )}
-                <div className="adm-tiles">
-                  <Tile label={appSel ? '이 앱 가입자' : '전체 가입자'} value={fmtNum(ov.users)} sub={`30일 신규 ${fmtNum(ov.new_30d)}`} />
-                  <Tile label="오늘 신규" value={fmtNum(ov.new_today)} sub={`7일 ${fmtNum(ov.new_7d)}`} />
-                  <Tile
-                    label="오늘 공부한 사람"
-                    value={fmtNum(ov.active_today + (ov.anon_today ?? 0))}
-                    sub={`로그인 ${fmtNum(ov.active_today)}명 · 기기 ${fmtNum(ov.anon_today ?? 0)}대`}
-                  />
-                  <Tile
-                    label="7일 공부 시간"
-                    value={fmtDur(ov.seconds_7d + (ov.anon_seconds_7d ?? 0))}
-                    sub={`로그인 ${fmtDur(ov.seconds_7d)} · 기기 ${fmtDur(ov.anon_seconds_7d ?? 0)}`}
-                  />
-                  <Tile label="7일 포인트" value={fmtNum(ov.points_7d)} sub="서버에 기록된 것만" />
-                  <Tile label="다시 온 비율" value={`${ov.users ? Math.round((ov.active_7d * 100) / ov.users) : 0}%`} sub="가입자 중 7일 안에 공부" />
-                </div>
-                <DayBars title="날짜별 신규 가입" data={series.map((d) => ({ day: d.day, v: d.signups }))} unit="명" />
-                {/* 모든 앱 · 실제로 공부한 것만: 진한 색 = 로그인한 계정, 옅은 색 = 그날 로그인하지 않은 기기 */}
-                <DayBars title="날짜별 공부한 사람" data={series.map((d) => ({ day: d.day, v: d.active, v2: d.anon_active ?? 0 }))} unit="" legend={['로그인', '로그인 안 한 기기']} />
-                <DayBars title="날짜별 공부 시간" data={series.map((d) => ({ day: d.day, v: Math.round(d.seconds / 60), v2: Math.round((d.anon_seconds ?? 0) / 60) }))} unit="분" legend={['로그인', '로그인 안 한 기기']} />
-                <div className="adm-breaks">
-                  <Breakdown title="나라별 가입자" counts={ov.countries} label={countryLabel} />
-                  <Breakdown title="공부 중인 코스" counts={ov.courses} label={(k) => courseLabelAll(k)} />
-                  {(!appSel || appSel === 'ko') && <Breakdown title="내 언어 (동의한 사람만)" counts={ov.natives} label={nativeLabel} note="성별·언어는 설정에서 동의한 사람만 서버에 있어요" />}
-                </div>
-                {/* 목적: 판마다 고르는 목록이 달라서 따로 — 전체면 한국어판 · 라오스어판 둘 다 */}
-                {appSel ? (
-                  <PurposePanel days={days} app={appSel} />
-                ) : (
-                  <>
-                    <PurposePanel days={days} app="ko" />
-                    <PurposePanel days={days} app="lo" />
-                  </>
-                )}
-                {places && (
-                  <div className="adm-breaks">
-                    <Breakdown
-                      title={`접속한 나라 (최근 ${days}일)`}
-                      counts={places.countries}
-                      label={(k) => `${flagOf(k)} ${COUNTRIES.find((c) => c.code === k)?.ko ?? regionKo(k)}`}
-                      note={
-                        places.people != null
-                          ? `${fmtNum(places.people)}명 (로그인 안 한 기기 ${fmtNum(places.anon_devices ?? 0)}대 포함)${Object.entries(places.by_app ?? {})
-                              .map(([app, c]) => ` · ${APP_LABEL[app] ?? app} ${Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${flagOf(k)}${n}`).join(' ')}`)
-                              .join('')}`
-                          : '로그인한 사람만 셈 — 20261129000000_device_geo.sql 을 실행하면 로그인 안 한 기기도 들어가요'
-                      }
-                    />
-                    <Breakdown
-                      title={`접속한 도시 (최근 ${days}일)`}
-                      counts={Object.fromEntries(places.cities.map((c) => [placeLabel(c.country, c.city), c.n]))}
-                      label={(k) => k}
-                      note="IP로 추정한 대략적인 위치예요. 통신사·VPN에 따라 다른 도시로 나올 수 있어요"
-                    />
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {tab === 'apps' && (
-          <>
-            {eds && appSel !== 'ko' && (
-              <section className="panel adm-editions">
-                <h3 className="adm-h">{appSel ? APP_LABEL[appSel] : '🇯🇵 일본어판 · 💼 영어판 · 🇱🇦 라오스어판'} (한국인 학습자)</h3>
-                {appSel && !eds[appSel] && <p className="note">아직 기록 없음</p>}
-                {(['ja', 'en', 'lo'] as const).filter((k) => !appSel || k === appSel).map((k) => {
-                  const e = eds[k]
-                  if (!e) return null
-                  return (
-                    <div key={k} className="adm-ed">
-                      <div className="adm-ed-title">{k === 'ja' ? '🇯🇵 일본어판 (JLPT)' : k === 'lo' ? '🇱🇦 라오스어판' : '💼 영어판 (TOEIC)'}</div>
-                      <div className="note">
-                        로그인 {fmtNum(e.users)}명 · 오늘 {fmtNum(e.active_today)}명 · 7일 {fmtNum(e.active_7d)}명 · 30일 {fmtNum(e.active_30d)}명 · 7일 공부 {fmtNum(Math.round(e.seconds_7d / 60))}분
-                      </div>
-                      {e.days.length > 0 && <DayBars title="날짜별 공부한 사람" data={e.days.map((d) => ({ day: d.day, v: d.users }))} unit="명" />}
-                    </div>
-                  )
-                })}
-              </section>
-            )}
-
-            {devs && (
-              <section className="panel adm-editions adm-devices">
-                <h3 className="adm-h">📱 로그인 안 하고 쓰는 사람 (기기 기준)</h3>
-                <p className="note">
-                  기기마다 임의 번호로 센 숫자예요 (앱을 열기만 해도 셈). 한 번이라도 그 기기에서 로그인했으면 그 뒤로 로그아웃해도 '로그인함'으로 셉니다 — 실제 공부 시간은 위 '날짜별 공부 시간'을 보세요.
-                </p>
-                {appSel && !devs[appSel]?.devices_30d && <p className="note">{APP_LABEL[appSel]} — 최근 30일 기기 기록 없음</p>}
-                {(['ko', 'ja', 'en', 'lo'] as const).filter((k) => !appSel || k === appSel).map((k) => {
-                  const e = devs[k]
-                  if (!e || !e.devices_30d) return null
-                  const countries = Object.entries(e.countries_7d ?? {}).sort((a, b) => b[1] - a[1])
-                  return (
-                    <div key={k} className="adm-ed">
-                      <div className="adm-ed-title">{{ ko: '🇰🇷 한국어판', ja: '🇯🇵 일본어판', en: '💼 영어판', lo: '🇱🇦 라오스어판' }[k]}</div>
-                      <div className="note">
-                        오늘 {fmtNum(e.devices_today)}대 (로그인 안 함 {fmtNum(e.anon_today)}) · 7일 {fmtNum(e.devices_7d)}대 (안 함 {fmtNum(e.anon_7d)}) · 30일 {fmtNum(e.devices_30d)}대 (안 함 {fmtNum(e.anon_30d)})
-                      </div>
-                      <div className="note">
-                        로그인 안 한 기기의 7일 공부 {fmtNum(Math.round(e.anon_seconds_7d / 60))}분 · 본 단어 {fmtNum(e.anon_words_7d)}개 · 나중에 로그인한 기기 {fmtNum(e.converted)}대
-                        {countries.length > 0 && <> · 나라 {countries.map(([c, n]) => `${c} ${n}`).join(', ')}</>}
-                      </div>
-                      {e.days.length > 0 && <DayBars title="날짜별 기기 (전체)" data={e.days.map((d) => ({ day: d.day, v: d.devices }))} unit="대" />}
-                      {e.days.length > 0 && <DayBars title="날짜별 로그인 안 한 기기" data={e.days.map((d) => ({ day: d.day, v: d.anon }))} unit="대" />}
-                    </div>
-                  )
-                })}
-              </section>
-            )}
-            <LoginPanel app={appSel} />
-            <LoggingCheck />
-          </>
-        )}
+        {/* 📊 통계: 한눈에 · 가입 · 공부 · 나라·목적 · 기기 · 로그인 */}
+        {tab === 'stats' && <StatsTab app={appSel} tick={tick} onToday={setToday} filters={appChips} />}
 
         {tab === 'users' && (
           <section className="panel adm-users">
