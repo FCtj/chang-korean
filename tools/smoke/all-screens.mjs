@@ -157,7 +157,7 @@ async function first(ed, o = {}) {
 /** 홈 · 코스 바꾸기 · 단원 목록 */
 async function home(ed, o = {}) {
   const pre = o.pre ?? 'home'
-  const S = await open(b, { ed, seed: seedOf(ed, { ...busy, ...o.seed }), ...o })
+  const S = await open(b, { ...o, ed, seed: seedOf(ed, { ...busy, ...o.seed }) })
   S.st.tag = o.tag ?? ed
   if (o.noHangul) S.st.noHangul = true
   const { p } = S
@@ -253,7 +253,7 @@ async function units(ed, o = {}) {
       { course: 'parenting' }, { course: 'citizen' }, { course: 'basic' },
     ]
     for (const c of list) {
-      const S = await open(b, { ed, seed: seedOf(ed, { ...c, ...o.seed }) })
+      const S = await open(b, { ed, seed: seedOf(ed, { ...c, ...o.seed }), w: o.w, h: o.h })
       S.st.tag = tag
       if (o.noHangul) S.st.noHangul = true
       const { p } = S
@@ -272,18 +272,20 @@ async function units(ed, o = {}) {
     }
     return
   }
-  const tracks = await longTargets(ed)
+  let tracks = await longTargets(ed)
+  // longOnly: 가장 긴 단어 · 문장이 있는 코스 몇 개에서 그 카드만 (작은 폰 점검)
+  if (o.longOnly) tracks = tracks.slice().sort((a, c) => Math.max(c.best.term?.len ?? 0, (c.best.phrase?.len ?? 0) / 2) - Math.max(a.best.term?.len ?? 0, (a.best.phrase?.len ?? 0) / 2)).slice(0, o.longOnly)
   for (const tr of tracks) {
-    const S = await open(b, { ed, seed: seedOf(ed, tr.course === 'topik' ? { course: 'topik', topikLevel: tr.n } : { course: 'job', jobTrack: tr.id }) })
+    const S = await open(b, { ed, seed: seedOf(ed, tr.course === 'topik' ? { course: 'topik', topikLevel: tr.n } : { course: 'job', jobTrack: tr.id }), w: o.w, h: o.h })
     S.st.tag = tag
     const { p } = S
-    const name = `units-${tr.id}`
-    await shot(S, `${name}-home`)
+    const name = `${o.pre ?? 'units'}-${tr.id}`
+    if (!o.longOnly) await shot(S, `${name}-home`)
     await click(p, '.all-units')
-    await shot(S, `${name}-list`, { maxPages: 3 })
+    if (!o.longOnly) await shot(S, `${name}-list`, { maxPages: 3 })
     // 단원별 볼 것: 처음 · 가운데 · 끝(가장 긴 것 없이도) + 가장 긴 단어/뜻/예문/문장이 있는 단원
     const plan = new Map()
-    for (const i of [0, tr.units - 1]) plan.set(i, [])
+    if (!o.longOnly) for (const i of [0, tr.units - 1]) plan.set(i, [])
     for (const k of ['term', 'mean', 'ex', 'phrase']) if (tr.best[k]) plan.set(tr.best[k].ui, [...(plan.get(tr.best[k].ui) ?? []), tr.best[k].term])
     for (const [i, targets] of [...plan].sort((a, c) => a[0] - c[0])) {
       if (!(await click(p, `.unit-card >> nth=${i}`))) continue
@@ -297,7 +299,7 @@ async function units(ed, o = {}) {
 /** 공부 화면: 카드 앞/뒤 · 설명 창 · 묶음 끝 · STEP 끝 · 공부 설정 창 */
 async function study(ed, o = {}) {
   const pre = o.pre ?? 'study'
-  const S = await open(b, { ed, seed: seedOf(ed, o.seed), ...o })
+  const S = await open(b, { ...o, ed, seed: seedOf(ed, o.seed) })
   S.st.tag = o.tag ?? ed
   if (o.noHangul) S.st.noHangul = true
   const { p } = S
@@ -369,7 +371,7 @@ async function quiz(ed, o = {}) {
   if (!id) return console.log('    · 첫 단원 id 를 못 찾음 → 문제 화면 건너뜀')
   for (const mode of o.modes ?? ['practice', 'listen', 'exam-fail', 'exam-pass']) {
     // STEP 을 다 끝낸 상태로 열어야 문제 · 단원 시험이 열림
-    const S = await open(b, { ed, seed: { ...seed0, steps: { [id]: 9 } }, ...o })
+    const S = await open(b, { ...o, ed, seed: { ...seed0, steps: { [id]: 9 } } })
     S.st.tag = o.tag ?? ed
     if (o.noHangul) S.st.noHangul = true
     const { p } = S
@@ -458,7 +460,7 @@ async function rank(ed, o = {}) {
   const pre = o.pre ?? 'rank'
   for (const [name, opt] of [['guest', {}], ['me7', { login: true, meRank: 7 }], ['me1', { login: true, meRank: 1 }], ['me57', { login: true, meRank: 57 }]]) {
     if (o.cases && !o.cases.includes(name)) continue
-    const S = await open(b, { ed, seed: seedOf(ed, { ...busy, ...o.seed }), ...opt, ...o, extra: { 'ck-splash-seen': '1' } })
+    const S = await open(b, { ...o, ed, seed: seedOf(ed, { ...busy, ...o.seed }), ...opt, extra: { 'ck-splash-seen': '1' } })
     S.st.tag = o.tag ?? ed
     if (o.noHangul) S.st.noHangul = true
     const { p } = S
@@ -494,7 +496,7 @@ async function rank(ed, o = {}) {
 async function settings(ed, o = {}) {
   const pre = o.pre ?? 'set'
   for (const login of o.logins ?? [false, true]) {
-    const S = await open(b, { ed, seed: seedOf(ed, { ...busy, ...o.seed }), login, ...o, extra: { 'ck-splash-seen': '1' } })
+    const S = await open(b, { ...o, ed, seed: seedOf(ed, { ...busy, ...o.seed }), login, extra: { 'ck-splash-seen': '1' } })
     S.st.tag = o.tag ?? ed
     if (o.noHangul) S.st.noHangul = true
     const { p } = S
@@ -557,7 +559,7 @@ async function settings(ed, o = {}) {
 
 /** 테마(어둡게 · 파랑) · 큰 글자 · 작은 폰에서 주요 화면 */
 async function core(ed, pre, o = {}) {
-  const S = await open(b, { ed, seed: seedOf(ed, { ...busy, ...o.seed }), ...o, extra: { 'ck-splash-seen': '1' } })
+  const S = await open(b, { ...o, ed, seed: seedOf(ed, { ...busy, ...o.seed }), extra: { 'ck-splash-seen': '1' } })
   S.st.tag = o.tag ?? ed
   if (o.noHangul) S.st.noHangul = true
   const { p } = S
@@ -689,6 +691,13 @@ for (const ed of EDS) {
     // 글자 크게 (안드로이드 '글자 크기' 를 키운 폰 흉내: 글자만 1.3배)
     await core(ed, 'bigtext', { css: 'html{font-size:130% !important} body{font-size:130% !important}' })
   }
+  if (want('smalllong')) {
+    // 작은 폰에서 가장 긴 단어 · 문장 카드 (카드 위 ? · 듣기 버튼과 겹치는지, 아래 버튼에 가리는지)
+    for (const [w, h, t] of [[360, 640, 'small'], [320, 568, 'tiny']]) {
+      if (ed === 'ko') await units(ed, { w, h, tag: `${ed}-${t}`, pre: 'long', list: [{ course: 'topik', topikLevel: 6 }, { course: 'citizen' }, { course: 'job', jobTrack: 'eps' }], picks: (n) => [n - 1] })
+      else await units(ed, { w, h, tag: `${ed}-${t}`, pre: 'long', longOnly: 3 })
+    }
+  }
   if (want('small')) {
     await core(ed, 'small', { w: 360, h: 640, tag: `${ed}-small` })
     await core(ed, 'small-dark', { w: 320, h: 568, seed: { theme: 'carbon' }, tag: `${ed}-tiny` })
@@ -696,7 +705,9 @@ for (const ed of EDS) {
   }
   if (ed === 'ko' && want('langs')) {
     // 화면 언어 · 내 언어마다 주요 화면 (아랍어는 오른쪽 → 왼쪽)
+    const pickLangs = (args.find((a) => a.startsWith('--langs=')) || '').slice(8).split(',').filter(Boolean)
     for (const [ui, native, country] of [['th', 'th', 'TH'], ['vi', 'vi', 'VN'], ['mn', 'mn', 'MN'], ['ar', 'ar', 'LB'], ['en', 'lo', 'LA'], ['ko', 'lo', 'LA']]) {
+      if (pickLangs.length && !pickLangs.includes(ui)) continue
       const o = { seed: { ui, native, country }, tag: `ko-${ui}`, noHangul: ui !== 'ko' }
       await core(ed, `ui-${ui}`, o)
       await home(ed, { ...o, pre: `ui-${ui}-home`, courses: 9 })
@@ -706,7 +717,7 @@ for (const ed of EDS) {
       await rank(ed, { ...o, pre: `ui-${ui}-rank`, cases: ['me7'] })
       await units(ed, { ...o, pre: `ui-${ui}-units`, list: [{ course: 'topik', topikLevel: 2 }, { course: 'job', jobTrack: 'restaurant' }, { course: 'citizen' }], picks: (n) => [Math.floor(n / 3)] })
     }
-    for (const lang of ['th', 'vi', 'mn', 'ar', 'en']) await first(ed, { tag: `ko-${lang}`, pre: `ui-${lang}-first`, extra: {}, seed: { v: 5, ui: lang, native: lang === 'en' ? 'lo' : lang }, rtl: lang === 'ar' })
+    for (const lang of ['th', 'vi', 'mn', 'ar', 'en'].filter((l) => !pickLangs.length || pickLangs.includes(l))) await first(ed, { tag: `ko-${lang}`, pre: `ui-${lang}-first`, extra: {}, seed: { v: 5, ui: lang, native: lang === 'en' ? 'lo' : lang }, rtl: lang === 'ar' })
   }
 }
 
