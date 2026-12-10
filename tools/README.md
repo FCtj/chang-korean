@@ -84,3 +84,16 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/test
 - 결과: `src/data/ja/ex-real.ts` · `src/data/en/ex-real.ts` (레벨 EX 위에 덮어씀 — `src/data/ex-real-merge.ts`) · `src/data/ex-real.ts` (한국어판, `src/examples.ts` 가 덮어씀 — 예문 ②③ · 팁은 그대로). 한 줄마다 `src` = Tatoeba 문장 번호 → ? 창 예문 아래 링크.
 - 못 바꾼 단어(맞는 문장 없음 · 후보 없음)는 `state-<앱>.json` 의 skip — Tatoeba 를 새로 받을 때 '후보 없음'만 다시 찾아봄.
 - 검사 `scripts/check-ex-real.mjs` (npm test). 보고 `daily-log.json` → https://needslab.co.kr/ex-updates/ (`report.mjs`, 사이트 만들 때 생김).
+
+## 7. 단어 · 문장 전수 검수 (`tools/audit/`)
+앱에 들어 있는 카드(뜻 · 예문 · 번역 · 문장)를 Claude 가 묶음으로 읽고 고칠 것을 찾은 뒤, **어느 쪽이 지금 것인지 가린 채 A/B 로 다시 판정**해서 분명히 나은 것만 반영합니다 (2026-12-11 라오스어판 510건).
+| 순서 | 명령 | 하는 일 |
+|---|---|---|
+| ① | `node tools/audit/core.mjs <판> export 40` | 일감 `tools/_work/audit/<판>/in-NNN.json` (카드마다 번호 n · 라오스어판은 정부 사전 영어 뜻을 근거로 같이) |
+| ② | `bash tools/audit/run.sh tools/audit/prompt-<판>.md tools/_work/audit/<판>` | 묶음마다 `claude -p`(도구 없이) → `out-NNN.jsonl` (카드마다 ok 또는 고칠 칸). 끊겨도 같은 명령으로 이어서 · `AUDIT_MODEL=opus` |
+| ③ | `node tools/audit/core.mjs <판> collect` → `vprep 50` | 후보 모으기(규칙 검사) → 눈 가린 확인 일감 `v-in-NNN.json` + 열쇠 `v-key.json` |
+| ④ | `bash tools/audit/run.sh tools/audit/prompt-verify-<판>.md tools/_work/audit/<판> v-in v-out` → `core.mjs <판> vcollect` | A/B 판정 → 제안 쪽을 고른 것만 `accepted.json` |
+| ⑤ | `node tools/audit/core.mjs <판> apply` → `npm test` | 데이터 파일에 반영 · 기록 `tools/audit/log-<판>.json` (전 · 후 · 까닭) |
+- 판: `lo`(라오스어판, `app-lo.mjs`) · `ko-lo` `ko-thvi` `ko-mnar`(한국어판 언어 묶음, `ko.mjs` — 뜻은 `tr-fix.ts` FIX 로 덮어씀) · `ja`(`app-ja.mjs`). 단어 자체는 바꾸지 않음(메모 `notes.json` 으로만).
+- 라오스어판: daily-4~7 은 원본(`tools/lao/situ/**.mjs`)과 `.ts` 를 같은 값으로 같이 고침, daily-8 은 `ko.tsv` 와 `daily-8.ts` 를 같이. 반영 뒤 읽기(`refresh-readings.mjs`) · 낱말 색(`build-seg.mjs`)을 다시 만듦.
+- 철자 두 가지 중 어느 쪽에 근거가 있는지: `node tools/audit/lo-spell-check.mjs <옛> <새>` (정부 사전 · 정부 글에 나온 횟수).
