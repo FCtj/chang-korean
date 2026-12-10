@@ -23,7 +23,7 @@
    PICTURE hero: the big logo mark with two speech bubbles greeting in different languages; each service has its own drawn scene
    COLOUR cream ground, navy ink, coral lead; sky, mint and butter tint each service; one navy band for the demos
    TYPE Pretendard 800 titles, Pretendard body; Noto Sans Lao and Thai for those scripts
-   LAYOUT sticky header with language picker; hero text left, mark right; service tiles 7/5 then 5/7; apps row; demo band; ways; news; contact; footer */
+   LAYOUT sticky header with language picker; hero text left, mark right; service tiles 7/5 then 5/7; apps row; demo band; ways (each with a modest office photo, CC0 StockSnap); news; contact; footer */
 :root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f2ede4,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--coral:light-dark(#d6375b,#ff6f8a);--sky:light-dark(#3e6ae1,#86a3ff);--mint:light-dark(#11806d,#3fd0b5);--butter:light-dark(#a8720a,#f3b63f);--paper:#ffffff;--f:"Pretendard Variable",Pretendard,"Noto Sans Lao","Noto Sans Thai","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -102,6 +102,7 @@ a{color:inherit}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
 @media(max-width:820px){.ways{grid-template-columns:minmax(0,1fr)}}
 .ways div{border-top:3px solid var(--ink);padding-top:16px}
+.ways img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px;margin-bottom:16px;background:var(--soft)}
 .ways h3{font-size:22px;margin-bottom:6px}
 .ways p{margin:0;color:var(--mute)}
 .news{list-style:none;padding:0;margin:32px 0 0;border-top:1px solid var(--line)}
@@ -231,9 +232,9 @@ footer .bt{border-top:1px solid #262c4d;margin-top:36px;padding-top:20px;display
 <section class="sec" style="padding-top:0"><div class="in">
   <h2 data-t="how.h">Build small, improve together</h2>
   <div class="ways">
-    <div><h3 data-t="how.1h">We listen first</h3><p data-t="how.1p">Who spends time, when, and on what.</p></div>
-    <div><h3 data-t="how.2h">We show it fast</h3><p data-t="how.2p">A screen you can click within days.</p></div>
-    <div><h3 data-t="how.3h">We keep improving</h3><p data-t="how.3p">One fix at a time, from what users tell us.</p></div>
+    <div><img src="img/way-listen.webp" width="600" height="400" alt="" loading="lazy" decoding="async"><h3 data-t="how.1h">We listen first</h3><p data-t="how.1p">Who spends time, when, and on what.</p></div>
+    <div><img src="img/way-show.webp" width="600" height="400" alt="" loading="lazy" decoding="async"><h3 data-t="how.2h">We show it fast</h3><p data-t="how.2p">A screen you can click within days.</p></div>
+    <div><img src="img/way-improve.webp" width="600" height="400" alt="" loading="lazy" decoding="async"><h3 data-t="how.3h">We keep improving</h3><p data-t="how.3p">One fix at a time, from what users tell us.</p></div>
   </div>
 </div></section>
 
