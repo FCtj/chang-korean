@@ -934,12 +934,15 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('delete_my_data removes edition points', (await q('select count(*)::int n from edition_points where user_id = $1', [R.a])).rows[0].n === 0)
 }
 
-// ───────── 가입하면 바로 프로필 · 0점 가입자도 랭킹에 ─────────
+// ───────── Chang 앱에 로그인한 계정만 프로필 (같은 Supabase 를 쓰는 Karn 계정은 X) · 0점 가입자도 랭킹에 ─────────
 {
   const N = { a: 'bb111111-1111-1111-1111-111111111111', b: 'bb222222-2222-2222-2222-222222222222' }
   await q(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"full_name":"Kim Minsu"}'), ($2, '{"nickname":"하늘"}')`, [N.a, N.b])
-  const prof = (await q('select id, display_name, country from profiles where id = any($1) order by id', [[N.a, N.b]])).rows
-  check('signup creates profile right away, name masked, country ZZ', prof.length === 2 && prof[0].display_name === 'K*m M***u' && prof[1].display_name === '하*' && prof.every((r) => r.country === 'ZZ'), JSON.stringify(prof))
+  check('new auth account (e.g. Karn) gets no Chang profile', (await q('select count(*)::int n from profiles where id = any($1)', [[N.a, N.b]])).rows[0].n === 0)
+  check('signup trigger removed', (await q(`select count(*)::int n from pg_trigger where tgname = 'on_auth_user_created'`)).rows[0].n === 0)
+  // 앱이 로그인 후 만드는 프로필 (src/backend.ts)
+  await as(N.a, () => q(`insert into profiles (id, display_name, country) values ($1, 'K*m M***u', 'ZZ')`, [N.a]))
+  await as(N.b, () => q(`insert into profiles (id, display_name, country) values ($1, '하*', 'ZZ')`, [N.b]))
   check('mask_name', (await q(`select mask_name('  김하나  Jo ') as m`)).rows[0].m === '김*나 J*')
   // 판을 쓰기만 한(점수 0) 가입자도 판 랭킹에
   await as(N.a, () => q(`insert into edition_progress (user_id, app, data) values ($1, 'en', '{}')`, [N.a]))
@@ -958,6 +961,8 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
 {
   const L = 'cc111111-1111-1111-1111-111111111111'
   await q('insert into auth.users values ($1) on conflict do nothing', [L])
+  // 앱이 로그인 후 만드는 프로필 (src/backend.ts — 가입 장치는 없음)
+  await as(L, () => q(`insert into profiles (id, display_name, country) values ($1, 'User', 'ZZ')`, [L]))
   const ok = async (sql, params = []) => { try { await as(L, () => q(sql, params)); return '' } catch (e) { return String(e.message) } }
   check('lo: edition_progress accepts lo', (await ok(`insert into edition_progress (user_id, app, data) values ($1, 'lo', '{}')`, [L])) === '')
   check('lo: log_edition_activity accepts lo', (await ok(`select log_edition_activity('lo', (now() at time zone 'Asia/Seoul')::date, 60, 5, 1, 1)`)) === '')
@@ -1016,6 +1021,8 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
 {
   const K = 'ee111111-1111-1111-1111-111111111111'
   await q(`insert into auth.users (id, raw_user_meta_data, raw_app_meta_data, email, last_sign_in_at) values ($1, '{"name":"제킹"}', '{"provider":"kakao"}', null, now())`, [K])
+  // 앱이 로그인 후 만드는 프로필 (src/backend.ts — 가입 장치는 없음)
+  await as(K, () => q(`insert into profiles (id, display_name, country) values ($1, '제*', 'ZZ')`, [K]))
   await as(K, () => q(`insert into edition_progress (user_id, app, data) values ($1, 'ja', '{}')`, [K]))
   await as(K, () => q(`select log_edition_activity('ja', (now() at time zone 'Asia/Seoul')::date, 300, 12, 3, 1)`))
   await as(K, () => q(`select award_edition_points('ja', 'study', null, 10)`))
@@ -1295,6 +1302,8 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   // 한국어판 + 라오스어판을 함께 쓰는 새 사람
   const L = 'ab000000-0000-4000-8000-0000000000a1'
   await q(`insert into auth.users (id, raw_user_meta_data, raw_app_meta_data) values ($1, '{"name":"라오킴"}', '{"provider":"kakao"}')`, [L])
+  // 앱이 로그인 후 만드는 프로필 (src/backend.ts — 가입 장치는 없음)
+  await as(L, () => q(`insert into profiles (id, display_name, country) values ($1, '라*킴', 'ZZ')`, [L]))
   await as(L, () => q(`insert into edition_progress (user_id, app, data) values ($1, 'lo', '{"course":"daily"}')`, [L]))
   await as(L, () => q(`select log_edition_activity('lo', (now() at time zone 'Asia/Seoul')::date, 120, 7, 1, 1)`))
   await as(L, () => q(`select award_edition_points('lo', 'study', null, 10)`))
@@ -1438,6 +1447,7 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('guest: hidden guest not shown', !(await asAnon(() => q(`select is_guest from get_ranking('ko', 'month', 'TH', 100)`))).rows.some((r) => r.is_guest))
   // 가입자가 50명 이상이면 손님은 빠짐
   await q(`insert into auth.users (id) select gen_random_uuid() from generate_series(1, 50)`)
+  await q(`insert into profiles (id, display_name, country) select id, 'User', 'ZZ' from auth.users on conflict do nothing`)
   await q(`insert into progress (user_id, data) select id, '{}' from auth.users where id not in (select user_id from progress) on conflict do nothing`)
   const full = (await asAnon(() => q(`select is_guest from get_ranking('ko', 'month', null, 100)`))).rows
   check('guest: hidden when 50+ members', full.length >= 50 && !full.some((r) => r.is_guest), `rows=${full.length}`)

@@ -123,7 +123,7 @@
 - **이름 다 보이게 + 익명 랭킹 (2026-12-02)**: 사용자 '다른 사람이 나를 못 찾는다'(이름이 J*n 처럼 가려져서) → `ALWAYS_MASK=false`. 서버 프로필 이름은 각자 앱을 (로그인한 채로) 다시 열 때 가리지 않은 이름으로 바뀜(설정에서 '이름 가리기'를 켠 사람은 그대로 가림).
   **익명 랭킹**: 로그인 안 한 기기도 공부 점수를 서버로(`award_guest_points(기기 번호, 앱, …)` — 가입자와 같은 상한, 자동 점검 브라우저는 안 보냄) → **가입자가 50명이 안 되는 동안만** 랭킹에 '익명 #4F2A'(국기만, 이름 · 사진 없음). 기기 번호는 랭킹에 안 나가고 따로 만든 gid 만. 로그인하면 `guest_link` 가 그 기기의 익명 점수를 계정으로(하루 400점 상한 안에서). 새 앱은 `get_ranking(앱, 기간, 나라)` 하나로 네 앱 랭킹(is_guest 포함), 예전 함수(get_leaderboard · get_edition_leaderboard)도 손님 포함 · 열은 그대로(예전 앱). 손님 내 순위 `get_guest_rank`. 이상한 익명 줄 숨기기: SQL `update guests set hidden = true where gid = '…'`. 마이그레이션 `20261202000000_guest_ranking.sql` — **사용자가 SQL 편집기에서 실행해야 반영**(실행 전에는 앱이 예전 함수로 되돌아가서 가입자만 보임). 점검 `node tools/smoke/rank-guest.mjs` · DB `npm run test:db`.
 - 테스트 기간 `ALWAYS_MASK`: 남에게 보이는 이름 일부 가림(김*나) · 사진 모자이크
-- 가입하는 순간 서버가 프로필을 만듦 (`handle_new_user` 트리거)
+- ~~가입하는 순간 서버가 프로필을 만듦 (`handle_new_user` 트리거)~~ → **2026-12-10 끔**: 같은 Supabase 계정을 Karn 물류 앱(*.karn.needslab.co.kr)도 써서 Karn 계정이 Chang 신규 가입 · 가입자 수 · 랭킹에 섞였음. 이제 Chang 프로필은 Chang 앱에 로그인할 때 앱이 만듦(`src/backend.ts`). Chang 흔적이 없는 프로필(= Karn 계정)은 지움. 관리자 통계는 모두 `profiles` 기준이라 Chang 계정만 셈. 마이그레이션 `20261210000000_chang_only_profiles.sql`
 - 로그인하지 않아도 기기마다 임의 번호로 하루 공부 합계를 서버에 남김 (`device_activity`) → 관리자 화면 📱 '로그인 안 하고 쓰는 사람'. 그 기기에서 로그인하면 계정과 이어짐. 개인정보처리방침 7개 언어에 반영
 - Emoji 14 이후 그림 217개 교체 + `npm test` 에 검사 추가, 영어 IPA 강세 위치 1,170개 고침
 - 일본어 한 글자 단어(歯·二)는 가타카나로 읽힘 (조사·다른 읽기 방지)
@@ -149,7 +149,7 @@
 **실행 확인 필요**: `20261123020000_login_attempts.sql` (로그인 시도 기록 · 관리자 🔑 칸) · `20261125000000_admin_overview_all_apps.sql` (관리자 첫 화면 그래프에 판 공부 포함, 0분 접속은 '공부한 사람'에서 뺌) · `20261127000000_admin_overview_devices.sql` (첫 화면에 로그인 안 한 기기의 공부도 쌓아서) · `20261129000000_device_geo.sql` (로그인 안 한 기기도 대략적인 접속 나라·도시, 관리자 '접속한 나라'에 합침) · `20261129010000_purpose_stats.sql` (🎯 배우는 목적·지금 코스 분석)
 새 마이그레이션을 만들면 사용자에게 실행을 부탁하고, 아래처럼 확인 SQL 을 드려서 결과를 받기 (클라우드 세션은 Supabase 에 직접 접속 못 함).
 
-확인용 SQL 예: `select to_regprocedure('public.handle_new_user()') is not null, to_regclass('public.device_activity') is not null, pg_get_function_result('public.admin_users(text,text,int,int)'::regprocedure) like '%login_name%';`
+확인용 SQL 예: `select to_regprocedure('public.handle_new_user()') is null, to_regclass('public.device_activity') is not null, pg_get_function_result('public.admin_users(text,text,int,int)'::regprocedure) like '%login_name%';`
 
 ## 남은 일 (중요한 순)
 1. **EPS 라오스어 교재 어휘** — 고용허가제 한국어 표준교재 라오스어판 1·2권의 **부록 어휘 목록 페이지**를 사용자가 10MB 이하 PDF 로 올려 주기로 함 (드라이브 연결 다운로드 한도 10MB, 1권은 0바이트로 올라감). 받으면 정부 번역과 대조해 한국어판·라오스어판의 라오어 뜻 초안을 고침.
