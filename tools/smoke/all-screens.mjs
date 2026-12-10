@@ -522,7 +522,16 @@ async function settings(ed, o = {}) {
           await shot(S, `${pre}-${i + 1}-typed`)
         }
         await closeSheet(p)
-      } else if (await has(p, '.level-intro, .test-cover')) {
+      } else if (await has(p, '.test-cover')) {
+        // 판: 수준 테스트 다시 보기 = 처음의 실력 테스트 (가입 화면 없이 표지부터) → '테스트 없이'로 나와 설정으로 돌아옴
+        await click(p, '.test-cover .btn-big', { quiet: true })
+        await shot(S, `${pre}-${i + 1}-test`, { scroll: false })
+        await click(p, '.options .opt >> nth=0', { quiet: true, wait: 1800 })
+        for (let n = 0; n < 30 && (await has(p, '.test-page, .intro .options')); n++) await click(p, '.idk', { quiet: true, wait: 1700 })
+        await shot(S, `${pre}-${i + 1}-test-result`)
+        for (let n = 0; n < 4 && !(await has(p, '.tabbar')); n++) await click(p, '.intro .btn-big, .btn-pink.btn-big', { quiet: true })
+        await tab(p, 'settings')
+      } else if (await has(p, '.level-intro')) {
         await click(p, '.btn-big', { quiet: true })
         await shot(S, `${pre}-${i + 1}-test`, { scroll: false })
         await back(p)

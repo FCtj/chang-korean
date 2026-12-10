@@ -60,6 +60,8 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/test
 
 ## 4. 화면 점검 (`tools/smoke/`)
 빌드(`npm run build:single && npm run build:editions`) 후 저장소 루트에서 `node tools/smoke/<이름>.mjs`. 스크린샷은 `tools/_work/` 아래에 저장.
+- `all-screens.mjs [lo|ko|ja|en] [--only=묶음,…] [--label=이름]`: **화면 전수 캡처 + 자동 검사** — 처음 화면 · 홈 · 코스 · 단원(코스마다 처음 · 끝 + 가장 긴 단어 · 뜻 · 예문 · 문장) · 카드 · ? 창 · 문제 · 결과 · 찾기 · 랭킹 · 설정 전부 · 어두운 테마 · 큰 글자 · 작은 폰 · (한국어판) 화면 언어마다. 검사: 가로 스크롤 · 화면 밖 · 잘린/넘친 글자 · 겹친/가려진 버튼 · 작은 버튼 · 깨진 그림 · undefined/NaN · 남은 한글 · 흐린 글자 · 콘솔 오류 → `tools/_work/all/<이름>/report.md` · `report.jsonl` (공용 도구 `all-lib.mjs`). 판 하나에 30분~1시간
+- `all-sheets.mjs <이름> <화면 이름 정규식> [--flagged] [--cols=5] [--out=이름]`: 위 캡처에서 골라 격자 그림으로 묶기 (화면 종류별로 한눈에 훑어보기 — `pick-<이름>-NN.png`)
 - `admin-feedback.mjs`: 관리자 📮 수정 요청 흐름 (새 요청 → 맡기기 → 복사 글 → 결과 붙여넣기)
 - `login-attempts.mjs`: 카카오 버튼 → 오류/그냥 돌아옴이 로그인 시도 기록으로 가는지
 - `offline.mjs`: 한 번 연 뒤 인터넷을 끊고 다시 열기 · 끊긴 동안 기록이 다시 연결되면 가는지
