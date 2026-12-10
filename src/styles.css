@@ -10943,15 +10943,17 @@ body {
   grid-template-columns: 26px minmax(0, 1fr) 24px;
   row-gap: 1px;
 }
-.mini-words li.phrase .mw-emoji,
+.mini-words li.phrase .mw-emoji {
+  grid-area: 1 / 1 / span 2 / 2;
+}
 .mini-words li.phrase .mw-check {
-  grid-row: 1 / span 2;
+  grid-area: 1 / 3 / span 2 / 4;
 }
-.mini-words li.phrase .mw-ko,
-.mini-words li.phrase .mw-lo {
-  grid-column: 2;
+.mini-words li.phrase .mw-ko {
+  grid-area: 1 / 2;
 }
 .mini-words li.phrase .mw-lo {
+  grid-area: 2 / 2;
   display: block;
 }
 /* 한국어 화면 글: 낱말 가운데에서 줄이 바뀌던 곳 ('누\A르기' · '하\A나를' · '괜찮\A아요') → 띄어쓰기에서만 */
