@@ -5,7 +5,8 @@ import { ED_EXAMPLES } from './data/tracks'
 import { useEffect, useState } from 'react'
 import type { ExampleEntry, ExampleMap } from './data/example-types'
 
-const files = import.meta.glob<Record<string, unknown>>('./data/ex-*.ts')
+// ex-real.ts(실제 문장)는 따로 — 원래 예문 위에 덮어씀 (예문 ②③ · 팁은 그대로)
+const files = import.meta.glob<Record<string, unknown>>(['./data/ex-*.ts', '!./data/ex-real.ts'])
 // 몽골어 예문 번역 (키 = 단어 한국어, 값 = { mn, tip? })
 const mnFiles = import.meta.glob<Record<string, unknown>>('./data/exmn-*.ts')
 // 아랍어 예문 번역 (키 = 단어 한국어, 값 = { ar, tip? })
@@ -31,8 +32,11 @@ export function loadExamples(): Promise<Loaded> {
       Promise.all(Object.values(files).map((load) => load().catch(() => ({})))),
       Promise.all(Object.values(mnFiles).map((load) => load().catch(() => ({})))),
       Promise.all(Object.values(arFiles).map((load) => load().catch(() => ({})))),
-    ]).then(([mods, mnMods, arMods]) => {
-      cache = { map: merge<ExampleEntry>(mods), mn: merge<MnExample>(mnMods), ar: merge<ArExample>(arMods) }
+      import('./data/ex-real').then((m) => m.REAL).catch(() => ({}) as Record<string, ExampleEntry>),
+    ]).then(([mods, mnMods, arMods, real]) => {
+      const map = merge<ExampleEntry>(mods)
+      for (const [k, e] of Object.entries(real)) if (map[k]) map[k] = { ...map[k], ...e }
+      cache = { map, mn: merge<MnExample>(mnMods), ar: merge<ArExample>(arMods) }
       return cache
     })
   return loading

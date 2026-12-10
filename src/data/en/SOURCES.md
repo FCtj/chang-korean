@@ -8,6 +8,7 @@
 | 교육부 기본 어휘 순서 | New General Service List 1.2 빈도 순 | CC BY-SA 4.0 |
 | 발음 (IPA) | CMU Pronouncing Dictionary — https://github.com/cmusphinx/cmudict (ARPAbet 을 IPA 로 변환) | BSD 형식 (Carnegie Mellon University) |
 | 한국어 뜻 · 품사 · 예문 · 예문 번역 · 그림 | 이 앱에서 새로 씀 (초안, 검수 전) | 아래 |
+| 실제 문장 예문 (예문 ①을 조금씩 바꿈) | Tatoeba — https://tatoeba.org · 원어민(모국어 수준 5)이 쓴 문장만, 문장 번호는 `ex-real.ts` 의 `src` (https://tatoeba.org/sentences/show/번호) | CC BY 2.0 FR |
 
 - NGSL 상위 700개(the, go, time 같은 아주 기초 단어)는 토익 학습자가 이미 아는 말로 보고 넣지 않았습니다.
 - 레벨: 두 목록 안의 빈도 순위를 각각 5등분해서 450 · 600 · 700 · 800 · 900+ 에 나눴습니다. 레벨 안 단원(Day)은 자주 쓰는 순입니다.

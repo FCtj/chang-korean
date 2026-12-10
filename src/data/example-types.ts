@@ -17,7 +17,9 @@ export interface ExampleEntry {
   tip?: { lo: string; th: string; vi: string; mn?: string; ar?: string }
   /** (선택) 예문 ②③ — 설명 창에 차례로 보임 */
   more?: ExampleLine[]
+  /** (선택) 실제 문장의 Tatoeba 문장 번호 — 출처 링크 (src/data/ex-real.ts · 판 ex-real.ts) */
+  src?: number
 }
 /** 추가 예문 한 줄 (일본어·영어·라오스어판: 예문 ②③) */
-export type ExampleLine = Omit<ExampleEntry, 'tip' | 'more'>
+export type ExampleLine = Omit<ExampleEntry, 'tip' | 'more' | 'src'>
 export type ExampleMap = Record<string, ExampleEntry>

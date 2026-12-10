@@ -222,7 +222,7 @@ const edLine = (e: { ex: string; rom: string; ko: string }) => ({ ex: e.ex, rom:
 /** 일본어·영어판 예문 (한국어 번역을 학습자 언어 칸 모두에) — 예문 ②③ 은 more */
 export const ED_EXAMPLES: Record<string, ExampleEntry> = Object.fromEntries(
   [...ED_DAILY, ...ED_LEVELS].flatMap((lv) =>
-    Object.entries(lv.EX).map(([k, e]) => [k, { ...edLine(e), more: ED_EX_MORE[k]?.map(edLine) }]),
+    Object.entries(lv.EX).map(([k, e]) => [k, { ...edLine(e), more: ED_EX_MORE[k]?.map(edLine), src: e.src }]),
   ),
 )
 export const findTrack = (id: string) => TRACKS.find((t) => t.id === id)

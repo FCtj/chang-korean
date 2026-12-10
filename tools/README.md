@@ -77,3 +77,10 @@ curl -LO https://raw.githubusercontent.com/HaHVU/HVULao_NLP/main/Datatest1k/test
 | ① | `prep.mjs` | 국립국어원 학습용 어휘(`data/`) 중 TOPIK 에 없는 말 → 급 배치 · 25개씩 단원 · 일감 `tools/_work/topik/in-NN.json` (다른 코스에 있던 말은 뜻·예문을 그대로 씀) |
 | ② | (에이전트) | `SPEC.md` 대로 `out-NN.json` (새 단어: 로마자·5개 언어 뜻·그림·예문 / 단원마다 문장 5개) → `node tools/topik/check.mjs NN` |
 | ③ | `build.mjs` | → `src/data/track-topik-core.ts` · `tr-mn-core.ts` · `tr-ar-core.ts` · `ex-topik-core.ts` · `exmn-core.ts` · `exar-core.ts` |
+
+## 예문을 실제 문장으로 — 일본어 · 영어 · 한국어판 (`tools/exreal/`)
+- 하루 2번(10:30 · 22:30, 맥 launchd) `daily.sh`: 판마다 아직 초안인 예문 ①의 단어 n개(일본어 25 · 영어 25 · 한국어판 10)를 골라 **Tatoeba 원어민 문장**(모국어 수준 5인 사람이 쓴 것만, CC BY 2.0 FR) 후보를 붙이고 → Claude 가 뜻이 맞는 문장을 고르고 번역(초안) → 검사 → main · 배포.
+- `real.mjs index` (Tatoeba 받은 파일 → 후보 `tools/_work/sources/tatoeba/pool-*.tsv`, 일주일에 한 번) · `pick <앱> <n>` · `apply <앱> <답.jsonl>`. 지시문 `prompt-ja.md` · `prompt-en.md` · `prompt-ko.md`.
+- 결과: `src/data/ja/ex-real.ts` · `src/data/en/ex-real.ts` (레벨 EX 위에 덮어씀 — `src/data/ex-real-merge.ts`) · `src/data/ex-real.ts` (한국어판, `src/examples.ts` 가 덮어씀 — 예문 ②③ · 팁은 그대로). 한 줄마다 `src` = Tatoeba 문장 번호 → ? 창 예문 아래 링크.
+- 못 바꾼 단어(맞는 문장 없음 · 후보 없음)는 `state-<앱>.json` 의 skip — Tatoeba 를 새로 받을 때 '후보 없음'만 다시 찾아봄.
+- 검사 `scripts/check-ex-real.mjs` (npm test). 보고 `daily-log.json` → https://needslab.co.kr/ex-updates/ (`report.mjs`, 사이트 만들 때 생김).

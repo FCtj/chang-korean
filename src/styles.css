@@ -5729,6 +5729,17 @@ body {
   margin: 0;
   color: var(--ink);
 }
+/* 실제 문장(Tatoeba) 출처 링크 */
+.wh-ex-src {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.wh-ex-src:hover {
+  text-decoration: underline;
+}
 .wh-tip {
   padding: 10px 12px;
   border-radius: 14px;

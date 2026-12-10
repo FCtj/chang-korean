@@ -175,6 +175,12 @@ export default function WordHelp({ word, onClose }: { word: Word; onClose: () =>
                   </div>
                   {IS_KO ? <span className={`wh-ex-rom nf-${n}`}>{localPron(x.ex, n)}</span> : toks ? <GlossRow toks={toks} /> : x.rom ? <span className="wh-ex-rom ed-pron">{x.rom}</span> : null}
                   <p className={`wh-ex-tr nf-${n}`}>{toks ? colorTranslation(x.tr, toks) : x.tr}</p>
+                  {/* 실제 문장: Tatoeba 출처 (CC BY 2.0 FR) */}
+                  {i === 0 && entry.src ? (
+                    <a className="wh-ex-src" href={`https://tatoeba.org/sentences/show/${entry.src}`} target="_blank" rel="noopener noreferrer">
+                      📚 Tatoeba #{entry.src}
+                    </a>
+                  ) : null}
                 </div>
                 )
               })

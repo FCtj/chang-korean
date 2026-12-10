@@ -70,6 +70,7 @@ export const ED: Record<Edition, EdInfo> = {
       '교육과정 기본: 2022 개정 제2외국어과 교육과정 고교 「일본어」 [별표 Ⅰ] 기본 어휘표 (국제교류기금 번역판) · 조사·접사 제외 · Jiten 빈도 순',
       '생활 회화: JMdict 상용어 표시(news1·ichi1·spec·gai1, EDRDG, CC BY-SA 4.0) 중 JLPT 목록에 없는 말 · Jiten 빈도 순',
       '뜻·예문: 앱에서 새로 씀 (초안 · 검수 중)',
+      '실제 문장 예문: Tatoeba(tatoeba.org) 원어민 문장 (CC BY 2.0 FR) — 예문 ①을 하루 2번 조금씩 바꿈, 예문 아래 문장 번호로 원문 확인 · 한국어 번역은 초안',
     ],
     daily: {
       title: '학교·생활 일본어',
@@ -106,6 +107,7 @@ export const ED: Record<Edition, EdInfo> = {
       '발음: CMU Pronouncing Dictionary (Carnegie Mellon University)',
       '교육부 기본 어휘: 교육부 고시 제2022-33호 [별책 14] 영어과 교육과정 [별표 3] 기본 어휘 3,000 (초등 800 · 중·고 공통 1,200 · 고교 선택 1,000) · NGSL 빈도 순',
       '뜻·예문: 앱에서 새로 씀 (초안 · 검수 중) · 이 단어 데이터는 CC BY-SA 4.0',
+      '실제 문장 예문: Tatoeba(tatoeba.org) 원어민 문장 (CC BY 2.0 FR) — 예문 ①을 하루 2번 조금씩 바꿈, 예문 아래 문장 번호로 원문 확인 · 한국어 번역은 초안',
     ],
     daily: {
       title: '교육부 기본 어휘',

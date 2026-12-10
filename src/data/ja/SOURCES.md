@@ -8,6 +8,7 @@
 | 생활 일본어 단어 (JLPT 목록 밖) | JMdict — Electronic Dictionary Research and Development Group (EDRDG), 상용어 표시 news1·ichi1·spec1·spec2·gai1 | CC BY-SA 4.0 |
 | 교육과정 기본 어휘 ①② | 2022 개정 제2외국어과 교육과정 고등학교 「일본어」 [별표 Ⅰ] 기본 어휘표 — 국제교류기금(JPF) 해외 일본어 교육 조사 자료의 일본어 번역판에서 옮김 | 공공 교육과정 고시 |
 | 한국어 뜻 · 예문 · 예문 번역 · 그림 | 이 앱에서 새로 씀 (초안, 검수 전) | 아래 |
+| 실제 문장 예문 (예문 ①을 조금씩 바꿈) | Tatoeba — https://tatoeba.org · 원어민(모국어 수준 5)이 쓴 문장만, 문장 번호는 `ex-real.ts` 의 `src` (https://tatoeba.org/sentences/show/번호) | CC BY 2.0 FR |
 
 - 표기에 이형이 여럿인 단어(예: `足; 脚`)는 대표 표기 하나만 쓰고, 목록의 메모(`(かん)`, `(する)`)는 뺐습니다.
 - 공식 JLPT 어휘 목록은 2010년 개편 이후 공개되지 않습니다. 위 목록은 옛 출제기준과 기출을 바탕으로 널리 쓰이는 비공식 목록입니다.

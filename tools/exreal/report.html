@@ -1,0 +1,195 @@
+<title>예문 실제 문장 업데이트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- tools/exreal/report.mjs html 이 아래 /*__DATA__*/ 자리에 데이터를 넣어 만듦 (이 파일만으로는 빈 쪽) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+Lao:wght@400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 라오스어 정부 글 대시보드(tools/lao/gov-report.html)와 같은 모양: 상태 · 판별 진행 → 실행 기록(새것 먼저, 바뀌기 전 · 후) */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --line: #dfe3ea; --ink: #1b2230; --muted: #5d6778;
+  --accent: #23408e; --accent-soft: #e6ebf7;
+  --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #9a6200; --warn-soft: #fbf0db; --bad: #b8343b; --bad-soft: #fae6e7; --none: #8a93a3; --none-soft: #eceef2;
+  --ja: #c0464d; --en: #23408e; --ko: #4c9a8a;
+  --f-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-ja: "Noto Sans JP", "Hiragino Sans", "IBM Plex Sans KR", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --ja: #ec7b81; --en: #8fa8ec; --ko: #7cc9b8; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a1f2a; --line: #2c3443; --ink: #e6e9ef; --muted: #9aa3b2;
+  --accent: #8fa8ec; --accent-soft: #232d47;
+  --ok: #6fcf9b; --ok-soft: #1b3328; --warn: #e8b45c; --warn-soft: #3a2e17; --bad: #ef8a8f; --bad-soft: #3d2124; --none: #7d8696; --none-soft: #252b36;
+  --ja: #ec7b81; --en: #8fa8ec; --ko: #7cc9b8; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-ui); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+h1 { font-size: 1.55rem; line-height: 1.25; margin: 0; text-wrap: balance; letter-spacing: -0.01em }
+h2 { font-size: 1.05rem; margin: 0; }
+.ja { font-family: var(--f-ja) }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted) }
+a { color: var(--accent) }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.top .sub { margin: 6px 0 0; color: var(--muted); font-size: .9rem; max-width: 640px }
+.state { display: grid; gap: 6px; justify-items: start; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.s-ok { color: var(--ok); background: var(--ok-soft) } .s-retry { color: var(--warn); background: var(--warn-soft) } .s-fail { color: var(--bad); background: var(--bad-soft) }
+.dots { display: flex; gap: 3px; flex-wrap: wrap; max-width: 340px }
+.dot { width: 10px; height: 18px; border-radius: 3px; background: var(--none-soft) }
+.dot.ok { background: var(--ok) } .dot.retry { background: var(--warn) } .dot.fail { background: var(--bad) }
+.late { color: var(--bad); font-weight: 600; font-size: .85rem }
+
+.prog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 720px) { .prog { grid-template-columns: minmax(0, 1fr) } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0 }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.card-head h2 { display: flex; gap: 8px; align-items: center }
+.card-head h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c) }
+.big { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 500; line-height: 1.1 }
+.big small { font-size: .85rem; color: var(--muted) }
+.bar { height: 8px; border-radius: 999px; background: var(--none-soft); overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--c); border-radius: 999px }
+.meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px }
+.meta b { color: var(--ok); font-family: var(--f-mono); font-weight: 500 }
+
+.tools { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; font-size: .88rem; color: var(--muted) }
+.tools select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px }
+.runs { display: grid; gap: 10px }
+.run { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 14px; min-width: 0 }
+.run-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center }
+.run-head time { font-family: var(--f-mono); font-weight: 500 }
+.run-sum { color: var(--muted); font-size: .88rem }
+.run-sum b { color: var(--ink); font-weight: 600 }
+.note { font-size: .85rem; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft) }
+.note.fail { background: var(--bad-soft) }
+.app { display: grid; gap: 8px }
+.app > .k { display: flex; gap: 8px; align-items: center; font-size: .8rem; font-weight: 600; color: var(--muted) }
+.app > .k::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c) }
+.items { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) }
+.item { border-radius: 10px; background: var(--accent-soft); padding: 10px 12px; display: grid; gap: 4px; min-width: 0 }
+.item .term { font-weight: 600; font-size: 1.05rem }
+.item .ex { overflow-wrap: anywhere }
+.item .rom { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere }
+.item .tr { font-size: .88rem; overflow-wrap: anywhere }
+.item .old { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere }
+.item .old::before { content: "전 "; font-weight: 600 }
+.item a { font-size: .75rem; font-family: var(--f-mono) }
+details { font-size: .85rem }
+details summary { cursor: pointer; color: var(--muted); font-weight: 500 }
+details ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 2px; color: var(--muted) }
+details li b { color: var(--ink); font-weight: 500 }
+.empty { color: var(--muted); padding: 18px; text-align: center }
+footer { color: var(--muted); font-size: .8rem; display: grid; gap: 4px }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>예문 실제 문장 업데이트</h1>
+      <p class="sub">일본어 · 영어 · 한국어판의 예문 ①을 앱이 새로 쓴 초안에서 원어민이 쓴 실제 문장(Tatoeba)으로 바꿉니다. 하루 2번(10:30 · 22:30), 단어 뜻에 맞는 문장만 고르고 번역은 초안입니다.</p>
+    </div>
+    <div class="state" id="state"></div>
+  </header>
+
+  <section class="prog" id="prog" aria-label="판별 진행"></section>
+
+  <section style="display:grid;gap:12px" aria-labelledby="runs-h">
+    <div class="tools">
+      <h2 id="runs-h" style="color:var(--ink)">실행 기록</h2>
+      <label>판 <select id="app"><option value="">모두</option><option value="ja">일본어</option><option value="en">영어</option><option value="ko">한국어판</option></select></label>
+    </div>
+    <div class="runs" id="runs"></div>
+  </section>
+
+  <footer>
+    <span>예문 출처: Tatoeba (tatoeba.org) — 원어민이 쓴 문장만, CC BY 2.0 FR. 단어마다 문장 번호로 원문을 볼 수 있어요.</span>
+    <span id="made"></span>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null
+;(function () {
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  if (!DATA) { $('runs').innerHTML = '<p class="empty">데이터가 없어요.</p>'; return }
+  const NAME = { ja: '일본어', en: '영어', ko: '한국어판' }
+  const STATUS = { ok: '정상', retry: '일부 뺌', fail: '실패' }
+  const log = DATA.log.slice().sort((a, b) => b.at.localeCompare(a.at))
+  const last = log[0]
+
+  // 상태
+  const st = $('state')
+  if (last) {
+    const lastT = new Date(last.at.replace(' ', 'T') + ':00+09:00')
+    const hours = (Date.now() - lastT) / 3600_000
+    st.innerHTML = `<span class="pill s-${esc(last.status)}">마지막 실행 ${esc(last.at)} · ${esc(STATUS[last.status])}</span>` +
+      `<div class="dots" aria-label="최근 실행">${log.slice(0, 30).reverse().map((e) => `<span class="dot ${esc(e.status)}" title="${esc(e.at)} ${esc(STATUS[e.status])}"></span>`).join('')}</div>` +
+      (hours > 13 ? `<span class="late">마지막 실행 뒤 ${Math.floor(hours)}시간 — 맥이 꺼져 있었거나 멈췄을 수 있어요</span>` : `<span class="muted" style="font-size:.85rem">다음 실행 10:30 · 22:30</span>`)
+  } else st.innerHTML = '<span class="pill s-retry">아직 실행 기록 없음</span>'
+
+  // 판별 진행 (가장 최근 기록의 수 + 최근 7일 바꾼 수)
+  const week = new Date(Date.now() - 7 * 86400_000 + 9 * 3600_000).toISOString().slice(0, 16).replace('T', ' ')
+  $('prog').innerHTML = ['ja', 'en', 'ko'].map((a) => {
+    const cur = log.find((e) => e.apps?.[a])?.apps[a]
+    const w7 = log.filter((e) => e.at >= week).reduce((n, e) => n + (e.apps?.[a]?.added.length ?? 0), 0)
+    if (!cur) return `<div class="card" style="--c:var(--${a})"><div class="card-head"><h2>${NAME[a]}</h2></div><p class="muted">아직 기록 없음</p></div>`
+    const all = cur.real + cur.left + cur.skip
+    const pct = all ? Math.round((cur.real / all) * 1000) / 10 : 0
+    return `<div class="card" style="--c:var(--${a})">
+      <div class="card-head"><h2>${NAME[a]}</h2><span class="num muted">${pct}%</span></div>
+      <div class="big">${cur.real.toLocaleString()}<small> / ${all.toLocaleString()} 단어</small></div>
+      <div class="bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>최근 7일 <b>+${w7}</b></span><span>남은 단어 ${cur.left.toLocaleString()}</span><span>맞는 문장 없음 ${cur.skip.toLocaleString()}</span></div>
+    </div>`
+  }).join('')
+
+  // 실행 기록
+  function item(a, x) {
+    const tr = a === 'ko' ? `<div class="tr">${esc(x.vi)}</div><div class="tr" style="font-family:'Noto Sans Lao',sans-serif">${esc(x.lo)}</div>` : `<div class="tr">${esc(x.ko)}</div>`
+    return `<div class="item">
+      <div class="term ${a === 'ja' ? 'ja' : ''}">${esc(x.term)}</div>
+      <div class="ex ${a === 'ja' ? 'ja' : ''}">${esc(x.ex)}</div>
+      ${x.rom ? `<div class="rom ${a === 'ja' ? 'ja' : ''}">${esc(x.rom)}</div>` : ''}
+      ${tr}
+      <div class="old ${a === 'ja' ? 'ja' : ''}">${esc(x.old)}</div>
+      <a href="https://tatoeba.org/sentences/show/${Number(x.src)}" target="_blank" rel="noopener noreferrer">Tatoeba #${Number(x.src)}</a>
+    </div>`
+  }
+  function render() {
+    const only = $('app').value
+    const html = log.map((e) => {
+      const apps = ['ja', 'en', 'ko'].filter((a) => e.apps?.[a] && (!only || only === a))
+      if (only && !apps.length && e.status !== 'fail') return ''
+      const sum = apps.map((a) => `${NAME[a]} <b>+${e.apps[a].added.length}</b>`).join(' · ')
+      const body = apps.map((a) => {
+        const p = e.apps[a]
+        const skip = [...p.dropped.map((d) => [d.term, '맞는 문장 없음 — ' + d.why]), ...p.bad.map((d) => [d.term, '검사에 걸림 — ' + d.why])]
+        if (!p.added.length && !skip.length) return ''
+        return `<div class="app" style="--c:var(--${a})"><div class="k">${NAME[a]} · 바꾼 예문 ${p.added.length}개</div>
+          ${p.added.length ? `<div class="items">${p.added.map((x) => item(a, x)).join('')}</div>` : ''}
+          ${skip.length ? `<details><summary>못 바꾼 단어 ${skip.length}개</summary><ul>${skip.map(([t, w]) => `<li><b class="${a === 'ja' ? 'ja' : ''}">${esc(t)}</b> ${esc(w)}</li>`).join('')}</ul></details>` : ''}
+        </div>`
+      }).join('')
+      return `<article class="run">
+        <div class="run-head"><time>${esc(e.at)}</time><span class="pill s-${esc(e.status)}">${esc(STATUS[e.status])}</span><span class="run-sum">${sum}</span></div>
+        ${e.note ? `<div class="note ${e.status === 'fail' ? 'fail' : ''}">${esc(e.note)}</div>` : ''}
+        ${body}
+      </article>`
+    }).join('')
+    $('runs').innerHTML = html || '<p class="empty">기록이 없어요.</p>'
+  }
+  $('app').addEventListener('change', render)
+  render()
+  $('made').textContent = `이 쪽을 만든 때 ${DATA.made} (한국 시각)`
+})()
+</script>

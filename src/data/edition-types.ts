@@ -24,7 +24,11 @@ export interface EdExample {
   ex: string
   rom: string
   ko: string
+  /** (선택) 실제 문장의 Tatoeba 문장 번호 — ex-real.ts 에서 옴 (tools/exreal/) */
+  src?: number
 }
 export type EdExampleMap = Record<string, EdExample>
 /** 예문 ②③ (키 = 배울 말, 예문 ① 은 EX) */
 export type EdExampleMoreMap = Record<string, EdExample[]>
+/** 예문 ① 을 실제 문장으로 바꾼 것 (키 = 배울 말) — src/data/<판>/ex-real.ts */
+export type EdRealMap = Record<string, EdExample & { src: number }>

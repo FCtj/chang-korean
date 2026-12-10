@@ -34,6 +34,12 @@ try {
 } catch (e) {
   console.warn(`⚠️ /lo-updates/ 를 만들지 못함 — ${e.message.split('\n')[0]}`)
 }
+// 일본어 · 영어 · 한국어판 예문 실제 문장 업데이트 보고 → /ex-updates/ (검색 제외) — tools/exreal/report.mjs
+try {
+  execFileSync(process.execPath, ['tools/exreal/report.mjs', 'html', 'dist-needslab/ex-updates/index.html', '--standalone'], { cwd: fileURLToPath(root), stdio: 'inherit' })
+} catch (e) {
+  console.warn(`⚠️ /ex-updates/ 를 만들지 못함 — ${e.message.split('\n')[0]}`)
+}
 // 검색 엔진용 목록
 const day = new Date().toISOString().slice(0, 10)
 writeFileSync(

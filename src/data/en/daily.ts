@@ -3,5 +3,7 @@ import type { EdLevel } from '../edition-data'
 import * as M1 from './moe-1.ts'
 import * as M2 from './moe-2.ts'
 import * as M3 from './moe-3.ts'
+import { REAL } from './ex-real.ts'
+import { withReal } from '../ex-real-merge.ts'
 
-export const DAILY: EdLevel[] = [M1, M2, M3]
+export const DAILY: EdLevel[] = [M1, M2, M3].map((lv) => withReal(lv, REAL))

@@ -5,5 +5,7 @@ import * as M2 from './moe-2.ts'
 import * as D_1 from './daily-1.ts'
 import * as D_2 from './daily-2.ts'
 import * as D_3 from './daily-3.ts'
+import { REAL } from './ex-real.ts'
+import { withReal } from '../ex-real-merge.ts'
 
-export const DAILY: EdLevel[] = [M1, M2, D_1, D_2, D_3]
+export const DAILY: EdLevel[] = [M1, M2, D_1, D_2, D_3].map((lv) => withReal(lv, REAL))
