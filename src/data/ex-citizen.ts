@@ -409,7 +409,7 @@ export const EX_CITIZEN: ExampleMap = {
     ex: '집을 계약할 때는 내용을 꼼꼼히 확인해요.',
     rom: 'jibeul gyeyakal ttaeneun naeyongeul kkomkkomhi hwaginhaeyo.',
     lo: 'ເວລາເຊັນສັນຍາເຮືອນ ຕ້ອງກວດເບິ່ງເນື້ອໃນໃຫ້ລະອຽດ',
-    th: 'เวลาทำสัญญาเช่าบ้าน ต้องตรวจดูรายละเอียดให้ถี่ถ้วน',
+    th: 'เวลาทำสัญญาบ้าน ต้องตรวจดูรายละเอียดให้ถี่ถ้วน',
     vi: 'Khi ký hợp đồng nhà, hãy kiểm tra kỹ nội dung.',
   },
   '4대 의무': {
@@ -640,7 +640,7 @@ export const EX_CITIZEN: ExampleMap = {
     ex: '부산과 대구는 광역시예요.',
     rom: 'busangwa daeguneun gwangyeoksiyeyo.',
     lo: 'ປູຊານ ແລະ ແທກູ ແມ່ນນະຄອນໃຫຍ່ຂັ້ນແຂວງ',
-    th: 'ปูซานและแทกูเป็นมหานคร (광역시)',
+    th: 'ปูซานและแทกูเป็นมหานคร',
     vi: 'Busan và Daegu là thành phố trực thuộc trung ương.',
     tip: {
       lo: 'ໂຊລແມ່ນ 특별시 (ນະຄອນພິເສດ), ບໍ່ແມ່ນ 광역시',
@@ -1102,8 +1102,8 @@ export const EX_CITIZEN: ExampleMap = {
     ex: '수여식에서 국민 선서를 하고 국적 증서를 받아요.',
     rom: 'suyeosigeseo gungmin seonseoreul hago gukjeok jeungseoreul badayo.',
     lo: 'ໃນພິທີມອບ ຈະກ່າວຄຳສາບານຕົນເປັນພົນລະເມືອງ ແລ້ວຮັບໃບຢັ້ງຢືນສັນຊາດ',
-    th: 'ในพิธีมอบ จะกล่าวคำปฏิญาณตนเป็นพลเมืองแล้วรับใบรับรองสัญชาติ',
-    vi: 'Tại lễ trao, bạn đọc lời tuyên thệ công dân rồi nhận giấy chứng nhận quốc tịch.',
+    th: 'ในพิธีมอบสัญชาติ จะกล่าวคำปฏิญาณตนเป็นพลเมืองแล้วรับใบรับรองสัญชาติ',
+    vi: 'Tại lễ trao quốc tịch, bạn đọc lời tuyên thệ công dân rồi nhận giấy chứng nhận quốc tịch.',
   },
   '고향': {
     ex: '가끔 고향에 계신 부모님이 보고 싶어요.',

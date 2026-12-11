@@ -83,7 +83,7 @@ export const EX_TOPIK_1: ExampleMap = {
   },
   '삼': { ex: '회의실은 삼 층에 있어요.', rom: 'hoeuisireun sam cheunge isseoyo.', lo: 'ຫ້ອງປະຊຸມຢູ່ຊັ້ນ 3.', th: 'ห้องประชุมอยู่ชั้น 3', vi: 'Phòng họp ở tầng ba.', mn: 'Хурлын өрөө гуравдугаар давхарт байна.' },
   '사': { ex: '사월에 벚꽃이 피어요.', rom: 'sawore beotkkochi pieoyo.', lo: 'ດອກຊາກຸລະບານໃນເດືອນເມສາ.', th: 'ดอกซากุระบานในเดือนเมษายน', vi: 'Hoa anh đào nở vào tháng Tư.', mn: 'Дөрөвдүгээр сард интоорын цэцэг дэлгэрдэг.' },
-  '오': { ex: '오 분만 기다려 주세요.', rom: 'o bunman gidaryeo juseyo.', lo: 'ກະລຸນາລໍຖ້າ 5 ນາທີ.', th: 'กรุณารอ 5 นาที', vi: 'Vui lòng đợi năm phút.', mn: 'Таван минут хүлээгээрэй.' },
+  '오': { ex: '오 분만 기다려 주세요.', rom: 'o bunman gidaryeo juseyo.', lo: 'ກະລຸນາລໍຖ້າ 5 ນາທີ.', th: 'กรุณารอสักห้านาที', vi: 'Vui lòng đợi năm phút thôi.', mn: 'Таван минут хүлээгээрэй.' },
   '육': {
     ex: '육 층에서 내리세요.',
     rom: 'yuk cheungeseo naeriseyo.',
@@ -191,7 +191,7 @@ export const EX_TOPIK_1: ExampleMap = {
     ex: '이 옷 입어 봐도 돼요?',
     rom: 'i ot ibeo bwado dwaeyo?',
     lo: 'ລອງເຄື່ອງນຸ່ງຊຸດນີ້ໄດ້ບໍ່?',
-    th: 'ลองชุดนี้ได้ไหม?',
+    th: 'ขอลองชุดนี้ได้ไหม',
     vi: 'Tôi mặc thử bộ đồ này được không?',
     mn: 'Энэ хувцсыг өмсөж үзэж болох уу?',
     tip: {
@@ -341,15 +341,15 @@ export const EX_TOPIK_1: ExampleMap = {
 
   // ── 2급 교통·길 찾기 ──
   '지하철역': { ex: '지하철역이 어디에 있어요?', rom: 'jihacheollyeogi eodie isseoyo?', lo: 'ສະຖານີລົດໄຟໃຕ້ດິນຢູ່ໃສ?', th: 'สถานีรถไฟใต้ดินอยู่ที่ไหน?', vi: 'Ga tàu điện ngầm ở đâu?', mn: 'Метроны буудал хаана байдаг вэ?' },
-  '놓치다': { ex: '늦게 일어나서 버스를 놓쳤어요.', rom: 'neutge ireonaseo beoseureul nochyeosseoyo.', lo: 'ຕື່ນສາຍເລີຍພາດລົດເມ.', th: 'ตื่นสายเลยพลาดรถเมล์', vi: 'Tôi dậy muộn nên lỡ xe buýt.', mn: 'Оройтож боссон болохоор автобуснаас хоцорсон.' },
+  '놓치다': { ex: '늦게 일어나서 버스를 놓쳤어요.', rom: 'neutge ireonaseo beoseureul nochyeosseoyo.', lo: 'ຕື່ນສາຍເລີຍພາດລົດເມ.', th: 'ตื่นสายเลยตกรถเมล์', vi: 'Tôi dậy muộn nên lỡ xe buýt.', mn: 'Оройтож боссон болохоор автобуснаас хоцорсон.' },
   '막히다': { ex: '출근 시간에는 길이 많이 막혀요.', rom: 'chulgeun siganeneun giri mani makyeoyo.', lo: 'ຊ່ວງເວລາໄປເຮັດວຽກລົດຕິດຫຼາຍ.', th: 'ช่วงเวลาไปทำงานรถติดมาก', vi: 'Giờ đi làm đường tắc lắm.', mn: 'Ажилдаа явах цагаар зам их түгжрэдэг.' },
   '사거리': { ex: '사거리에서 오른쪽으로 가세요.', rom: 'sageorieseo oreunjjogeuro gaseyo.', lo: 'ຮອດສີ່ແຍກແລ້ວໄປທາງຂວາ.', th: 'ถึงสี่แยกแล้วไปทางขวา', vi: 'Đến ngã tư thì đi về bên phải.', mn: 'Дөрвөн замын уулзвараас баруун тийш яваарай.' },
   '건너다': { ex: '횡단보도로 길을 건너세요.', rom: 'hoengdanbodoro gireul geonneoseyo.', lo: 'ຂ້າມທາງຢູ່ທາງມ້າລາຍເດີ້.', th: 'ข้ามถนนตรงทางม้าลายนะ', vi: 'Hãy băng qua đường ở vạch dành cho người đi bộ.', mn: 'Явган хүний гарцаар зам гараарай.' },
-  '돌다': { ex: '저 앞에서 왼쪽으로 도세요.', rom: 'jeo apeseo oenjjogeuro doseyo.', lo: 'ລ້ຽວຊ້າຍຢູ່ທາງໜ້າພຸ້ນ.', th: 'เลี้ยวซ้ายตรงข้างหน้านั้น', vi: 'Rẽ trái ở phía trước kia.', mn: 'Цаад урд талаас зүүн тийш эргээрэй.' },
+  '돌다': { ex: '저 앞에서 왼쪽으로 도세요.', rom: 'jeo apeseo oenjjogeuro doseyo.', lo: 'ລ້ຽວຊ້າຍຢູ່ທາງໜ້າພຸ້ນ.', th: 'เลี้ยวซ้ายตรงข้างหน้าโน่นนะ', vi: 'Rẽ trái ở phía trước kia.', mn: 'Цаад урд талаас зүүн тийш эргээрэй.' },
   '첫차': { ex: '첫차를 타고 공항에 갔어요.', rom: 'cheotchareul tago gonghange gasseoyo.', lo: 'ຂ້ອຍຂີ່ລົດຖ້ຽວທຳອິດໄປສະໜາມບິນ.', th: 'ฉันนั่งรถเที่ยวแรกไปสนามบิน', vi: 'Tôi đi chuyến xe đầu tiên ra sân bay.', mn: 'Би эхний унаагаар нисэх онгоцны буудал руу явсан.' },
   '막차': { ex: '막차가 몇 시예요?', rom: 'makchaga myeot siyeyo?', lo: 'ລົດຖ້ຽວສຸດທ້າຍຈັກໂມງ?', th: 'รถเที่ยวสุดท้ายกี่โมง?', vi: 'Chuyến xe cuối cùng lúc mấy giờ?', mn: 'Сүүлчийн унаа хэдэн цагт вэ?' },
   '노선도': { ex: '지하철 노선도를 보면 쉬워요.', rom: 'jihacheol noseondoreul bomyeon swiwoyo.', lo: 'ຖ້າເບິ່ງແຜນຜັງເສັ້ນທາງລົດໄຟໃຕ້ດິນກໍງ່າຍ.', th: 'ถ้าดูแผนผังเส้นทางรถไฟใต้ดินก็ง่าย', vi: 'Xem sơ đồ tuyến tàu điện ngầm thì dễ lắm.', mn: 'Метроны чиглэлийн зургийг харвал амархан.' },
-  '방향': { ex: '반대 방향으로 탔어요.', rom: 'bandae banghyangeuro tasseoyo.', lo: 'ຂ້ອຍຂຶ້ນລົດຜິດທິດທາງ.', th: 'ฉันขึ้นรถผิดทิศทาง', vi: 'Tôi đã lên nhầm xe đi ngược hướng.', mn: 'Би эсрэг чиглэлийн унаанд суучихсан.' },
+  '방향': { ex: '반대 방향으로 탔어요.', rom: 'bandae banghyangeuro tasseoyo.', lo: 'ຂ້ອຍຂຶ້ນລົດຜິດທິດທາງ.', th: 'ฉันขึ้นรถไปทิศทางตรงข้าม', vi: 'Tôi đã lên nhầm xe đi ngược hướng.', mn: 'Би эсрэг чиглэлийн унаанд суучихсан.' },
   '걸리다': {
     ex: '여기서 공항까지 얼마나 걸려요?',
     rom: 'yeogiseo gonghangkkaji eolmana geollyeoyo?',
@@ -394,7 +394,7 @@ export const EX_TOPIK_1: ExampleMap = {
     rom: 'chaegeun daeum jukkaji bannapaseyo.',
     lo: 'ກະລຸນາສົ່ງປຶ້ມຄືນພາຍໃນອາທິດໜ້າ.',
     th: 'กรุณาคืนหนังสือภายในสัปดาห์หน้า',
-    vi: 'Hãy trả sách trước tuần sau.',
+    vi: 'Hãy trả sách chậm nhất vào tuần sau.',
     mn: 'Номоо дараа долоо хоног хүртэл буцааж өгөөрэй.',
     tip: {
       lo: 'bannap ໃຊ້ກັບການສົ່ງຄືນໃຫ້ອົງກອນ (ຫ້ອງສະໝຸດ). ສົ່ງຄືນໝູ່ໃຊ້ dollyeojuda, ຂໍເງິນຄືນແມ່ນ hwanbul.',
@@ -465,7 +465,7 @@ export const EX_TOPIK_1: ExampleMap = {
   '바닷가': { ex: '바닷가에서 산책했어요.', rom: 'badatgaeseo sanchaekaesseoyo.', lo: 'ຂ້ອຍຍ່າງຫຼິ້ນຢູ່ແຄມທະເລ.', th: 'ฉันเดินเล่นที่ชายทะเล', vi: 'Tôi đã đi dạo ở bờ biển.', mn: 'Би далайн эрэг дээр зугаалсан.' },
   '빈방': { ex: '오늘 밤 빈방 있어요?', rom: 'oneul bam binbang isseoyo?', lo: 'ຄືນນີ້ມີຫ້ອງຫວ່າງບໍ່?', th: 'คืนนี้มีห้องว่างไหม?', vi: 'Tối nay còn phòng trống không?', mn: 'Өнөө шөнө сул өрөө байна уу?' },
   '일정': { ex: '여행 일정을 같이 짜요.', rom: 'yeohaeng iljeongeul gachi jjayo.', lo: 'ມາວາງກຳນົດການທ່ອງທ່ຽວນຳກັນເທາະ.', th: 'มาวางกำหนดการเที่ยวด้วยกันเถอะ', vi: 'Chúng ta cùng lên lịch trình du lịch nhé.', mn: 'Аяллын хуваарийг хамт гаргая.' },
-  '묵다': { ex: '이 호텔에서 이틀 묵을 거예요.', rom: 'i hotereseo iteul mugeul geoyeyo.', lo: 'ຂ້ອຍຈະພັກຢູ່ໂຮງແຮມນີ້ສອງຄືນ.', th: 'ฉันจะพักที่โรงแรมนี้สองคืน', vi: 'Tôi sẽ nghỉ lại khách sạn này hai đêm.', mn: 'Би энэ буудалд хоёр хонох гэж байна.' },
+  '묵다': { ex: '이 호텔에서 이틀 묵을 거예요.', rom: 'i hotereseo iteul mugeul geoyeyo.', lo: 'ຂ້ອຍຈະພັກຢູ່ໂຮງແຮມນີ້ສອງຄືນ.', th: 'ฉันจะพักที่โรงแรมนี้สองคืน', vi: 'Tôi sẽ ở khách sạn này hai đêm.', mn: 'Би энэ буудалд хоёр хонох гэж байна.' },
   '떠나다': { ex: '내일 제주도로 휴가를 떠나요.', rom: 'naeil jejudoro hyugareul tteonayo.', lo: 'ມື້ອື່ນຂ້ອຍຈະອອກເດີນທາງໄປພັກຜ່ອນທີ່ເກາະເຊຈູ.', th: 'พรุ่งนี้ฉันจะออกเดินทางไปพักผ่อนที่เกาะเชจู', vi: 'Ngày mai tôi lên đường đi nghỉ ở đảo Jeju.', mn: 'Маргааш Жэжү арал руу амралтаар явна.' },
 
   // ── 2급 취미·여가 ──
@@ -489,7 +489,7 @@ export const EX_TOPIK_1: ExampleMap = {
       mn: 'Хөгжмийн зэмсэг тоглоход chida (gitareul, pianoreul chida), үлээвэр зэмсэгт bulda гэнэ.',
     },
   },
-  '노래방': { ex: '회식 후에 노래방에 갔어요.', rom: 'hoesik hue noraebange gasseoyo.', lo: 'ຫຼັງກິນລ້ຽງບໍລິສັດ ພວກເຮົາໄປຄາລາໂອເກະ.', th: 'หลังเลี้ยงบริษัทเราไปคาราโอเกะ', vi: 'Sau buổi liên hoan công ty, chúng tôi đi hát karaoke.', mn: 'Ажлын оройн зоогийн дараа караоке явсан.' },
+  '노래방': { ex: '회식 후에 노래방에 갔어요.', rom: 'hoesik hue noraebange gasseoyo.', lo: 'ຫຼັງກິນລ້ຽງບໍລິສັດ ພວກເຮົາໄປຄາລາໂອເກະ.', th: 'หลังงานเลี้ยงบริษัทเราไปคาราโอเกะ', vi: 'Sau buổi liên hoan công ty, chúng tôi đi hát karaoke.', mn: 'Ажлын оройн зоогийн дараа караоке явсан.' },
   '공연': { ex: '공연이 몇 시에 시작해요?', rom: 'gongyeoni myeot sie sijakaeyo?', lo: 'ການສະແດງເລີ່ມຈັກໂມງ?', th: 'การแสดงเริ่มกี่โมง?', vi: 'Buổi biểu diễn bắt đầu lúc mấy giờ?', mn: 'Тоглолт хэдэн цагт эхлэх вэ?' },
   '전시회': { ex: '주말에 사진 전시회에 갔어요.', rom: 'jumare sajin jeonsihoee gasseoyo.', lo: 'ທ້າຍອາທິດຂ້ອຍໄປງານວາງສະແດງຮູບຖ່າຍ.', th: 'สุดสัปดาห์ฉันไปนิทรรศการภาพถ่าย', vi: 'Cuối tuần tôi đi xem triển lãm ảnh.', mn: 'Амралтын өдөр гэрэл зургийн үзэсгэлэнд очсон.' },
   '미술관': {
@@ -586,7 +586,7 @@ export const EX_TOPIK_1: ExampleMap = {
   '모임': { ex: '오늘 저녁에 동창 모임이 있어요.', rom: 'oneul jeonyeoge dongchang moimi isseoyo.', lo: 'ແລງນີ້ມີງານພົບປະໝູ່ຮ່ວມຮຸ່ນ.', th: 'เย็นนี้มีงานพบปะเพื่อนร่วมรุ่น', vi: 'Tối nay có buổi họp lớp.', mn: 'Өнөө орой ангийнхны цугларалттай.' },
   '초대하다': { ex: '친구를 생일 파티에 초대했어요.', rom: 'chingureul saengil patie chodaehaesseoyo.', lo: 'ຂ້ອຍເຊີນໝູ່ມາງານວັນເກີດ.', th: 'ฉันเชิญเพื่อนมางานวันเกิด', vi: 'Tôi đã mời bạn đến tiệc sinh nhật.', mn: 'Би найзаа төрсөн өдрийн үдэшлэгтээ урьсан.' },
   '거절하다': { ex: '바빠서 부탁을 거절했어요.', rom: 'bappaseo butageul geojeolhaesseoyo.', lo: 'ຂ້ອຍຫຍຸ້ງເລີຍປະຕິເສດຄຳຂໍ.', th: 'ฉันยุ่งเลยปฏิเสธคำขอ', vi: 'Tôi bận nên đã từ chối lời nhờ.', mn: 'Завгүй байсан тул хүсэлтийг татгалзсан.' },
-  '정하다': { ex: '만날 장소를 정했어요?', rom: 'mannal jangsoreul jeonghaesseoyo?', lo: 'ຕົກລົງບ່ອນພົບກັນແລ້ວບໍ່?', th: 'กำหนดสถานที่นัดเจอแล้วหรือยัง?', vi: 'Bạn đã định chỗ gặp chưa?', mn: 'Уулзах газраа шийдсэн үү?' },
+  '정하다': { ex: '만날 장소를 정했어요?', rom: 'mannal jangsoreul jeonghaesseoyo?', lo: 'ຕົກລົງບ່ອນພົບກັນແລ້ວບໍ່?', th: 'ตกลงสถานที่นัดเจอกันแล้วหรือยัง?', vi: 'Bạn đã quyết định chỗ gặp chưa?', mn: 'Уулзах газраа шийдсэн үү?' },
   '잊어버리다': {
     ex: '비밀번호를 잊어버렸어요.',
     rom: 'bimilbeonhoreul ijeobeoryeosseoyo.',
@@ -643,7 +643,7 @@ export const EX_TOPIK_1: ExampleMap = {
     ex: '내일 여행 생각에 설레요.',
     rom: 'naeil yeohaeng saenggage seolleyo.',
     lo: 'ຄິດເຖິງການທ່ອງທ່ຽວມື້ອື່ນແລ້ວໃຈເຕັ້ນ.',
-    th: 'คิดถึงการเที่ยวพรุ่งนี้แล้วใจเต้นตึกตัก',
+    th: 'พอนึกถึงทริปพรุ่งนี้แล้วใจเต้นตึกตัก',
     vi: 'Nghĩ đến chuyến đi ngày mai mà tôi háo hức.',
     mn: 'Маргаашийн аяллаа бодоод догдолж байна.',
     tip: {
@@ -693,7 +693,7 @@ export const EX_TOPIK_1: ExampleMap = {
     },
   },
   '합격하다': { ex: '언니가 대학교에 합격했어요.', rom: 'eonniga daehakgyoe hapgyeokaesseoyo.', lo: 'ເອື້ອຍເສັງເຂົ້າມະຫາວິທະຍາໄລໄດ້ແລ້ວ.', th: 'พี่สาวสอบเข้ามหาวิทยาลัยได้แล้ว', vi: 'Chị tôi đã đỗ đại học.', mn: 'Эгч маань их сургуульд тэнцсэн.' },
-  '성적': { ex: '이번 학기 성적이 많이 올랐어요.', rom: 'ibeon hakgi seongjeogi mani ollasseoyo.', lo: 'ຜົນການຮຽນພາກຮຽນນີ້ດີຂຶ້ນຫຼາຍ.', th: 'ผลการเรียนเทอมนี้ดีขึ้นมาก', vi: 'Thành tích học tập kỳ này tăng nhiều.', mn: 'Энэ улирлын дүн минь их ахисан.' },
+  '성적': { ex: '이번 학기 성적이 많이 올랐어요.', rom: 'ibeon hakgi seongjeogi mani ollasseoyo.', lo: 'ຜົນການຮຽນພາກຮຽນນີ້ດີຂຶ້ນຫຼາຍ.', th: 'ผลการเรียนเทอมนี้ดีขึ้นมาก', vi: 'Điểm học kỳ này của tôi đã tăng lên nhiều.', mn: 'Энэ улирлын дүн минь их ахисан.' },
   '틀리다': {
     ex: '시험에서 두 문제를 틀렸어요.',
     rom: 'siheomeseo du munjereul teullyeosseoyo.',
@@ -719,7 +719,7 @@ export const EX_TOPIK_1: ExampleMap = {
   '질문하다': { ex: '모르면 언제든지 질문하세요.', rom: 'moreumyeon eonjedeunji jilmunhaseyo.', lo: 'ຖ້າບໍ່ເຂົ້າໃຈ ຖາມໄດ້ທຸກເວລາ.', th: 'ถ้าไม่รู้ ถามได้ทุกเมื่อ', vi: 'Nếu không biết thì cứ đặt câu hỏi bất cứ lúc nào.', mn: 'Мэдэхгүй бол хэзээ ч хамаагүй асуугаарай.' },
   '설명하다': { ex: '선생님이 문법을 쉽게 설명해 주셨어요.', rom: 'seonsaengnimi munbeobeul swipge seolmyeonghae jusyeosseoyo.', lo: 'ອາຈານອະທິບາຍໄວຍາກອນໃຫ້ເຂົ້າໃຈງ່າຍ.', th: 'คุณครูอธิบายไวยากรณ์ให้เข้าใจง่าย', vi: 'Thầy giáo đã giải thích ngữ pháp rất dễ hiểu.', mn: 'Багш хэлзүйг ойлгомжтой тайлбарлаж өгсөн.' },
   '이해하다': { ex: '이 문장을 이해하지 못했어요.', rom: 'i munjangeul ihaehaji motaesseoyo.', lo: 'ຂ້ອຍບໍ່ເຂົ້າໃຈປະໂຫຍກນີ້.', th: 'ฉันไม่เข้าใจประโยคนี้', vi: 'Tôi không hiểu câu này.', mn: 'Би энэ өгүүлбэрийг ойлгосонгүй.' },
-  '결석하다': { ex: '감기 때문에 학교에 결석했어요.', rom: 'gamgi ttaemune hakgyoe gyeolseokaesseoyo.', lo: 'ຍ້ອນເປັນຫວັດ ຂ້ອຍເລີຍຂາດຮຽນ.', th: 'เพราะเป็นหวัด ฉันเลยขาดเรียน', vi: 'Vì bị cảm nên tôi đã vắng mặt ở trường.', mn: 'Ханиад хүрсэн тул хичээл тасалсан.' },
+  '결석하다': { ex: '감기 때문에 학교에 결석했어요.', rom: 'gamgi ttaemune hakgyoe gyeolseokaesseoyo.', lo: 'ຍ້ອນເປັນຫວັດ ຂ້ອຍເລີຍຂາດຮຽນ.', th: 'เพราะเป็นหวัด ฉันเลยขาดเรียน', vi: 'Vì bị cảm nên tôi đã nghỉ học.', mn: 'Ханиад хүрсэн тул хичээл тасалсан.' },
   '지각하다': { ex: '길이 막혀서 지각했어요.', rom: 'giri makyeoseo jigakaesseoyo.', lo: 'ລົດຕິດເລີຍມາສາຍ.', th: 'รถติดเลยมาสาย', vi: 'Đường tắc nên tôi đi trễ.', mn: 'Зам түгжирсэн болохоор хоцорсон.' },
 
   // ── 2급 직업·회사 생활 ──
