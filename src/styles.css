@@ -10921,6 +10921,7 @@ body {
   padding: 6px 8px;
   font-size: 0.8rem;
   white-space: nowrap;
+}
 /* ═════════ 화면 전수 점검(tools/smoke/all-screens.mjs)에서 고친 것 — 2026-12-11 ═════════ */
 /* 단원 단어 목록: 긴 단어 · 뜻이 한 줄에서 …로 잘려 내용을 읽을 수 없었음 → 줄을 바꿔 보여 줌 (뜻은 두 줄까지) */
 .mini-words .mw-ko {
