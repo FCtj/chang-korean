@@ -412,7 +412,7 @@ export const EX_JOB_RESTAURANT: ExampleMap = {
   't-restaurant-ordering-21': {
     ex: '주문하신 커피 다 됐어요.',
     rom: 'jumunhasin keopi da dwaesseoyo.',
-    lo: 'ກາເຟທີ່ສັ່ງໄວ້ ແລ້ວແລ້ວເດີ້.',
+    lo: 'ກາເຟທີ່ສັ່ງໄວ້ໄດ້ແລ້ວເດີ້.',
     th: 'กาแฟที่สั่งเสร็จแล้ว',
     vi: 'Cà phê quý khách gọi xong rồi ạ.',
     mn: 'Таны захиалсан кофе бэлэн боллоо.',
@@ -474,7 +474,7 @@ export const EX_JOB_RESTAURANT: ExampleMap = {
   't-restaurant-food-02': {
     ex: '카오삐약은 아침에 많이 먹어요.',
     rom: 'kaoppiyageun achime mani meogeoyo.',
-    lo: 'ເຂົ້າປຽກເສັ້ນ ຄົນລາວມັກກິນຕອນເຊົ້າ.',
+    lo: 'ເຂົ້າປຽກເສັ້ນ ຄົນມັກກິນຕອນເຊົ້າ.',
     th: 'ข้าวเปียกเส้นนิยมกินตอนเช้า',
     vi: 'Khao piak thường được ăn vào buổi sáng.',
     mn: 'Као пиак гоймонг өглөө их иддэг.',
@@ -573,7 +573,7 @@ export const EX_JOB_RESTAURANT: ExampleMap = {
   't-restaurant-food-13': {
     ex: '라면은 5분쯤 걸려요.',
     rom: 'ramyeoneun obunjjeum geollyeoyo.',
-    lo: 'ມີ່ເກົາຫຼີໃຊ້ເວລາປະມານ 5 ນາທີ.',
+    lo: 'ໝີ່ເກົາຫຼີໃຊ້ເວລາປະມານ 5 ນາທີ.',
     th: 'บะหมี่เกาหลีใช้เวลาประมาณ 5 นาที',
     vi: 'Mì Hàn mất khoảng 5 phút ạ.',
     mn: 'Рамён 5 минут орчим болно.',

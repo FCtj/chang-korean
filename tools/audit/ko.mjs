@@ -94,7 +94,8 @@ const lit = (v) => `(?:${reEsc(sq(v))}|${reEsc(JSON.stringify(v))})`
 
 /** ex 파일에서 키의 항목 범위: "  '키': {" 줄부터 다음 2칸 들여쓴 줄(다음 항목 · 주석 · 닫는 괄호) 앞까지 */
 function entryRange(s, key) {
-  const m = new RegExp(`\\n  ${lit(key)}: \\{`).exec(s)
+  // 키는 따옴표가 있을 수도 없을 수도 ('생명 윤리': { · 덕목: {)
+  const m = new RegExp(`\\n  (?:${lit(key)}|${reEsc(key)}): \\{`).exec(s)
   if (!m) return null
   const from = m.index + 1
   const rest = s.slice(from + 1)

@@ -53,7 +53,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '줄넘기': {
     ex: '줄넘기는 집 앞에서도 할 수 있어요.',
     rom: 'julleomgineun jip apeseodo hal su isseoyo.',
-    lo: 'ເຕັ້ນເຊືອກສາມາດເຮັດໄດ້ແມ່ນແຕ່ຢູ່ໜ້າເຮືອນ',
+    lo: 'ເຕັ້ນເຊືອກ ຢູ່ໜ້າເຮືອນກໍເຮັດໄດ້',
     th: 'กระโดดเชือกทำได้แม้แต่หน้าบ้าน',
     vi: 'Nhảy dây thì có thể tập ngay trước nhà.',
     mn: 'Олс үсрэлтийг гэрийнхээ үүдэнд ч хийж болно.',
@@ -243,7 +243,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '금방': {
     ex: '금방 갈게요. 조금만 기다려 주세요.',
     rom: 'geumbang galgeyo. jogeumman gidaryeo juseyo.',
-    lo: 'ຈະໄປຮອດໃນບໍ່ຊ້ານີ້. ລໍຖ້າບຶດໜຶ່ງເດີ້',
+    lo: 'ຈະໄປຮອດໄວໆນີ້. ລໍຖ້າບຶດໜຶ່ງເດີ້',
     th: 'เดี๋ยวไปถึงแล้ว รอแป๊บนึงนะ',
     vi: 'Tôi đến ngay đây. Chờ một chút nhé.',
     mn: 'Удахгүй очно. Жаахан хүлээгээрэй.',
@@ -643,7 +643,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '중간고사': {
     ex: '다음 주부터 중간고사예요.',
     rom: 'daeum jubuteo junggangosayeyo.',
-    lo: 'ຕັ້ງແຕ່ອາທິດໜ້າເປັນການສອບເສັງກາງພາກ',
+    lo: 'ອາທິດໜ້າຈະເລີ່ມສອບເສັງກາງພາກ',
     th: 'ตั้งแต่สัปดาห์หน้าเป็นช่วงสอบกลางภาค',
     vi: 'Từ tuần sau là thi giữa kỳ.',
     mn: 'Ирэх долоо хоногоос улирлын дунд шалгалт эхэлнэ.',
@@ -651,7 +651,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '기말고사': {
     ex: '기말고사가 끝나면 방학이에요.',
     rom: 'gimalgosaga kkeunnamyeon banghagieyo.',
-    lo: 'ສອບເສັງທ້າຍພາກແລ້ວ ກໍ່ປິດພາກຮຽນ',
+    lo: 'ພໍສອບເສັງທ້າຍພາກແລ້ວ ກໍ່ຈະປິດພາກຮຽນ',
     th: 'สอบปลายภาคเสร็จก็ปิดเทอม',
     vi: 'Thi cuối kỳ xong là được nghỉ.',
     mn: 'Улирлын эцсийн шалгалт дуусахаар амралт эхэлнэ.',
@@ -981,7 +981,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '몸살': {
     ex: '어제부터 몸살이 나서 쉬고 있어요.',
     rom: 'eojebuteo momsari naseo swigo isseoyo.',
-    lo: 'ຕັ້ງແຕ່ມື້ວານ ປວດເມື່ອຍທົ່ວຕົວ ເລີຍພັກຜ່ອນຢູ່',
+    lo: 'ຕັ້ງແຕ່ມື້ວານ ປວດເມື່ອຍທົ່ວໂຕ ເລີຍພັກຜ່ອນຢູ່.',
     th: 'ตั้งแต่เมื่อวานปวดเมื่อยตามตัว เลยพักผ่อนอยู่',
     vi: 'Từ hôm qua tôi bị đau nhức mình mẩy nên đang nghỉ ngơi.',
     mn: 'Өчигдрөөс хойш бие шархираад амарч байна.',
@@ -1263,7 +1263,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '침착하다': {
     ex: '사고가 나도 침착하게 행동하세요.',
     rom: 'sagoga nado chimchakage haengdonghaseyo.',
-    lo: 'ເຖິງຈະເກີດອຸບັດຕິເຫດ ກໍ່ໃຫ້ໃຈເຢັນໆ',
+    lo: 'ເຖິງຈະເກີດອຸບັດຕິເຫດ ກໍໃຫ້ໃຈເຢັນໆ',
     th: 'แม้จะเกิดอุบัติเหตุ ก็ต้องใจเย็นและสุขุม',
     vi: 'Dù xảy ra tai nạn, hãy hành động điềm tĩnh.',
     mn: 'Осол гарсан ч тайван байж, хянамгай хандаарай.',
@@ -1457,7 +1457,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '이별': {
     ex: '갑작스러운 이별에 많이 울었어요.',
     rom: 'gapjakseureoun ibyeore mani ureosseoyo.',
-    lo: 'ຂ້ອຍຮ້ອງໄຫ້ຫຼາຍຍ້ອນການເລີກລາແບບກະທັນຫັນ',
+    lo: 'ຂ້ອຍຮ້ອງໄຫ້ຫຼາຍຍ້ອນການຈາກລາແບບກະທັນຫັນ',
     th: 'ฉันร้องไห้หนักเพราะการเลิกราอย่างกะทันหัน',
     vi: 'Tôi đã khóc rất nhiều vì cuộc chia tay đột ngột.',
     mn: 'Гэнэтийн салалтаас болж их уйлсан.',
@@ -1543,7 +1543,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '댓글': {
     ex: '영상에 댓글을 남겼어요.',
     rom: 'yeongsange daetgeureul namgyeosseoyo.',
-    lo: 'ຂ້ອຍຂຽນຄອມເມັນໄວ້ໃນວິດີໂອ',
+    lo: 'ຂ້ອຍຂຽນຄຳເຫັນໄວ້ໃນວິດີໂອ.',
     th: 'ฉันเขียนคอมเมนต์ไว้ใต้คลิป',
     vi: 'Tôi đã để lại bình luận dưới video.',
     mn: 'Би бичлэгт сэтгэгдэл үлдээсэн.',
@@ -1605,7 +1605,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '팔로워': {
     ex: '그 가수는 팔로워가 아주 많아요.',
     rom: 'geu gasuneun pallowoga aju manayo.',
-    lo: 'ນັກຮ້ອງຄົນນັ້ນມີຜູ້ຕິດຕາມຫຼາຍຫຼາຍ',
+    lo: 'ນັກຮ້ອງຄົນນັ້ນມີຜູ້ຕິດຕາມຫຼາຍແທ້',
     th: 'นักร้องคนนั้นมีผู้ติดตามเยอะมาก',
     vi: 'Ca sĩ đó có rất nhiều người theo dõi.',
     mn: 'Тэр дуучин маш олон дагагчтай.',
@@ -1727,7 +1727,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '무례하다': {
     ex: '어른에게 반말을 하면 무례해요.',
     rom: 'eoreunege banmareul hamyeon muryehaeyo.',
-    lo: 'ເວົ້າແບບບໍ່ສຸພາບກັບຜູ້ໃຫຍ່ແມ່ນບໍ່ມີມາລະຍາດ',
+    lo: 'ຖ້າເວົ້າກັນເອງກັບຜູ້ໃຫຍ່ ແມ່ນບໍ່ມີມາລະຍາດ',
     th: 'พูดภาษาไม่สุภาพกับผู้ใหญ่ถือว่าไม่มีมารยาท',
     vi: 'Nói trống không với người lớn là vô lễ.',
     mn: 'Ахмад хүнтэй хүндэтгэлгүй хэлбэрээр ярих нь бүдүүлэг.',
@@ -1773,7 +1773,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '문화 충격': {
     ex: '한국에 와서 문화 충격을 받았어요.',
     rom: 'hanguge waseo munhwa chunggyeogeul badasseoyo.',
-    lo: 'ມາເກົາຫຼີແລ້ວ ຂ້ອຍຕົກໃຈທາງວັດທະນະທຳ',
+    lo: 'ມາຮອດເກົາຫຼີ ຂ້ອຍໄດ້ປະສົບກັບຄວາມຕົກໃຈທາງວັດທະນະທຳ',
     th: 'มาเกาหลีแล้วฉันเจอการช็อกทางวัฒนธรรม',
     vi: 'Đến Hàn Quốc, tôi đã bị sốc văn hóa.',
     mn: 'Солонгост ирээд соёлын цочрол авсан.',
@@ -1835,7 +1835,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '다문화 가정': {
     ex: '우리 동네에는 다문화 가정이 많아요.',
     rom: 'uri dongneeneun damunhwa gajeongi manayo.',
-    lo: 'ໃນບ້ານຂອງພວກເຮົາມີຄອບຄົວຫຼາຍວັດທະນະທຳຫຼາຍ',
+    lo: 'ແຖວບ້ານເຮົາມີຄອບຄົວຫຼາຍວັດທະນະທຳຫຼາຍຄອບຄົວ',
     th: 'ในละแวกบ้านเรามีครอบครัวพหุวัฒนธรรมเยอะ',
     vi: 'Khu phố tôi có nhiều gia đình đa văn hóa.',
     mn: 'Манай хороололд олон соёлт гэр бүл олон бий.',
@@ -1969,7 +1969,7 @@ export const EX_TOPIK_2: ExampleMap = {
   '구조하다': {
     ex: '소방관이 물에 빠진 아이를 구조했어요.',
     rom: 'sobanggwani mure ppajin aireul gujohaesseoyo.',
-    lo: 'ພະນັກງານດັບເພີງກູ້ໄພເດັກທີ່ຕົກນ້ຳ',
+    lo: 'ພະນັກງານດັບເພີງໄດ້ຊ່ວຍເດັກທີ່ຕົກນ້ຳໄວ້',
     th: 'นักดับเพลิงช่วยชีวิตเด็กที่ตกน้ำ',
     vi: 'Lính cứu hỏa đã cứu đứa trẻ bị rơi xuống nước.',
     mn: 'Гал сөнөөгч усанд унасан хүүхдийг аварсан.',

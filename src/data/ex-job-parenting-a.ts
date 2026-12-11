@@ -474,7 +474,7 @@ export const EX_JOB_PARENTING_A: ExampleMap = {
   '아기띠': {
     ex: '버스 탈 때는 아기띠가 편해요.',
     rom: 'beoseu tal ttaeneun agittiga pyeonhaeyo.',
-    lo: 'ເວລາຂີ່ລົດເມ ໃຊ້ເປ້ອຸ້ມເດັກສະດວກກວ່າ.',
+    lo: 'ເວລາຂີ່ລົດເມ ໃຊ້ເປ້ອຸ້ມເດັກສະດວກດີ.',
     th: 'เวลาขึ้นรถเมล์ ใช้เป้อุ้มเด็กสะดวกกว่า',
     vi: 'Khi đi xe buýt, dùng địu em bé tiện hơn.',
     mn: 'Автобусанд суухад хүүхэд тээгч тохиромжтой.',
@@ -492,7 +492,7 @@ export const EX_JOB_PARENTING_A: ExampleMap = {
   '울다': {
     ex: '배가 고프면 아기가 울어요.',
     rom: 'baega gopeumyeon agiga ureoyo.',
-    lo: 'ຖ້າຫິວ ລູກກໍຮ້ອງໄຫ້.',
+    lo: 'ຖ້າຫິວ ລູກນ້ອຍກໍຮ້ອງໄຫ້.',
     th: 'ถ้าหิว ลูกก็จะร้องไห้',
     vi: 'Khi đói, em bé sẽ khóc.',
     mn: 'Өлсвөл хүүхэд уйлдаг.',
@@ -501,7 +501,7 @@ export const EX_JOB_PARENTING_A: ExampleMap = {
   '달래다': {
     ex: '우는 아기를 겨우 달랬어요.',
     rom: 'uneun agireul gyeou dallaesseoyo.',
-    lo: 'ປອບລູກທີ່ຮ້ອງໄຫ້ຈົນງຽບໄດ້ແລ້ວ.',
+    lo: 'ກວ່າຈະປອບລູກທີ່ຮ້ອງໄຫ້ໃຫ້ງຽບໄດ້ ກໍຍາກຫຼາຍ.',
     th: 'ปลอบลูกที่ร้องไห้จนเงียบได้ในที่สุด',
     vi: 'Tôi khó khăn lắm mới dỗ được bé nín khóc.',
     mn: 'Уйлж байсан хүүхдийг арай гэж аргадсан.',
@@ -545,7 +545,7 @@ export const EX_JOB_PARENTING_A: ExampleMap = {
   '영유아 검진': {
     ex: '영유아 검진에서 키와 몸무게를 재요.',
     rom: 'yeongyua geomjineseo kiwa mommugereul jaeyo.',
-    lo: 'ໃນການກວດສຸຂະພາບເດັກ ເຂົາວັດລວງສູງ ແລະ ນ້ຳໜັກ.',
+    lo: 'ໃນການກວດສຸຂະພາບເດັກ ເຂົາວັດລວງສູງ ແລະ ຊັ່ງນ້ຳໜັກ.',
     th: 'ในการตรวจสุขภาพเด็กเล็ก จะวัดส่วนสูงและน้ำหนัก',
     vi: 'Khi khám sức khỏe trẻ nhỏ, họ đo chiều cao và cân nặng.',
     mn: 'Хүүхдийн үзлэгээр өндөр, жинг хэмждэг.',
@@ -554,7 +554,7 @@ export const EX_JOB_PARENTING_A: ExampleMap = {
   '보건소': {
     ex: '보건소에서 무료로 접종할 수 있어요.',
     rom: 'bogeonsoeseo muryoro jeopjonghal su isseoyo.',
-    lo: 'ສັກຢາກັນພະຍາດຟຣີໄດ້ທີ່ສູນສາທາລະນະສຸກ.',
+    lo: 'ສາມາດສັກຢາກັນພະຍາດໄດ້ໂດຍບໍ່ເສຍເງິນຢູ່ສຸກສາລາ.',
     th: 'ฉีดวัคซีนฟรีได้ที่ศูนย์สาธารณสุข',
     vi: 'Có thể tiêm phòng miễn phí ở trạm y tế.',
     mn: 'Эрүүл мэндийн төвд үнэгүй вакцин хийлгэж болно.',

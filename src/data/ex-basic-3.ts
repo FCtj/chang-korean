@@ -96,7 +96,7 @@ export const EX_BASIC_3: ExampleMap = {
   '이력서': { ex: '이력서를 이메일로 보냈어요.', rom: 'iryeokseoreul imeillo bonaesseoyo.', lo: 'ຂ້ອຍສົ່ງຊີວະປະຫວັດທາງອີເມວ.', th: 'ฉันส่งประวัติย่อทางอีเมล', vi: 'Tôi đã gửi sơ yếu lý lịch qua email.' },
   '경력': {
     ex: '저는 요리 경력이 있어요.', rom: 'jeoneun yori gyeongnyeogi isseoyo.',
-    lo: 'ຂ້ອຍມີປະສົບການເຮັດວຽກດ້ານອາຫານ.', th: 'ฉันมีประสบการณ์ทำงานด้านอาหาร', vi: 'Tôi có kinh nghiệm làm việc trong nghề nấu ăn.',
+    lo: 'ຂ້ອຍມີປະສົບການເຮັດວຽກດ້ານການເຮັດອາຫານ.', th: 'ฉันมีประสบการณ์ทำงานด้านอาหาร', vi: 'Tôi có kinh nghiệm làm việc trong nghề nấu ăn.',
     tip: {
       lo: '경력 = ປະສົບການເຮັດວຽກ (ຂຽນໃນຊີວະປະຫວັດ); 경험 = ປະສົບການທົ່ວໄປໃນຊີວິດ.',
       th: '경력 = ประสบการณ์ทำงาน (เขียนในประวัติย่อ) ส่วน 경험 = ประสบการณ์ทั่วไปในชีวิต',
@@ -219,10 +219,10 @@ export const EX_BASIC_3: ExampleMap = {
   '투표': { ex: '반장을 투표로 뽑았어요.', rom: 'banjangeul tupyoro ppobasseoyo.', lo: 'ພວກເຮົາເລືອກຫົວໜ້າຫ້ອງດ້ວຍການລົງຄະແນນສຽງ.', th: 'เราเลือกหัวหน้าห้องด้วยการลงคะแนนเสียง', vi: 'Chúng tôi đã bầu lớp trưởng bằng cách bỏ phiếu.' },
   '정치': { ex: '정치 뉴스는 좀 어려워요.', rom: 'jeongchi nyuseuneun jom eoryeowoyo.', lo: 'ຂ່າວການເມືອງເຂົ້າໃຈຍາກໜ້ອຍໜຶ່ງ.', th: 'ข่าวการเมืองค่อนข้างเข้าใจยาก', vi: 'Tin tức chính trị hơi khó hiểu.' },
   '민주주의': { ex: '수업에서 민주주의에 대해 배웠어요.', rom: 'sueobeseo minjujuuie daehae baewosseoyo.', lo: 'ຂ້ອຍໄດ້ຮຽນກ່ຽວກັບປະຊາທິປະໄຕໃນຫ້ອງຮຽນ.', th: 'ฉันได้เรียนเรื่องประชาธิปไตยในห้องเรียน', vi: 'Tôi đã học về dân chủ trong giờ học.' },
-  '시민': { ex: '서울 시민은 지하철을 많이 타요.', rom: 'seoul simineun jihacheoreul mani tayo.', lo: 'ພົນລະເມືອງໂຊລຂີ່ລົດໄຟໃຕ້ດິນຫຼາຍ.', th: 'ชาวโซลนั่งรถไฟใต้ดินกันมาก', vi: 'Người dân Seoul đi tàu điện ngầm nhiều.' },
+  '시민': { ex: '서울 시민은 지하철을 많이 타요.', rom: 'seoul simineun jihacheoreul mani tayo.', lo: 'ຊາວໂຊລຂີ່ລົດໄຟໃຕ້ດິນຫຼາຍ.', th: 'ชาวโซลนั่งรถไฟใต้ดินกันมาก', vi: 'Người dân Seoul đi tàu điện ngầm nhiều.' },
   '법': { ex: '한국의 법을 잘 몰라요.', rom: 'hangugui beobeul jal mollayo.', lo: 'ຂ້ອຍບໍ່ຄ່ອຍຮູ້ກົດໝາຍເກົາຫຼີ.', th: 'ฉันไม่ค่อยรู้กฎหมายเกาหลี', vi: 'Tôi không rành luật pháp Hàn Quốc.' },
   '법원': { ex: '법원은 시청 옆에 있어요.', rom: 'beobwoneun sicheong yeope isseoyo.', lo: 'ສານຢູ່ຂ້າງຫ້ອງວ່າການເມືອງ.', th: 'ศาลอยู่ข้างศาลาว่าการ', vi: 'Tòa án ở cạnh tòa thị chính.' },
-  '범죄': { ex: '이 동네는 범죄가 적어요.', rom: 'i dongneneun beomjoega jeogeoyo.', lo: 'ບ້ານນີ້ມີອາຊະຍາກຳໜ້ອຍ.', th: 'ย่านนี้มีอาชญากรรมน้อย', vi: 'Khu phố này ít tội phạm.' },
+  '범죄': { ex: '이 동네는 범죄가 적어요.', rom: 'i dongneneun beomjoega jeogeoyo.', lo: 'ແຖວນີ້ມີອາຊະຍາກຳໜ້ອຍ.', th: 'ย่านนี้มีอาชญากรรมน้อย', vi: 'Khu phố này ít tội phạm.' },
   '권리': { ex: '모든 사람은 배울 권리가 있어요.', rom: 'modeun sarameun baeul gwolliga isseoyo.', lo: 'ທຸກຄົນມີສິດໃນການຮຽນ.', th: 'ทุกคนมีสิทธิ์ที่จะได้เรียน', vi: 'Mọi người đều có quyền được học.' },
   '의무': { ex: '세금을 내는 것은 국민의 의무예요.', rom: 'segeumeul naeneun geoseun gungminui uimuyeyo.', lo: 'ການເສຍພາສີແມ່ນໜ້າທີ່ຂອງປະຊາຊົນ.', th: 'การจ่ายภาษีเป็นหน้าที่ของประชาชน', vi: 'Nộp thuế là nghĩa vụ của công dân.' },
   '자유': { ex: '대학생이 되니까 자유가 생겼어요.', rom: 'daehaksaengi doenikka jayuga saenggyeosseoyo.', lo: 'ພໍເປັນນັກສຶກສາ ຂ້ອຍກໍມີອິດສະລະຫຼາຍຂຶ້ນ.', th: 'พอเป็นนักศึกษา ฉันก็มีอิสระมากขึ้น', vi: 'Lên đại học, tôi được tự do hơn.' },
@@ -307,7 +307,7 @@ export const EX_BASIC_3: ExampleMap = {
     },
   },
   '투자': { ex: '회사가 새 공장에 투자했어요.', rom: 'hoesaga sae gongjange tujahaesseoyo.', lo: 'ບໍລິສັດລົງທຶນໃນໂຮງງານໃໝ່.', th: 'บริษัทลงทุนในโรงงานใหม่', vi: 'Công ty đã đầu tư vào nhà máy mới.' },
-  '사업': { ex: '삼촌은 작은 사업을 해요.', rom: 'samchoneun jageun saeobeul haeyo.', lo: 'ລຸງເຮັດທຸລະກິດນ້ອຍໆ.', th: 'ลุงทำธุรกิจเล็ก ๆ', vi: 'Chú tôi làm kinh doanh nhỏ.' },
+  '사업': { ex: '삼촌은 작은 사업을 해요.', rom: 'samchoneun jageun saeobeul haeyo.', lo: 'ອາວເຮັດທຸລະກິດນ້ອຍໆ.', th: 'ลุงทำธุรกิจเล็ก ๆ', vi: 'Chú tôi làm kinh doanh nhỏ.' },
   '기업': { ex: '큰 기업에서 일하고 싶어요.', rom: 'keun gieobeseo ilhago sipeoyo.', lo: 'ຂ້ອຍຢາກເຮັດວຽກຢູ່ວິສາຫະກິດໃຫຍ່.', th: 'ฉันอยากทำงานในบริษัทใหญ่', vi: 'Tôi muốn làm việc ở doanh nghiệp lớn.' },
   '산업': { ex: '한국은 자동차 산업이 유명해요.', rom: 'hangugeun jadongcha saneobi yumyeonghaeyo.', lo: 'ເກົາຫຼີມີຊື່ສຽງດ້ານອຸດສາຫະກຳລົດໃຫຍ່.', th: 'เกาหลีมีชื่อเสียงด้านอุตสาหกรรมรถยนต์', vi: 'Hàn Quốc nổi tiếng về ngành công nghiệp ô tô.' },
   '농업': { ex: '농업은 날씨의 영향을 많이 받아요.', rom: 'nongeobeun nalssiui yeonghyangeul mani badayo.', lo: 'ກະສິກຳໄດ້ຮັບຜົນກະທົບຈາກອາກາດຫຼາຍ.', th: 'เกษตรกรรมได้รับผลกระทบจากสภาพอากาศมาก', vi: 'Nông nghiệp chịu ảnh hưởng nhiều từ thời tiết.' },
@@ -420,7 +420,7 @@ export const EX_BASIC_3: ExampleMap = {
   '에너지': { ex: '에너지를 아껴 써요.', rom: 'eneojireul akkyeo sseoyo.', lo: 'ພວກເຮົາໃຊ້ພະລັງງານຢ່າງປະຢັດ.', th: 'เราใช้พลังงานอย่างประหยัด', vi: 'Chúng ta sử dụng năng lượng tiết kiệm.' },
   '전기': { ex: '태풍 때문에 전기가 나갔어요.', rom: 'taepung ttaemune jeongiga nagasseoyo.', lo: 'ໄຟຟ້າດັບຍ້ອນພາຍຸ.', th: 'ไฟดับเพราะพายุไต้ฝุ่น', vi: 'Mất điện vì bão.' },
   '석유': { ex: '석유 가격이 올랐어요.', rom: 'seogyu gagyeogi ollasseoyo.', lo: 'ລາຄານ້ຳມັນດິບຂຶ້ນ.', th: 'ราคาน้ำมันดิบขึ้น', vi: 'Giá dầu mỏ đã tăng.' },
-  '태양광': { ex: '지붕에 태양광 패널이 있어요.', rom: 'jibunge taeyanggwang paeneori isseoyo.', lo: 'ມີແຜງພະລັງງານແສງຕາເວັນຢູ່ເທິງຫຼັງຄາ.', th: 'บนหลังคามีแผงพลังงานแสงอาทิตย์', vi: 'Trên mái nhà có tấm pin năng lượng mặt trời.' },
+  '태양광': { ex: '지붕에 태양광 패널이 있어요.', rom: 'jibunge taeyanggwang paeneori isseoyo.', lo: 'ມີແຜງພະລັງງານແສງຕາເວັນຢູ່ເທິງຫຼັງຄາ', th: 'บนหลังคามีแผงพลังงานแสงอาทิตย์', vi: 'Trên mái nhà có tấm pin năng lượng mặt trời.' },
   '우주': { ex: '언젠가 우주에 가 보고 싶어요.', rom: 'eonjenga ujue ga bogo sipeoyo.', lo: 'ມື້ໜຶ່ງຂ້ອຍຢາກໄປອະວະກາດ.', th: 'สักวันฉันอยากไปอวกาศ', vi: 'Một ngày nào đó tôi muốn bay vào vũ trụ.' },
   '행성': { ex: '화성은 붉은 행성이에요.', rom: 'hwaseongeun bulgeun haengseongieyo.', lo: 'ດາວອັງຄານແມ່ນດາວເຄາະສີແດງ.', th: 'ดาวอังคารเป็นดาวเคราะห์สีแดง', vi: 'Sao Hỏa là hành tinh màu đỏ.' },
   '위성': { ex: '위성으로 날씨를 알 수 있어요.', rom: 'wiseongeuro nalssireul al su isseoyo.', lo: 'ເຮົາຮູ້ສະພາບອາກາດໄດ້ດ້ວຍດາວທຽມ.', th: 'เรารู้สภาพอากาศได้จากดาวเทียม', vi: 'Nhờ vệ tinh, chúng ta biết được thời tiết.' },
@@ -455,7 +455,7 @@ export const EX_BASIC_3: ExampleMap = {
   '로봇': { ex: '식당에서 로봇이 음식을 날라요.', rom: 'sikdangeseo robosi eumsigeul nallayo.', lo: 'ຢູ່ຮ້ານອາຫານ ຫຸ່ນຍົນເອົາອາຫານມາເສີບ.', th: 'ที่ร้านอาหาร หุ่นยนต์เสิร์ฟอาหาร', vi: 'Ở nhà hàng, robot mang đồ ăn ra.' },
   '데이터': {
     ex: '컴퓨터에 데이터를 저장했어요.', rom: 'keompyuteoe deiteoreul jeojanghaesseoyo.',
-    lo: 'ຂ້ອຍບັນທຶກດາຕ້າໄວ້ໃນຄອມພິວເຕີ.', th: 'ฉันบันทึกข้อมูลไว้ในคอมพิวเตอร์', vi: 'Tôi đã lưu dữ liệu vào máy tính.',
+    lo: 'ຂ້ອຍບັນທຶກຂໍ້ມູນໄວ້ໃນຄອມພິວເຕີ.', th: 'ฉันบันทึกข้อมูลไว้ในคอมพิวเตอร์', vi: 'Tôi đã lưu dữ liệu vào máy tính.',
     tip: {
       lo: '데이터 ຍັງໝາຍເຖິງອິນເຕີເນັດມືຖື (데이터가 없어요 = ດາຕ້າໝົດ). 정보 = ຂໍ້ມູນຂ່າວສານສຳລັບຄົນ.',
       th: '데이터 ยังหมายถึงเน็ตมือถือ (데이터가 없어요 = เน็ตหมด) ส่วน 정보 = ข้อมูลข่าวสารสำหรับคน',
@@ -695,7 +695,7 @@ export const EX_BASIC_3: ExampleMap = {
   '안전모': { ex: '공장에서는 꼭 안전모를 쓰세요.', rom: 'gongjangeseoneun kkok anjeonmoreul sseuseyo.', lo: 'ຢູ່ໂຮງງານຕ້ອງໃສ່ໝວກກັນກະທົບສະເໝີ.', th: 'ในโรงงานต้องสวมหมวกนิรภัยเสมอ', vi: 'Ở nhà máy nhất định phải đội mũ bảo hộ.' },
   '기계': { ex: '이 기계는 어떻게 써요?', rom: 'i gigyeneun eotteoke sseoyo?', lo: 'ເຄື່ອງຈັກນີ້ໃຊ້ແນວໃດ?', th: 'เครื่องจักรนี้ใช้อย่างไร', vi: 'Cái máy này dùng thế nào?' },
   '박스': { ex: '박스를 여기에 놓으세요.', rom: 'bakseureul yeogie noeuseyo.', lo: 'ວາງກ່ອງໄວ້ບ່ອນນີ້.', th: 'วางกล่องไว้ตรงนี้', vi: 'Hãy đặt thùng ở đây.' },
-  '다쳤어요': { ex: '일하다가 손을 다쳤어요.', rom: 'ilhadaga soneul dachyeosseoyo.', lo: 'ຂ້ອຍບາດເຈັບມືຕອນເຮັດວຽກ.', th: 'ฉันมือบาดเจ็บขณะทำงาน', vi: 'Tôi bị thương ở tay khi đang làm việc.' },
+  '다쳤어요': { ex: '일하다가 손을 다쳤어요.', rom: 'ilhadaga soneul dachyeosseoyo.', lo: 'ມືຂ້ອຍບາດເຈັບຕອນເຮັດວຽກ.', th: 'ฉันมือบาดเจ็บขณะทำงาน', vi: 'Tôi bị thương ở tay khi đang làm việc.' },
   '끝났어요': { ex: '오늘 일이 다 끝났어요.', rom: 'oneul iri da kkeunnasseoyo.', lo: 'ວຽກມື້ນີ້ສຳເລັດໝົດແລ້ວ.', th: 'งานวันนี้เสร็จหมดแล้ว', vi: 'Công việc hôm nay xong hết rồi.' },
   '몇 시예요?': { ex: '지금 몇 시예요?', rom: 'jigeum myeot siyeyo?', lo: 'ດຽວນີ້ຈັກໂມງແລ້ວ?', th: 'ตอนนี้กี่โมงแล้ว', vi: 'Bây giờ là mấy giờ rồi?' },
 
@@ -746,7 +746,7 @@ export const EX_BASIC_3: ExampleMap = {
   '읽어요': { ex: '매일 밤 책을 읽어요.', rom: 'maeil bam chaegeul ilgeoyo.', lo: 'ຂ້ອຍອ່ານປຶ້ມທຸກຄືນ.', th: 'ฉันอ่านหนังสือทุกคืน', vi: 'Tối nào tôi cũng đọc sách.' },
   '써요': {
     ex: '공책에 이름을 써요.', rom: 'gongchaege ireumeul sseoyo.',
-    lo: 'ຂ້ອຍຂຽນຊື່ໃສ່ປຶ້ມ.', th: 'ฉันเขียนชื่อลงในสมุด', vi: 'Tôi viết tên vào vở.',
+    lo: 'ຂ້ອຍຂຽນຊື່ໃສ່ປຶ້ມຂຽນ.', th: 'ฉันเขียนชื่อลงในสมุด', vi: 'Tôi viết tên vào vở.',
     tip: {
       lo: '써요 (쓰다) ມີຫຼາຍຄວາມໝາຍ: ຂຽນ, ໃຊ້, ໃສ່ (ໝວກ, ແວ່ນ, ໜ້າກາກ), ຂົມ.',
       th: '써요 (쓰다) มีหลายความหมาย: เขียน, ใช้, สวม (หมวก แว่น หน้ากาก), ขม',
@@ -902,7 +902,7 @@ export const EX_BASIC_3: ExampleMap = {
   '맛있게 드세요': { ex: '자, 맛있게 드세요.', rom: 'ja, masitge deuseyo.', lo: 'ເຊີນ, ກິນໃຫ້ແຊບເດີ.', th: 'เชิญทานให้อร่อยนะ', vi: 'Nào, chúc ngon miệng!' },
   '조심히 가요': {
     ex: '밤길 조심히 가요.', rom: 'bamgil josimhi gayo.',
-    lo: 'ກາງຄືນແລ້ວ ເດີນທາງປອດໄພເດີ.', th: 'กลางคืนแล้ว เดินทางปลอดภัยนะ', vi: 'Trời tối rồi, đi đường cẩn thận nhé.',
+    lo: 'ກາງຄືນແລ້ວ ໄປດີໆ ລະວັງແດ່ເດີ.', th: 'กลางคืนแล้ว เดินทางปลอดภัยนะ', vi: 'Trời tối rồi, đi đường cẩn thận nhé.',
     tip: {
       lo: 'ໃຊ້ຕອນລາກັນ; ກັບຜູ້ໃຫຍ່ໃຊ້ 조심히 가세요. ສ່ວນ 조심하세요 = ລະວັງ (ເຕືອນໄພ).',
       th: 'ใช้ตอนบอกลา กับผู้ใหญ่ใช้ 조심히 가세요 ส่วน 조심하세요 = ระวัง (เตือนภัย)',

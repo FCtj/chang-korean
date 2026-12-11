@@ -57,7 +57,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '카드 결제': {
     ex: '카드 결제 도와드릴게요.',
     rom: 'kadeu gyeolje dowadeurilgeyo.',
-    lo: 'ຂ້ອຍຈະຊ່ວຍທ່ານຈ່າຍດ້ວຍບັດ.',
+    lo: 'ຂ້ອຍຈະຄິດເງິນຜ່ານບັດໃຫ້ເດີ້.',
     th: 'จะดำเนินการจ่ายด้วยบัตรให้นะ',
     vi: 'Tôi sẽ thanh toán bằng thẻ cho quý khách.',
     mn: 'Картаар төлөхөд тань туслъя.',
@@ -100,7 +100,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '현금영수증': {
     ex: '현금영수증 해 드릴까요?',
     rom: 'hyeongeum yeongsujeung hae deurilkkayo?',
-    lo: 'ຈະເອົາໃບບິນເງິນສົດ (ສຳລັບຫຼຸດພາສີ) ບໍ່?',
+    lo: 'ຈະເອົາໃບຮັບເງິນສົດ (ສຳລັບຫັກພາສີ) ບໍ່?',
     th: 'จะออกใบเสร็จเงินสดให้ไหม',
     vi: 'Tôi xuất hóa đơn tiền mặt cho quý khách nhé?',
     mn: 'Бэлэн мөнгөний баримт гаргаж өгөх үү?',
@@ -236,7 +236,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '지폐': {
     ex: '지폐는 종류별로 정리해요.',
     rom: 'jipyeneun jongnyubyeollo jeongnihaeyo.',
-    lo: 'ຂ້ອຍຈັດທະນະບັດແຍກຕາມປະເພດ.',
+    lo: 'ຂ້ອຍຈັດເງິນເຈ້ຍແຍກຕາມປະເພດ.',
     th: 'จัดธนบัตรแยกตามชนิด',
     vi: 'Tôi sắp xếp tiền giấy theo từng mệnh giá.',
     mn: 'Цаасан мөнгийг дэвсгэртээр нь ангилж цэгцэлнэ.',
@@ -389,7 +389,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '냉동': {
     ex: '아이스크림은 냉동고에 넣어요.',
     rom: 'aiseukeurimeun naengdonggoe neoeoyo.',
-    lo: 'ໄອສະກຣີມ ໃສ່ໄວ້ໃນຕູ້ແຊ່ແຂງ.',
+    lo: 'ກະແລ້ມ ໃສ່ໄວ້ໃນຕູ້ແຊ່ແຂງ.',
     th: 'ไอศกรีมใส่ไว้ในตู้แช่แข็ง',
     vi: 'Kem thì cho vào tủ đông.',
     mn: 'Зайрмагийг хөлдөөгчид хийнэ.',
@@ -583,7 +583,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '카푸치노': {
     ex: '카푸치노는 우유 거품이 많아요.',
     rom: 'kapuchinoneun uyu geopumi manayo.',
-    lo: 'ກາປູຊີໂນມີຟອງນົມຫຼາຍ.',
+    lo: 'ຄາປູຊິໂນ່ມີຟອງນົມຫຼາຍ.',
     th: 'คาปูชิโน่มีฟองนมเยอะ',
     vi: 'Cappuccino có nhiều bọt sữa.',
     mn: 'Капучино их сүүн хөөстэй.',
@@ -689,7 +689,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '시럽': {
     ex: '시럽은 몇 번 넣어 드릴까요?',
     rom: 'sireobeun myeot beon neoeo deurilkkayo?',
-    lo: 'ຈະໃສ່ໄຊຣັບໃຫ້ຈັກເທື່ອ?',
+    lo: 'ຈະໃສ່ນ້ຳເຊື່ອມໃຫ້ຈັກເທື່ອ?',
     th: 'จะใส่ไซรัปให้กี่ปั๊ม',
     vi: 'Quý khách muốn cho mấy lần bơm si-rô ạ?',
     mn: 'Сиропыг хэдэн удаа хийх вэ?',
@@ -698,7 +698,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '휘핑크림': {
     ex: '휘핑크림 올려 드릴까요?',
     rom: 'hwipingkeurim ollyeo deurilkkayo?',
-    lo: 'ຈະໃສ່ວິບຄຣີມໃສ່ເທິງບໍ່?',
+    lo: 'ຈະໃສ່ວິບຄຣີມຢູ່ເທິງໃຫ້ບໍ່?',
     th: 'จะใส่วิปครีมด้านบนไหม',
     vi: 'Quý khách có muốn thêm kem tươi lên trên không ạ?',
     mn: 'Дээр нь ташуурдсан цөцгий тавих уу?',
@@ -734,7 +734,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '텀블러': {
     ex: '텀블러를 가져오면 할인돼요.',
     rom: 'teombeulleoreul gajyeoomyeon harindwaeyo.',
-    lo: 'ຖ້າເອົາແກ້ວທຳເບີມາເອງ ຈະໄດ້ຮັບສ່ວນຫຼຸດ.',
+    lo: 'ຖ້າເອົາກະບອກນ້ຳສ່ວນຕົວມາເອງ ຈະໄດ້ຮັບສ່ວນຫຼຸດ.',
     th: 'ถ้านำแก้วทัมเบลอร์มาเองจะได้ส่วนลด',
     vi: 'Nếu mang bình giữ nhiệt theo thì được giảm giá.',
     mn: 'Өөрийн термос аяга авчирвал хөнгөлөлт эдэлнэ.',
@@ -743,7 +743,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '키오스크': {
     ex: '주문은 키오스크에서 해 주세요.',
     rom: 'jumuneun kioseukeueseo hae juseyo.',
-    lo: 'ກະລຸນາສັ່ງຢູ່ຕູ້ຄີອອສ.',
+    lo: 'ກະລຸນາສັ່ງຢູ່ຕູ້ສັ່ງເອງ.',
     th: 'กรุณาสั่งที่ตู้คีออสก์',
     vi: 'Vui lòng gọi món ở máy kiosk.',
     mn: 'Захиалгаа киоскоос өгнө үү.',
@@ -817,7 +817,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '탬핑': {
     ex: '탬핑은 고르게 꾹 눌러야 해요.',
     rom: 'taempingeun goreuge kkuk nulleoya haeyo.',
-    lo: 'ການແທັມຕ້ອງກົດໃຫ້ແໜ້ນ ແລະ ສະເໝີກັນ.',
+    lo: 'ການກົດອັດຜົງກາເຟ ຕ້ອງກົດໃຫ້ແໜ້ນ ແລະ ສະເໝີກັນ.',
     th: 'การแทมป์ต้องกดให้แน่นและเรียบเสมอกัน',
     vi: 'Khi nén cà phê phải ấn mạnh và đều tay.',
     mn: 'Тампинг хийхдээ жигд, хүчтэй дарах хэрэгтэй.',
@@ -835,7 +835,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '스팀 피처': {
     ex: '스팀 피처에 우유를 반만 부어요.',
     rom: 'seutim picheoe uyureul banman bueoyo.',
-    lo: 'ເທນົມໃສ່ພິດເຊີສະຕີມພຽງເຄິ່ງດຽວ.',
+    lo: 'ເທນົມໃສ່ເຫຍືອກສະຕີມພຽງເຄິ່ງດຽວ.',
     th: 'เทนมใส่พิทเชอร์สตีมแค่ครึ่งเดียว',
     vi: 'Rót sữa vào ca đánh sữa chỉ một nửa thôi.',
     mn: 'Сүү хөөсрүүлэх саванд сүүг хагасыг нь л хийнэ.',
@@ -1072,7 +1072,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '송장': {
     ex: '송장에 받는 분 주소를 써 주세요.',
     rom: 'songjange banneun bun jusoreul sseo juseyo.',
-    lo: 'ກະລຸນາຂຽນທີ່ຢູ່ຂອງຜູ້ຮັບໃສ່ໃບນຳສົ່ງ.',
+    lo: 'ກະລຸນາຂຽນທີ່ຢູ່ຂອງຜູ້ຮັບໃສ່ໃບສົ່ງພັດສະດຸ.',
     th: 'กรุณาเขียนที่อยู่ผู้รับลงในใบนำส่งพัสดุ',
     vi: 'Vui lòng ghi địa chỉ người nhận vào phiếu gửi hàng.',
     mn: 'Илгээмжийн хуудсанд хүлээн авагчийн хаягийг бичнэ үү.',
@@ -1117,7 +1117,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '미성년자': {
     ex: '미성년자에게 담배를 팔면 안 돼요.',
     rom: 'miseongnyeonjaege dambaereul palmyeon an dwaeyo.',
-    lo: 'ຫ້າມຂາຍຢາສູບໃຫ້ຜູ້ທີ່ຍັງບໍ່ບັນລຸນິຕິພາວະ.',
+    lo: 'ຫ້າມຂາຍຢາສູບໃຫ້ຜູ້ທີ່ອາຍຸບໍ່ຮອດເກນ.',
     th: 'ห้ามขายบุหรี่ให้ผู้เยาว์',
     vi: 'Không được bán thuốc lá cho người chưa thành niên.',
     mn: 'Насанд хүрээгүй хүнд тамхи зарж болохгүй.',
@@ -1142,7 +1142,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '담배': {
     ex: '담배는 몇 번으로 드릴까요?',
     rom: 'dambaeneun myeot beoneuro deurilkkayo?',
-    lo: 'ຢາສູບ ເອົາເບີໃດ?',
+    lo: 'ຢາສູບ ເອົາເບີໃດເຈົ້າ?',
     th: 'บุหรี่เอาเบอร์ไหน',
     vi: 'Thuốc lá quý khách lấy số mấy ạ?',
     mn: 'Тамхи хэдэн дугаартайг нь өгөх вэ?',
@@ -1158,7 +1158,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '전자레인지': {
     ex: '전자레인지는 셀프로 이용해 주세요.',
     rom: 'jeonjareinjineun selpeuro iyonghae juseyo.',
-    lo: 'ກະລຸນາໃຊ້ໄມໂຄເວຟດ້ວຍຕົນເອງ.',
+    lo: 'ກະລຸນາໃຊ້ເຕົາໄມໂຄເວບດ້ວຍຕົນເອງ.',
     th: 'กรุณาใช้ไมโครเวฟด้วยตัวเอง',
     vi: 'Quý khách vui lòng tự sử dụng lò vi sóng.',
     mn: 'Богино долгионы зуухыг өөрөө ашиглана уу.',
@@ -1176,7 +1176,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '나무젓가락': {
     ex: '나무젓가락 몇 개 드릴까요?',
     rom: 'namujeotgarak myeot gae deurilkkayo?',
-    lo: 'ຈະເອົາໄມ້ຖູ່ຈັກຄູ່?',
+    lo: 'ຈະເອົາໄມ້ທູ່ຈັກຄູ່?',
     th: 'จะเอาตะเกียบไม้กี่คู่',
     vi: 'Quý khách lấy mấy đôi đũa gỗ ạ?',
     mn: 'Модон савх хэдэн хос өгөх вэ?',
@@ -1185,7 +1185,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '분실물': {
     ex: '분실물은 카운터에서 보관하고 있어요.',
     rom: 'bunsilmureun kaunteoeseo bogwanhago isseoyo.',
-    lo: 'ຂອງເສຍ ພວກເຮົາເກັບໄວ້ຢູ່ເຄົາເຕີ.',
+    lo: 'ຂອງທີ່ມີຄົນລືມໄວ້ ພວກເຮົາເກັບໄວ້ຢູ່ເຄົາເຕີ.',
     th: 'ของหายเราเก็บไว้ที่เคาน์เตอร์',
     vi: 'Đồ thất lạc được chúng tôi giữ ở quầy.',
     mn: 'Гээгдсэн эд зүйлсийг лангуун дээр хадгалж байгаа.',
@@ -1495,7 +1495,7 @@ export const EX_JOB_STORE: ExampleMap = {
   '재활용': {
     ex: '페트병은 재활용으로 따로 버려요.',
     rom: 'peteubyeongeun jaehwaryongeuro ttaro beoryeoyo.',
-    lo: 'ຂວດພລາສຕິກ ແຍກຖິ້ມເປັນຂີ້ເຫຍື້ອຣີໄຊເຄິນ.',
+    lo: 'ຂວດພລາສຕິກ ແຍກຖິ້ມໄວ້ເປັນຂີ້ເຫຍື້ອທີ່ນຳກັບມາໃຊ້ໃໝ່ໄດ້.',
     th: 'ขวดพลาสติกแยกทิ้งเป็นขยะรีไซเคิล',
     vi: 'Chai nhựa thì bỏ riêng vào rác tái chế.',
     mn: 'Хуванцар савыг дахин боловсруулах хогт тусад нь хаяна.',

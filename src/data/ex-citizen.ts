@@ -408,7 +408,7 @@ export const EX_CITIZEN: ExampleMap = {
   '계약': {
     ex: '집을 계약할 때는 내용을 꼼꼼히 확인해요.',
     rom: 'jibeul gyeyakal ttaeneun naeyongeul kkomkkomhi hwaginhaeyo.',
-    lo: 'ເວລາເຊັນສັນຍາເຊົ່າເຮືອນ ຕ້ອງກວດເບິ່ງເນື້ອໃນໃຫ້ລະອຽດ',
+    lo: 'ເວລາເຊັນສັນຍາເຮືອນ ຕ້ອງກວດເບິ່ງເນື້ອໃນໃຫ້ລະອຽດ',
     th: 'เวลาทำสัญญาเช่าบ้าน ต้องตรวจดูรายละเอียดให้ถี่ถ้วน',
     vi: 'Khi ký hợp đồng nhà, hãy kiểm tra kỹ nội dung.',
   },
@@ -639,7 +639,7 @@ export const EX_CITIZEN: ExampleMap = {
   '광역시': {
     ex: '부산과 대구는 광역시예요.',
     rom: 'busangwa daeguneun gwangyeoksiyeyo.',
-    lo: 'ປູຊານ ແລະ ແທກູ ແມ່ນນະຄອນໃຫຍ່ (광역시)',
+    lo: 'ປູຊານ ແລະ ແທກູ ແມ່ນນະຄອນໃຫຍ່ຂັ້ນແຂວງ',
     th: 'ปูซานและแทกูเป็นมหานคร (광역시)',
     vi: 'Busan và Daegu là thành phố trực thuộc trung ương.',
     tip: {
@@ -789,7 +789,7 @@ export const EX_CITIZEN: ExampleMap = {
   '저축': {
     ex: '매달 월급의 일부를 저축해요.',
     rom: 'maedal wolgeubui ilbureul jeochukaeyo.',
-    lo: 'ຂ້ອຍເກັບເງິນສ່ວນໜຶ່ງຈາກເງິນເດືອນທຸກເດືອນ',
+    lo: 'ຂ້ອຍທ້ອນເງິນສ່ວນໜຶ່ງຈາກເງິນເດືອນໄວ້ທຸກເດືອນ',
     th: 'ฉันออมเงินส่วนหนึ่งจากเงินเดือนทุกเดือน',
     vi: 'Hằng tháng tôi tiết kiệm một phần tiền lương.',
   },

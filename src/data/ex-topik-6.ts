@@ -70,7 +70,7 @@ export const EX_TOPIK_6: ExampleMap = {
   누진세: {
     ex: '누진세는 소득이 많을수록 세율이 높아져요.',
     rom: 'nujinseneun sodeugi maneulsurok seyuri nopajyeoyo.',
-    lo: 'ພາສີອັດຕາກ້າວໜ້າ: ຍິ່ງມີລາຍໄດ້ຫຼາຍ ອັດຕາພາສີກໍຍິ່ງສູງ',
+    lo: 'ອາກອນອັດຕາກ້າວໜ້າ ແມ່ນຍິ່ງມີລາຍໄດ້ຫຼາຍ ອັດຕາອາກອນກໍຍິ່ງສູງ',
     th: 'ภาษีอัตราก้าวหน้า ยิ่งมีรายได้มาก อัตราภาษีก็ยิ่งสูง',
     vi: 'Với thuế lũy tiến, thu nhập càng cao thì thuế suất càng cao.',
     mn: 'Шатлалт татварт орлого их байх тусам татварын хувь өндөр болдог.',
@@ -78,7 +78,7 @@ export const EX_TOPIK_6: ExampleMap = {
   세수: {
     ex: '경기가 나빠지면 세수가 줄어요.',
     rom: 'gyeonggiga nappajimyeon sesuga jureoyo.',
-    lo: 'ເມື່ອເສດຖະກິດບໍ່ດີ ລາຍຮັບຈາກພາສີກໍຫຼຸດລົງ',
+    lo: 'ເມື່ອເສດຖະກິດບໍ່ດີ ລາຍຮັບຈາກອາກອນກໍຫຼຸດລົງ',
     th: 'เมื่อเศรษฐกิจแย่ลง รายได้จากภาษีก็ลดลง',
     vi: 'Khi kinh tế đi xuống, nguồn thu thuế sẽ giảm.',
     mn: 'Эдийн засаг муудвал татварын орлого буурна.',
@@ -92,7 +92,7 @@ export const EX_TOPIK_6: ExampleMap = {
   감세: {
     ex: '정부는 중소기업을 위한 감세를 추진했어요.',
     rom: 'jeongbuneun jungsogieobeul wihan gamsereul chujinhaesseoyo.',
-    lo: 'ລັດຖະບານຊຸກຍູ້ການຫຼຸດພາສີໃຫ້ວິສາຫະກິດຂະໜາດກາງ ແລະ ນ້ອຍ',
+    lo: 'ລັດຖະບານຊຸກຍູ້ການຫຼຸດອາກອນໃຫ້ວິສາຫະກິດຂະໜາດກາງ ແລະ ນ້ອຍ',
     th: 'รัฐบาลผลักดันการลดภาษีเพื่อธุรกิจขนาดกลางและขนาดย่อม',
     vi: 'Chính phủ đã thúc đẩy giảm thuế cho các doanh nghiệp vừa và nhỏ.',
     mn: 'Засгийн газар жижиг, дунд үйлдвэрүүдийн татварыг бууруулахыг санаачилсан.',
@@ -106,7 +106,7 @@ export const EX_TOPIK_6: ExampleMap = {
   증세: {
     ex: '복지를 늘리려면 증세가 불가피하다는 의견도 있어요.',
     rom: 'bokjireul neulliryeomyeon jeungsega bulgapihadaneun uigyeondo isseoyo.',
-    lo: 'ບາງຄົນເຫັນວ່າ ຖ້າຢາກເພີ່ມສະຫວັດດີການ ກໍຈຳເປັນຕ້ອງເພີ່ມພາສີ',
+    lo: 'ບາງຄົນເຫັນວ່າ ຖ້າຢາກເພີ່ມສະຫວັດດີການ ກໍຈຳເປັນຕ້ອງເພີ່ມອາກອນ',
     th: 'บางคนเห็นว่าถ้าจะเพิ่มสวัสดิการ การขึ้นภาษีเป็นสิ่งที่เลี่ยงไม่ได้',
     vi: 'Cũng có ý kiến cho rằng muốn tăng phúc lợi thì không tránh khỏi tăng thuế.',
     mn: 'Халамжийг нэмэгдүүлэхийн тулд татвар нэмэх нь зайлшгүй гэсэн санал ч бий.',
@@ -114,7 +114,7 @@ export const EX_TOPIK_6: ExampleMap = {
   재분배: {
     ex: '세금은 소득 재분배 기능을 해요.',
     rom: 'segeumeun sodeuk jaebunbae gineungeul haeyo.',
-    lo: 'ພາສີມີໜ້າທີ່ແບ່ງປັນລາຍໄດ້ຄືນໃໝ່',
+    lo: 'ອາກອນມີໜ້າທີ່ແບ່ງປັນລາຍໄດ້ຄືນໃໝ່',
     th: 'ภาษีทำหน้าที่กระจายรายได้ใหม่',
     vi: 'Thuế có chức năng tái phân phối thu nhập.',
     mn: 'Татвар орлогыг дахин хуваарилах үүрэгтэй.',
@@ -267,7 +267,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '맞춤형 아기': {
     ex: '맞춤형 아기는 심각한 윤리 문제를 낳아요.',
     rom: 'matchumhyeong agineun simgakan yulli munjereul naayo.',
-    lo: 'ເດັກທີ່ອອກແບບພັນທຸກຳ ສ້າງບັນຫາທາງສິນທຳຢ່າງຮ້າຍແຮງ',
+    lo: 'ເດັກທີ່ຖືກອອກແບບພັນທຸກຳ ສ້າງບັນຫາທາງສິນທຳຢ່າງຮ້າຍແຮງ',
     th: 'ทารกออกแบบได้ก่อให้เกิดปัญหาทางจริยธรรมร้ายแรง',
     vi: 'Em bé thiết kế gây ra những vấn đề đạo đức nghiêm trọng.',
     mn: 'Генийг нь сонгосон хүүхэд ноцтой ёс зүйн асуудал үүсгэдэг.',
@@ -291,7 +291,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '윤리적 딜레마': {
     ex: '자율 주행차는 사고 순간 윤리적 딜레마에 빠져요.',
     rom: 'jayul juhaengchaneun sago sungan yullijeok dillemae ppajyeoyo.',
-    lo: 'ລົດຂັບເອງຕົກຢູ່ໃນທາງຕັນທາງສິນທຳ ໃນເວລາເກີດອຸບັດຕິເຫດ',
+    lo: 'ລົດຂັບເອງຕົກຢູ່ໃນສະພາບຫຍຸ້ງຍາກໃນການເລືອກທາງສິນທຳ ໃນເວລາເກີດອຸບັດຕິເຫດ',
     th: 'รถยนต์ไร้คนขับต้องเผชิญภาวะกลืนไม่เข้าคายไม่ออกทางจริยธรรมในวินาทีที่เกิดอุบัติเหตุ',
     vi: 'Xe tự lái rơi vào tình huống khó xử về đạo đức vào lúc xảy ra tai nạn.',
     mn: 'Өөрөө явдаг машин осолдох агшинд ёс зүйн хүнд сонголттой тулгардаг.',
@@ -532,7 +532,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '구속 영장': {
     ex: '법원은 도주 우려가 있다며 구속 영장을 발부했어요.',
     rom: 'beobwoneun doju uryeoga itdamyeo gusok yeongjangeul balbuhaesseoyo.',
-    lo: 'ສານອອກໝາຍຈັບ ເພາະຢ້ານວ່າຈະໜີ',
+    lo: 'ສານອອກໝາຍຄຸມຂັງ ເພາະຢ້ານວ່າຈະໜີ',
     th: 'ศาลออกหมายจับเพราะเกรงว่าจะหลบหนี',
     vi: 'Tòa án đã ra lệnh bắt giam vì lo ngại nghi phạm bỏ trốn.',
     mn: 'Шүүх оргон зайлж болзошгүй гэж үзээд баривчлах захирамж гаргасан.',
@@ -616,7 +616,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '집행 유예': {
     ex: '그는 징역형에 집행 유예를 선고받았어요.',
     rom: 'geuneun jingyeokyeonge jipaeng yuyereul seongobadasseoyo.',
-    lo: 'ລາວຖືກຕັດສິນຈຳຄຸກ ແຕ່ໄດ້ຮອການລົງໂທດ',
+    lo: 'ລາວຖືກຕັດສິນຈຳຄຸກ ແຕ່ໃຫ້ໂຈະການລົງໂທດໄວ້',
     th: 'เขาถูกตัดสินจำคุกแต่ให้รอลงอาญา',
     vi: 'Anh ta bị tuyên án tù nhưng được hưởng án treo.',
     mn: 'Тэр хорих ял авсан ч тэнссэн ял болсон.',
@@ -791,7 +791,7 @@ export const EX_TOPIK_6: ExampleMap = {
   알레고리: {
     ex: '그 동화는 권력에 대한 알레고리로 읽혀요.',
     rom: 'geu donghwaneun gwollyeoge daehan allegoriro ilkyeoyo.',
-    lo: 'ນິທານເລື່ອງນັ້ນຖືກອ່ານເປັນນິທານອຸປະມາກ່ຽວກັບອຳນາດ',
+    lo: 'ນິທານເລື່ອງນັ້ນຖືກຕີຄວາມວ່າເປັນເລື່ອງອຸປະມາກ່ຽວກັບອຳນາດ',
     th: 'นิทานเรื่องนั้นถูกตีความว่าเป็นอุปมานิทัศน์เกี่ยวกับอำนาจ',
     vi: 'Câu chuyện cổ tích đó được đọc như một phúng dụ về quyền lực.',
     mn: 'Тэр үлгэрийг эрх мэдлийн тухай ёгт зүйрлэл гэж уншдаг.',
@@ -813,7 +813,7 @@ export const EX_TOPIK_6: ExampleMap = {
   클리셰: {
     ex: '기억 상실은 드라마의 흔한 클리셰예요.',
     rom: 'gieok sangsireun deuramaui heunhan keullisyeyeyo.',
-    lo: 'ການສູນເສຍຄວາມຊົງຈຳ ເປັນສູດສຳເລັດທີ່ໃຊ້ຊ້ຳໃນລະຄອນ',
+    lo: 'ການສູນເສຍຄວາມຊົງຈຳ ເປັນສູດເກົ່າທີ່ລະຄອນມັກໃຊ້ຈົນຊ້ຳຊາກ',
     th: 'การสูญเสียความทรงจำเป็นคลิเชที่พบบ่อยในละคร',
     vi: 'Mất trí nhớ là một lối mòn quen thuộc của phim truyền hình.',
     mn: 'Ой санамжаа алдах нь олон ангит киноны түгээмэл клише.',
@@ -1128,7 +1128,7 @@ export const EX_TOPIK_6: ExampleMap = {
   편협하다: {
     ex: '편협한 시각으로는 문제를 해결할 수 없어요.',
     rom: 'pyeonhyeopan sigageuroneun munjereul haegyeolhal su eopseoyo.',
-    lo: 'ດ້ວຍມຸມມອງທີ່ໃຈແຄບ ແກ້ບັນຫາບໍ່ໄດ້',
+    lo: 'ດ້ວຍມຸມມອງທີ່ຄັບແຄບ ແກ້ບັນຫາບໍ່ໄດ້',
     th: 'มุมมองที่ใจแคบไม่สามารถแก้ปัญหาได้',
     vi: 'Với cái nhìn hẹp hòi thì không thể giải quyết vấn đề.',
     mn: 'Явцуу үзлээр асуудлыг шийдэж чадахгүй.',
@@ -1396,7 +1396,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '쐐기를 박다': {
     ex: '후반에 터진 추가 골이 승리에 쐐기를 박았어요.',
     rom: 'hubane teojin chuga gori seungnie sswaegireul bagasseoyo.',
-    lo: 'ປະຕູທີ່ຍິງເພີ່ມໃນເຄິ່ງຫຼັງ ເປັນການປິດທາງໃຫ້ຊະນະແນ່ນອນ',
+    lo: 'ປະຕູທີ່ຍິງເພີ່ມໃນເຄິ່ງຫຼັງ ໄດ້ຕອກຢ້ຳໄຊຊະນະໃຫ້ແນ່ນອນ',
     th: 'ประตูที่ยิงเพิ่มในครึ่งหลังเป็นการปิดฉากชัยชนะอย่างเด็ดขาด',
     vi: 'Bàn thắng thêm ở hiệp hai đã chốt hạ chiến thắng.',
     mn: 'Хоёрдугаар хагаст оруулсан нэмэлт гоол ялалтыг эцэслэн баталгаажуулсан.',
@@ -1512,7 +1512,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '고배를 마시다': {
     ex: '그는 두 번이나 시험에서 고배를 마셨어요.',
     rom: 'geuneun du beonina siheomeseo gobaereul masyeosseoyo.',
-    lo: 'ລາວພົບຄວາມພ່າຍແພ້ໃນການສອບເສັງມາແລ້ວເຖິງສອງເທື່ອ',
+    lo: 'ລາວພົບຄວາມລົ້ມເຫຼວໃນການສອບເສັງມາແລ້ວເຖິງສອງເທື່ອ',
     th: 'เขาพบกับความพ่ายแพ้ในการสอบมาแล้วถึงสองครั้ง',
     vi: 'Anh ấy đã hai lần nếm trái đắng trong kỳ thi.',
     mn: 'Тэр шалгалтад хоёр ч удаа бүтэлгүйтлийн гашууныг амссан.',
@@ -1590,7 +1590,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '잔뼈가 굵다': {
     ex: '그는 이 업계에서 잔뼈가 굵은 전문가예요.',
     rom: 'geuneun i eopgyeeseo janppyeoga gulgeun jeonmungayeyo.',
-    lo: 'ລາວເປັນຜູ້ຊ່ຽວຊານທີ່ມີປະສົບການໃນວົງການນີ້ມາແຕ່ນ້ອຍ',
+    lo: 'ລາວເປັນຜູ້ຊ່ຽວຊານທີ່ມີປະສົບການຍາວນານໃນວົງການນີ້',
     th: 'เขาเป็นผู้เชี่ยวชาญที่คร่ำหวอดในวงการนี้มานาน',
     vi: 'Anh ấy là chuyên gia dày dạn kinh nghiệm trong ngành này.',
     mn: 'Тэр бол энэ салбартаа туршлагажсан мэргэжилтэн.',
@@ -1606,7 +1606,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '일침을 가하다': {
     ex: '교수는 표절 관행에 일침을 가했어요.',
     rom: 'gyosuneun pyojeol gwanhaenge ilchimeul gahaesseoyo.',
-    lo: 'ອາຈານຕຳໜິຢ່າງແຫຼມຄົມ ຕໍ່ການລັກຜົນງານທີ່ກາຍເປັນນິໄສ',
+    lo: 'ອາຈານຕຳໜິຢ່າງແຫຼມຄົມ ຕໍ່ການລອກຜົນງານທີ່ເຮັດກັນຈົນເປັນເລື່ອງປົກກະຕິ',
     th: 'ศาสตราจารย์ติติงอย่างเจ็บแสบต่อการลอกเลียนผลงานที่ทำกันจนเคยชิน',
     vi: 'Vị giáo sư đã chỉ trích sắc bén thói đạo văn.',
     mn: 'Профессор хулгайн бүтээл хийдэг муу зуршлыг хурц үгээр шүүмжилсэн.',
@@ -1825,7 +1825,7 @@ export const EX_TOPIK_6: ExampleMap = {
   '김칫국부터 마시다': {
     ex: '합격 발표도 안 났는데 김칫국부터 마시지 마세요.',
     rom: 'hapgyeok balpyodo an nanneunde gimchitgukbuteo masiji maseyo.',
-    lo: 'ຍັງບໍ່ທັນປະກາດຜົນສອບເສັງເລີຍ ຢ່າຫາກໍນັບໄກ່ກ່ອນໄຂ່ຟັກ',
+    lo: 'ຍັງບໍ່ທັນປະກາດຜົນເສັງເທື່ອ ຢ່າເພີ່ງນັບໄກ່ກ່ອນໄຂ່ຟັກ',
     th: 'ยังไม่ประกาศผลสอบเลย อย่าเพิ่งนับไก่ก่อนไข่ฟัก',
     vi: 'Chưa công bố kết quả mà, đừng vội chưa đỗ ông nghè đã đe hàng tổng.',
     mn: 'Шалгалтын дүн гараагүй байхад туулай гүйцээгүй байж тогоо өлгөх хэрэггүй.',

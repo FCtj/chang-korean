@@ -61,7 +61,7 @@ export const EX_TOPIK_5: ExampleMap = {
   서사: {
     ex: '이 영화는 서사가 탄탄해서 몰입감이 높다.',
     rom: 'i yeonghwaneun seosaga tantanhaeseo moripgami nopda.',
-    lo: 'ຮູບເງົາເລື່ອງນີ້ມີການເລົ່າເລື່ອງທີ່ແໜ້ນ ເບິ່ງແລ້ວອິນຫຼາຍ',
+    lo: 'ຮູບເງົາເລື່ອງນີ້ມີການເລົ່າເລື່ອງທີ່ແໜ້ນ ເບິ່ງແລ້ວດຶງດູດໃຈຫຼາຍ',
     th: 'หนังเรื่องนี้มีการเล่าเรื่องที่แน่น จึงดูแล้วอินมาก',
     vi: 'Bộ phim này có phần tự sự chặt chẽ nên rất cuốn hút.',
     mn: 'Энэ киноны өгүүлэмж нягт тул их татагдам.',
@@ -213,7 +213,7 @@ export const EX_TOPIK_5: ExampleMap = {
   원근법: {
     ex: '원근법을 쓰면 그림에 깊이감이 생긴다.',
     rom: 'wongeunbeobeul sseumyeon geurime gipigami saengginda.',
-    lo: 'ຖ້າໃຊ້ເທັກນິກໃກ້-ໄກ ພາບຈະມີຄວາມເລິກ',
+    lo: 'ຖ້າໃຊ້ເຕັກນິກໃກ້-ໄກ ພາບຈະມີຄວາມເລິກ',
     th: 'ถ้าใช้ทัศนียภาพ (เทคนิคใกล้-ไกล) ภาพจะดูมีมิติลึก',
     vi: 'Dùng luật xa gần sẽ tạo chiều sâu cho bức tranh.',
     mn: 'Алс ойрын харьцааг ашиглавал зурагт гүн гарна.',
@@ -549,7 +549,7 @@ export const EX_TOPIK_5: ExampleMap = {
   '임금 동결': {
     ex: '회사는 경영난으로 임금 동결을 발표했다.',
     rom: 'hoesaneun gyeongyeongnaneuro imgeum donggyeoreul balpyohaetda.',
-    lo: 'ບໍລິສັດປະກາດແຊ່ແຂງຄ່າຈ້າງຍ້ອນຄວາມຫຍຸ້ງຍາກໃນການບໍລິຫານ',
+    lo: 'ຍ້ອນທຸລະກິດຫຍຸ້ງຍາກ ບໍລິສັດຈຶ່ງປະກາດແຊ່ແຂງຄ່າຈ້າງ',
     th: 'บริษัทประกาศตรึงค่าจ้างเพราะธุรกิจย่ำแย่',
     vi: 'Công ty tuyên bố đóng băng tiền lương vì khó khăn kinh doanh.',
     mn: 'Компани бизнесийн хүндрэлийн улмаас цалин царцаахаа зарлав.',
@@ -581,7 +581,7 @@ export const EX_TOPIK_5: ExampleMap = {
   '근로 계약': {
     ex: '일을 시작하기 전에 근로 계약서를 꼭 쓰세요.',
     rom: 'ireul sijakagi jeone geullo gyeyakseoreul kkok sseuseyo.',
-    lo: 'ກ່ອນເລີ່ມວຽກ ຕ້ອງເຮັດສັນຍາແຮງງານເປັນລາຍລັກອັກສອນສະເໝີ',
+    lo: 'ກ່ອນເລີ່ມວຽກ ຕ້ອງເຮັດສັນຍາແຮງງານເປັນລາຍລັກອັກສອນໃຫ້ໄດ້ເດີ້',
     th: 'ก่อนเริ่มงาน ต้องทำสัญญาจ้างงานเป็นลายลักษณ์อักษรทุกครั้ง',
     vi: 'Trước khi bắt đầu làm việc, nhất định phải ký hợp đồng lao động.',
     mn: 'Ажил эхлэхээсээ өмнө хөдөлмөрийн гэрээгээ заавал байгуулаарай.',
@@ -667,7 +667,7 @@ export const EX_TOPIK_5: ExampleMap = {
   이사회: {
     ex: '이사회는 새 대표를 선임했다.',
     rom: 'isahoeneun sae daepyoreul seonimhaetda.',
-    lo: 'ຄະນະກຳມະການບໍລິຫານໄດ້ແຕ່ງຕັ້ງຜູ້ບໍລິຫານຄົນໃໝ່',
+    lo: 'ຄະນະກຳມະການບໍລິຫານໄດ້ແຕ່ງຕັ້ງຜູ້ອຳນວຍການຄົນໃໝ່',
     th: 'คณะกรรมการบริษัทแต่งตั้งผู้บริหารคนใหม่',
     vi: 'Hội đồng quản trị đã bổ nhiệm người đại diện mới.',
     mn: 'Төлөөлөн удирдах зөвлөл шинэ захирал томилов.',
@@ -713,7 +713,7 @@ export const EX_TOPIK_5: ExampleMap = {
   경영난: {
     ex: '그 식당은 경영난 끝에 문을 닫았다.',
     rom: 'geu sikdangeun gyeongyeongnan kkeute muneul dadatda.',
-    lo: 'ຮ້ານອາຫານນັ້ນປິດກິດຈະການຫຼັງຈາກປະສົບຄວາມຫຍຸ້ງຍາກໃນການບໍລິຫານ',
+    lo: 'ຮ້ານອາຫານນັ້ນປະສົບຄວາມຫຍຸ້ງຍາກທາງທຸລະກິດ ຈົນສຸດທ້າຍກໍປິດກິດຈະການ',
     th: 'ร้านอาหารนั้นปิดกิจการหลังเผชิญภาวะธุรกิจย่ำแย่',
     vi: 'Nhà hàng đó đã đóng cửa sau thời gian khó khăn kinh doanh.',
     mn: 'Тэр ресторан бизнесийн хүндрэлийн эцэст хаалгаа барив.',
@@ -779,7 +779,7 @@ export const EX_TOPIK_5: ExampleMap = {
   선정적: {
     ex: '선정적인 기사 제목은 독자를 쉽게 끈다.',
     rom: 'seonjeongjeogin gisa jemogeun dokjareul swipge kkeunda.',
-    lo: 'ຫົວຂໍ້ຂ່າວທີ່ປຸກລະດົມອາລົມດຶງດູດຜູ້ອ່ານໄດ້ງ່າຍ',
+    lo: 'ຫົວຂໍ້ຂ່າວທີ່ຍົ່ວຍຸອາລົມດຶງດູດຜູ້ອ່ານໄດ້ງ່າຍ',
     th: 'พาดหัวข่าวที่หวือหวาดึงดูดผู้อ่านได้ง่าย',
     vi: 'Tiêu đề báo giật gân dễ thu hút người đọc.',
     mn: 'Дуулиан шуугиантай гарчиг уншигчдыг амархан татдаг.',
@@ -913,7 +913,7 @@ export const EX_TOPIK_5: ExampleMap = {
   '과시적 소비': {
     ex: '명품 가방을 사는 것은 과시적 소비일 때가 많다.',
     rom: 'myeongpum gabangeul saneun geoseun gwasijeok sobiil ttaega manta.',
-    lo: 'ການຊື້ກະເປົາແບຣນເນມຫຼາຍເທື່ອກໍເປັນການບໍລິໂພກເພື່ອອວດ',
+    lo: 'ການຊື້ກະເປົາແບຣນເນມ ສ່ວນຫຼາຍມັກເປັນການບໍລິໂພກເພື່ອອວດ',
     th: 'การซื้อกระเป๋าแบรนด์เนมหลายครั้งก็เป็นการบริโภคเพื่ออวด',
     vi: 'Mua túi hàng hiệu nhiều khi là tiêu dùng phô trương.',
     mn: 'Брэндийн цүнх авах нь ихэнхдээ гайхуулах хэрэглээ байдаг.',
@@ -921,7 +921,7 @@ export const EX_TOPIK_5: ExampleMap = {
   '윤리적 소비': {
     ex: '공정 무역 커피를 사는 것도 윤리적 소비이다.',
     rom: 'gongjeong muyeok keopireul saneun geotdo yullijeok sobiida.',
-    lo: 'ການຊື້ກາເຟການຄ້າທີ່ເປັນທຳກໍເປັນການບໍລິໂພກຢ່າງມີຈັນຍາບັນ',
+    lo: 'ການຊື້ກາເຟຈາກການຄ້າທີ່ເປັນທຳກໍເປັນການບໍລິໂພກຢ່າງມີຈັນຍາບັນ',
     th: 'การซื้อกาแฟแฟร์เทรดก็เป็นการบริโภคอย่างมีจริยธรรม',
     vi: 'Mua cà phê thương mại công bằng cũng là tiêu dùng có đạo đức.',
     mn: 'Шударга худалдааны кофе авах нь ч ёс зүйтэй хэрэглээ юм.',
@@ -1189,7 +1189,7 @@ export const EX_TOPIK_5: ExampleMap = {
   동문서답: {
     ex: '질문과 상관없는 동문서답만 하지 마세요.',
     rom: 'jilmungwa sanggwaneomneun dongmunseodamman haji maseyo.',
-    lo: 'ຢ່າຖາມໄປທາງຕອບມາທາງ ຕອບບໍ່ກົງກັບຄຳຖາມ',
+    lo: 'ຢ່າຕອບແຕ່ເລື່ອງທີ່ບໍ່ກ່ຽວກັບຄຳຖາມ',
     th: 'อย่าถามอย่างตอบอย่าง ตอบไม่ตรงคำถามเลย',
     vi: 'Đừng hỏi một đằng trả lời một nẻo, chẳng liên quan gì đến câu hỏi.',
     mn: 'Асуулттай огт хамаагүй өөр юм битгий хариулаад бай.',
@@ -1221,7 +1221,7 @@ export const EX_TOPIK_5: ExampleMap = {
   유비무환: {
     ex: '유비무환이니 미리 비상약을 챙기세요.',
     rom: 'yubimuhwanini miri bisangyageul chaenggiseyo.',
-    lo: 'ກຽມພ້ອມໄວ້ກໍບໍ່ຕ້ອງກັງວົນ ເອົາຢາສຸກເສີນໄປນຳແດ່',
+    lo: 'ກຽມພ້ອມໄວ້ກໍບໍ່ຕ້ອງກັງວົນ ກຽມຢາສຸກເສີນໄວ້ລ່ວງໜ້າແດ່',
     th: 'เตรียมพร้อมไว้ก็ไม่ต้องกังวล พกยาสามัญติดตัวไว้นะ',
     vi: 'Cẩn tắc vô áy náy, hãy mang sẵn thuốc dự phòng nhé.',
     mn: 'Урьдчилан бэлдвэл айх юмгүй, яаралтай үеийн эмээ бэлдээрэй.',
@@ -1331,7 +1331,7 @@ export const EX_TOPIK_5: ExampleMap = {
   전화위복: {
     ex: '그 실패가 오히려 전화위복이 되었다.',
     rom: 'geu silpaega ohiryeo jeonhwawibogi doeeotda.',
-    lo: 'ຄວາມລົ້ມເຫຼວນັ້ນກັບກາຍເປັນເລື່ອງດີ (ຮ້າຍກາຍເປັນດີ)',
+    lo: 'ຄວາມລົ້ມເຫຼວນັ້ນກັບຮ້າຍກາຍເປັນດີ',
     th: 'ความล้มเหลวครั้งนั้นกลับกลายเป็นร้ายกลายเป็นดี',
     vi: 'Thất bại đó hóa ra lại là trong cái rủi có cái may.',
     mn: 'Тэр бүтэлгүйтэл харин ч гай зовлон аз болон хувирсан хэрэг болов.',
@@ -1361,7 +1361,7 @@ export const EX_TOPIK_5: ExampleMap = {
   이구동성: {
     ex: '사람들은 이구동성으로 그 식당을 칭찬했다.',
     rom: 'saramdeureun igudongseongeuro geu sikdangeul chingchanhaetda.',
-    lo: 'ຜູ້ຄົນເວົ້າເປັນສຽງດຽວກັນວ່າຮ້ານອາຫານນັ້ນດີ',
+    lo: 'ຜູ້ຄົນຍ້ອງຍໍຮ້ານອາຫານນັ້ນເປັນສຽງດຽວກັນ',
     th: 'ผู้คนพูดเป็นเสียงเดียวกันชื่นชมร้านอาหารนั้น',
     vi: 'Mọi người đồng thanh khen ngợi nhà hàng đó.',
     mn: 'Хүмүүс нэгэн дуугаар тэр ресторныг магтав.',
@@ -1479,7 +1479,7 @@ export const EX_TOPIK_5: ExampleMap = {
   통찰: {
     ex: '그의 책은 인간 본성에 대한 깊은 통찰을 보여 준다.',
     rom: 'geuui chaegeun ingan bonseonge daehan gipeun tongchareul boyeo junda.',
-    lo: 'ປຶ້ມຂອງລາວສະແດງໃຫ້ເຫັນການເບິ່ງເຫັນຢ່າງເລິກເຊິ່ງກ່ຽວກັບທຳມະຊາດຂອງມະນຸດ',
+    lo: 'ປຶ້ມຂອງລາວສະແດງໃຫ້ເຫັນຄວາມເຂົ້າໃຈຢ່າງເລິກເຊິ່ງກ່ຽວກັບທຳມະຊາດຂອງມະນຸດ',
     th: 'หนังสือของเขาแสดงให้เห็นการหยั่งรู้อย่างลึกซึ้งต่อธรรมชาติของมนุษย์',
     vi: 'Cuốn sách của ông ấy cho thấy sự thấu hiểu sâu sắc về bản chất con người.',
     mn: 'Түүний ном хүний мөн чанарын талаарх гүн ухаарлыг харуулдаг.',
@@ -1777,7 +1777,7 @@ export const EX_TOPIK_5: ExampleMap = {
   고수하다: {
     ex: '그 식당은 오랫동안 전통 방식을 고수해 왔다.',
     rom: 'geu sikdangeun oraetdongan jeontong bangsigeul gosuhae watda.',
-    lo: 'ຮ້ານອາຫານນັ້ນຍຶດຕິດວິທີແບບດັ້ງເດີມມາດົນນານ ບໍ່ຍອມປ່ຽນ',
+    lo: 'ຮ້ານອາຫານນັ້ນຍຶດໝັ້ນວິທີແບບດັ້ງເດີມມາດົນນານແລ້ວ',
     th: 'ร้านอาหารนั้นยืนกรานใช้วิธีแบบดั้งเดิมมาอย่างยาวนาน',
     vi: 'Nhà hàng đó vẫn khăng khăng giữ nguyên cách làm truyền thống suốt nhiều năm.',
     mn: 'Тэр ресторан уламжлалт аргаа удаан хугацаанд зөрүүдлэн баримталсаар ирсэн.',

@@ -19,7 +19,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '생활비': {
     ex: '요즘 생활비가 많이 들어요.',
     rom: 'yojeum saenghwalbiga mani deureoyo.',
-    lo: 'ໄລຍະນີ້ຄ່າໃຊ້ຈ່າຍປະຈຳວັນສູງຫຼາຍ',
+    lo: 'ໄລຍະນີ້ຄ່າຄອງຊີບສູງຫຼາຍ.',
     th: 'ช่วงนี้ค่าใช้จ่ายในชีวิตประจำวันสูงมาก',
     vi: 'Dạo này chi phí sinh hoạt tốn nhiều quá.',
     mn: 'Сүүлийн үед амьжиргааны зардал их гарч байна.',
@@ -127,7 +127,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '기후 변화': {
     ex: '기후 변화로 날씨가 이상해졌어요.',
     rom: 'gihu byeonhwaro nalssiga isanghaejyeosseoyo.',
-    lo: 'ຍ້ອນການປ່ຽນແປງສະພາບອາກາດ ອາກາດຈຶ່ງແປກໄປ',
+    lo: 'ຍ້ອນການປ່ຽນແປງສະພາບອາກາດ ດິນຟ້າອາກາດຈຶ່ງຜິດປົກກະຕິ',
     th: 'สภาพอากาศแปลกไปเพราะการเปลี่ยนแปลงสภาพภูมิอากาศ',
     vi: 'Do biến đổi khí hậu, thời tiết trở nên thất thường.',
     mn: 'Уур амьсгалын өөрчлөлтөөс болж цаг агаар хачин болсон.',
@@ -221,7 +221,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '부담스럽다': {
     ex: '비싼 선물은 좀 부담스러워요.',
     rom: 'bissan seonmureun jom budamseureowoyo.',
-    lo: 'ຂອງຂວັນລາຄາແພງເຮັດໃຫ້ຮູ້ສຶກເປັນພາລະ',
+    lo: 'ຂອງຂວັນລາຄາແພງ ເຮັດໃຫ້ຂ້ອຍເກງໃຈໜ້ອຍໜຶ່ງ',
     th: 'ของขวัญแพง ๆ ทำให้รู้สึกเป็นภาระนิดหน่อย',
     vi: 'Quà đắt tiền làm tôi thấy hơi áp lực.',
     mn: 'Үнэтэй бэлэг жаахан дарамттай санагддаг.',
@@ -277,7 +277,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '결정하다': {
     ex: '어느 학교에 갈지 결정했어요?',
     rom: 'eoneu hakgyoe galji gyeoljeonghaesseoyo?',
-    lo: 'ຕັດສິນໃຈແລ້ວບໍ່ວ່າຈະໄປຮຽນໂຮງຮຽນໃດ?',
+    lo: 'ຈະໄປຮຽນໂຮງຮຽນໃດ ຕັດສິນໃຈແລ້ວບໍ່?',
     th: 'ตัดสินใจหรือยังว่าจะไปเรียนที่ไหน',
     vi: 'Bạn đã quyết định học trường nào chưa?',
     mn: 'Аль сургуульд орохоо шийдсэн үү?',
@@ -367,7 +367,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '아쉽다': {
     ex: '여행이 벌써 끝나서 아쉬워요.',
     rom: 'yeohaengi beolsseo kkeunnaseo aswiwoyo.',
-    lo: 'ການທ່ອງທ່ຽວຈົບແລ້ວ ເສຍດາຍແທ້',
+    lo: 'ການທ່ອງທ່ຽວຈົບແລ້ວບໍ່ທັນໃດ ເສຍດາຍແທ້',
     th: 'ทริปจบแล้ว น่าเสียดายจัง',
     vi: 'Chuyến đi đã kết thúc rồi, tiếc quá.',
     mn: 'Аялал аль хэдийн дууссанд харамсаж байна.',
@@ -873,7 +873,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '공교육': {
     ex: '공교육을 강화해야 한다는 의견이 많다.',
     rom: 'gonggyoyugeul ganghwahaeya handaneun uigyeoni manta.',
-    lo: 'ມີຫຼາຍຄວາມເຫັນວ່າຕ້ອງເສີມສ້າງການສຶກສາຂອງລັດ',
+    lo: 'ຫຼາຍຄົນມີຄວາມເຫັນວ່າຕ້ອງເສີມສ້າງການສຶກສາຂອງລັດ',
     th: 'มีความเห็นมากมายว่าควรเสริมความเข้มแข็งให้การศึกษาของรัฐ',
     vi: 'Nhiều ý kiến cho rằng cần tăng cường giáo dục công lập.',
     mn: 'Төрийн сургуулийн боловсролыг бэхжүүлэх ёстой гэсэн санал олон байна.',
@@ -895,7 +895,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '입시': {
     ex: '입시 경쟁이 치열하다.',
     rom: 'ipsi gyeongjaengi chiyeolhada.',
-    lo: 'ການແຂ່ງຂັນສອບເສັງເຂົ້າຮຽນເຄັ່ງຂຽດຫຼາຍ',
+    lo: 'ການແຂ່ງຂັນສອບເສັງເຂົ້າຮຽນດຸເດືອດຫຼາຍ',
     th: 'การแข่งขันสอบเข้าดุเดือดมาก',
     vi: 'Cạnh tranh trong kỳ thi tuyển sinh rất khốc liệt.',
     mn: 'Элсэлтийн шалгалтын өрсөлдөөн ширүүн байдаг.',
@@ -903,7 +903,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '수능': {
     ex: '수능은 보통 11월에 본다.',
     rom: 'suneungeun botong sibirwore bonda.',
-    lo: 'ປົກກະຕິ ການສອບເສັງ Suneung ຈັດຂຶ້ນໃນເດືອນພະຈິກ',
+    lo: 'ປົກກະຕິ ການສອບເສັງເຂົ້າມະຫາວິທະຍາໄລ ຈັດຂຶ້ນໃນເດືອນພະຈິກ',
     th: 'ปกติจะสอบซูนึงในเดือนพฤศจิกายน',
     vi: 'Kỳ thi Suneung thường diễn ra vào tháng 11.',
     mn: 'Их сургуулийн элсэлтийн ерөнхий шалгалтыг ихэвчлэн 11-р сард өгдөг.',
@@ -987,7 +987,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '주입식 교육': {
     ex: '학교는 주입식 교육 대신 토론 수업을 늘렸다.',
     rom: 'hakgyoneun juipsik gyoyuk daesin toron sueobeul neullyeotda.',
-    lo: 'ໂຮງຮຽນເພີ່ມຊົ່ວໂມງຮຽນແບບສົນທະນາ ແທນການສຶກສາແບບທ່ອງຈຳ',
+    lo: 'ໂຮງຮຽນເພີ່ມຊົ່ວໂມງຮຽນແບບອະພິປາຍ ແທນການສຶກສາແບບທ່ອງຈຳ',
     th: 'โรงเรียนเพิ่มการเรียนแบบอภิปรายแทนการศึกษาแบบท่องจำ',
     vi: 'Nhà trường tăng giờ học thảo luận thay cho giáo dục nhồi nhét.',
     mn: 'Сургууль цээжлүүлэх аргын боловсролын оронд хэлэлцүүлгийн хичээлийг нэмсэн.',
@@ -1099,7 +1099,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '수습 기간': {
     ex: '수습 기간 동안 일을 배웠다.',
     rom: 'susup gigan dongan ireul baewotda.',
-    lo: 'ຂ້ອຍຮຽນຮູ້ວຽກໃນໄລຍະທົດລອງງານ',
+    lo: 'ຂ້ອຍຮຽນຮູ້ວຽກໃນໄລຍະທົດລອງວຽກ',
     th: 'ฉันเรียนรู้งานในช่วงทดลองงาน',
     vi: 'Tôi đã học việc trong thời gian thử việc.',
     mn: 'Туршилтын хугацаанд ажлаа сурсан.',
@@ -1423,7 +1423,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '호황': {
     ex: '호황 덕분에 일자리가 늘었다.',
     rom: 'hohwang deokbune iljariga neureotda.',
-    lo: 'ຍ້ອນເສດຖະກິດຮຸ່ງເຮືອງ ວຽກງານຈຶ່ງເພີ່ມຂຶ້ນ',
+    lo: 'ຍ້ອນເສດຖະກິດຮຸ່ງເຮືອງ ວຽກເຮັດງານທຳຈຶ່ງເພີ່ມຂຶ້ນ',
     th: 'ตำแหน่งงานเพิ่มขึ้นเพราะเศรษฐกิจเฟื่องฟู',
     vi: 'Nhờ kinh tế bùng nổ, việc làm tăng lên.',
     mn: 'Эдийн засгийн цэцэглэлтийн ачаар ажлын байр нэмэгдсэн.',
@@ -1439,7 +1439,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '손실': {
     ex: '태풍으로 농가에 큰 손실이 났다.',
     rom: 'taepungeuro nonggae keun sonsiri natda.',
-    lo: 'ພາຍຸເຮັດໃຫ້ຊາວກະສິກອນຂາດທຶນຢ່າງໜັກ',
+    lo: 'ພາຍຸເຮັດໃຫ້ຊາວກະສິກອນໄດ້ຮັບຄວາມເສຍຫາຍຢ່າງໜັກ',
     th: 'พายุไต้ฝุ่นทำให้เกษตรกรขาดทุนอย่างหนัก',
     vi: 'Cơn bão khiến các hộ nông dân thua lỗ nặng.',
     mn: 'Хар салхины улмаас тариаланчид их хохирол амссан.',
@@ -1455,7 +1455,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '폭락하다': {
     ex: '주가가 하루 만에 폭락했다.',
     rom: 'jugaga haru mane pongnakaetda.',
-    lo: 'ລາຄາຫຸ້ນຕົກລົງຢ່າງໜັກພາຍໃນມື້ດຽວ',
+    lo: 'ລາຄາຮຸ້ນຕົກລົງຢ່າງໜັກພາຍໃນມື້ດຽວ',
     th: 'ราคาหุ้นร่วงลงอย่างหนักภายในวันเดียว',
     vi: 'Giá cổ phiếu lao dốc chỉ trong một ngày.',
     mn: 'Хувьцааны үнэ нэг өдрийн дотор огцом унасан.',
@@ -1503,7 +1503,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '정보 통신': {
     ex: '정보 통신 기술이 빠르게 발전했다.',
     rom: 'jeongbo tongsin gisuri ppareuge baljeonhaetda.',
-    lo: 'ເຕັກໂນໂລຊີຂໍ້ມູນຂ່າວສານພັດທະນາຢ່າງໄວວາ',
+    lo: 'ເຕັກໂນໂລຊີຂໍ້ມູນຂ່າວສານ ແລະ ການສື່ສານພັດທະນາຢ່າງໄວວາ',
     th: 'เทคโนโลยีสารสนเทศและการสื่อสารพัฒนาอย่างรวดเร็ว',
     vi: 'Công nghệ thông tin truyền thông đã phát triển nhanh chóng.',
     mn: 'Мэдээлэл, холбооны технологи хурдацтай хөгжсөн.',
@@ -1879,7 +1879,7 @@ export const EX_TOPIK_3: ExampleMap = {
   '후유증': {
     ex: '교통사고 후유증으로 허리가 아프다.',
     rom: 'gyotongsago huyujeungeuro heoriga apeuda.',
-    lo: 'ເຈັບແອວຍ້ອນອາການທີ່ຍັງເຫຼືອຫຼັງອຸບັດຕິເຫດລົດ',
+    lo: 'ເຈັບແອວຍ້ອນອາການສືບເນື່ອງຈາກອຸບັດຕິເຫດລົດ',
     th: 'ปวดหลังเพราะอาการหลงเหลือจากอุบัติเหตุทางรถยนต์',
     vi: 'Tôi bị đau lưng do di chứng tai nạn giao thông.',
     mn: 'Зам тээврийн ослын үлдэцээс болж нуруу өвдөж байна.',

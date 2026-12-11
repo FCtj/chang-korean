@@ -127,7 +127,7 @@ export const EX_TRACKS: ExampleMap = {
   입구: {
     ex: '입구에서 손님을 맞아 주세요.',
     rom: 'ipgueseo sonnimeul maja juseyo.',
-    lo: 'ໄປຕ້ອນຮັບລູກຄ້າຢູ່ທາງເຂົ້າແດ່',
+    lo: 'ຊ່ວຍຕ້ອນຮັບລູກຄ້າຢູ່ທາງເຂົ້າແດ່.',
     th: 'ไปต้อนรับลูกค้าที่ทางเข้าหน่อย',
     vi: 'Ra lối vào đón khách giúp tôi nhé.',
   },
@@ -309,14 +309,14 @@ export const EX_TRACKS: ExampleMap = {
   비빔밥: {
     ex: '비빔밥은 고추장을 넣고 비벼 드세요.',
     rom: 'bibimbabeun gochujangeul neoko bibyeo deuseyo.',
-    lo: 'ເຂົ້າຄຸກເກົາຫຼີ ໃສ່ຊອສພິກແລ້ວຄຸກໃຫ້ເຂົ້າກັນກ່ອນກິນ',
+    lo: 'ບີບິມບັບ ໃສ່ຊອສພິກແລ້ວຄຸກໃຫ້ເຂົ້າກັນກ່ອນກິນເດີ.',
     th: 'ข้าวยำเกาหลี ใส่ซอสพริกแล้วคลุกให้เข้ากันก่อนทาน',
     vi: 'Cho tương ớt vào rồi trộn đều cơm trộn trước khi ăn nhé.',
   },
   불고기: {
     ex: '불고기는 소고기로 만들어요.',
     rom: 'bulgogineun sogogiro mandeureoyo.',
-    lo: 'ບູນໂກກິເຮັດຈາກຊີ້ນງົວ',
+    lo: 'ບູນໂກກີເຮັດຈາກຊີ້ນງົວ.',
     th: 'บุลโกกิทำจากเนื้อวัว',
     vi: 'Bulgogi được làm từ thịt bò.',
   },
@@ -330,7 +330,7 @@ export const EX_TRACKS: ExampleMap = {
   갈비: {
     ex: '갈비는 다 익으면 가위로 잘라 드려요.',
     rom: 'galbineun da igeumyeon gawiro jalla deuryeoyo.',
-    lo: 'ກະດູກຂ້າງສຸກແລ້ວ ຈະຕັດດ້ວຍມີດຕັດໃຫ້',
+    lo: 'ພໍກະດູກຂ້າງສຸກດີແລ້ວ ຈະຕັດດ້ວຍມີດຕັດໃຫ້ເດີ.',
     th: 'ซี่โครงสุกแล้วจะตัดด้วยกรรไกรให้',
     vi: 'Sườn chín rồi tôi sẽ cắt bằng kéo cho ạ.',
   },
@@ -458,7 +458,7 @@ export const EX_TRACKS: ExampleMap = {
   집게: {
     ex: '고기는 집게로 뒤집어 주세요.',
     rom: 'gogineun jipgero dwijibeo juseyo.',
-    lo: 'ໃຊ້ຄີມຄີບປີ້ນຊີ້ນແດ່',
+    lo: 'ຊ່ວຍໃຊ້ທີ່ຄີບປີ້ນຊີ້ນແດ່.',
     th: 'ใช้ที่คีบพลิกเนื้อหน่อย',
     vi: 'Dùng kẹp lật thịt giúp nhé.',
   },
@@ -572,7 +572,7 @@ export const EX_TRACKS: ExampleMap = {
   계좌이체: {
     ex: '계좌이체도 되나요?',
     rom: 'gyejwaichedo doenayo?',
-    lo: 'ໂອນເງິນໄດ້ບໍ່?',
+    lo: 'ໂອນເງິນເຂົ້າບັນຊີກໍໄດ້ບໍ່?',
     th: 'โอนเงินได้ไหม?',
     vi: 'Chuyển khoản có được không?',
   },
@@ -614,7 +614,7 @@ export const EX_TRACKS: ExampleMap = {
   주소: {
     ex: '배달 주소를 다시 한번 확인할게요.',
     rom: 'baedal jusoreul dasi hanbeon hwaginhalgeyo.',
-    lo: 'ຂໍກວດທີ່ຢູ່ສົ່ງອາຫານອີກເທື່ອໜຶ່ງເດີ້',
+    lo: 'ຂໍກວດທີ່ຢູ່ຈັດສົ່ງອີກເທື່ອໜຶ່ງເດີ້',
     th: 'ขอตรวจที่อยู่จัดส่งอีกครั้งนะ',
     vi: 'Tôi xin kiểm tra lại địa chỉ giao hàng ạ.',
   },
@@ -635,7 +635,7 @@ export const EX_TRACKS: ExampleMap = {
   기사님: {
     ex: '기사님 오시면 이거 전해 주세요.',
     rom: 'gisanim osimyeon igeo jeonhae juseyo.',
-    lo: 'ຖ້າຄົນສົ່ງອາຫານມາ ເອົາອັນນີ້ໃຫ້ລາວແດ່',
+    lo: 'ຖ້າຄົນຂັບລົດມາ ຊ່ວຍເອົາອັນນີ້ໃຫ້ເພິ່ນແດ່.',
     th: 'ถ้าไรเดอร์มา ฝากส่งอันนี้ให้หน่อย',
     vi: 'Tài xế giao hàng đến thì đưa cái này cho anh ấy nhé.',
     tip: {
@@ -717,14 +717,14 @@ export const EX_TRACKS: ExampleMap = {
   쓰레기: {
     ex: '쓰레기는 저녁 9시에 내놓으세요.',
     rom: 'sseuregineun jeonyeok ahop sie naenoeuseyo.',
-    lo: 'ເອົາຂີ້ເຫຍື້ອອອກໄປວາງຂ້າງນອກຕອນ 3 ທຸ່ມ',
+    lo: 'ກະລຸນາເອົາຂີ້ເຫຍື້ອອອກໄປວາງໄວ້ຂ້າງນອກຕອນ 3 ທຸ່ມ.',
     th: 'เอาขยะไปวางข้างนอกตอนสามทุ่ม',
     vi: 'Mang rác ra ngoài lúc 9 giờ tối nhé.',
   },
   분리수거: {
     ex: '캔과 플라스틱은 분리수거해 주세요.',
     rom: 'kaengwa peullaseutigeun bullisugeohae juseyo.',
-    lo: 'ກະປ໋ອງ ແລະ ພລາສຕິກ ໃຫ້ແຍກຂີ້ເຫຍື້ອ',
+    lo: 'ກະລຸນາແຍກຖິ້ມກະປ໋ອງ ແລະ ພລາສຕິກ.',
     th: 'กระป๋องกับพลาสติกต้องแยกขยะ',
     vi: 'Lon và nhựa thì phân loại rác nhé.',
   },
@@ -738,7 +738,7 @@ export const EX_TRACKS: ExampleMap = {
   세제: {
     ex: '세제는 조금만 쓰세요.',
     rom: 'sejeneun jogeumman sseuseyo.',
-    lo: 'ໃຊ້ນ້ຳຢາລ້າງໜ້ອຍດຽວພໍ',
+    lo: 'ໃຊ້ຜົງຊັກຟອກໜ້ອຍດຽວພໍ.',
     th: 'ใช้น้ำยาล้างนิดเดียวพอ',
     vi: 'Dùng chất tẩy rửa ít thôi nhé.',
   },
@@ -773,7 +773,7 @@ export const EX_TRACKS: ExampleMap = {
   마스크: {
     ex: '감기에 걸리면 마스크를 쓰고 일하세요.',
     rom: 'gamgie geollimyeon maseukeureul sseugo ilhaseyo.',
-    lo: 'ຖ້າເປັນຫວັດ ໃສ່ຜ້າອັດປາກເຮັດວຽກ',
+    lo: 'ຖ້າເປັນຫວັດ ໃຫ້ໃສ່ຜ້າອັດປາກເວລາເຮັດວຽກ',
     th: 'ถ้าเป็นหวัด ใส่หน้ากากอนามัยตอนทำงาน',
     vi: 'Nếu bị cảm thì đeo khẩu trang khi làm.',
   },
@@ -987,7 +987,7 @@ export const EX_TRACKS: ExampleMap = {
   창고: {
     ex: '이 상자들을 창고에 넣어 주세요.',
     rom: 'i sangjadeureul changgoe neoeo juseyo.',
-    lo: 'ເອົາກັບເຫຼົ່ານີ້ໄປໄວ້ໃນສາງແດ່',
+    lo: 'ເອົາກ່ອງເຫຼົ່ານີ້ໄປໄວ້ໃນສາງແດ່',
     th: 'เอากล่องพวกนี้ไปเก็บในโกดังหน่อย',
     vi: 'Cất mấy thùng này vào kho giúp tôi.',
   },
@@ -1027,7 +1027,7 @@ export const EX_TRACKS: ExampleMap = {
   불량: {
     ex: '불량은 이 상자에 따로 넣으세요.',
     rom: 'bullyangeun i sangjae ttaro neoeuseyo.',
-    lo: 'ຂອງເສຍ ໃສ່ກັບນີ້ແຍກໄວ້',
+    lo: 'ຂອງເສຍ ໃສ່ກ່ອງນີ້ແຍກໄວ້',
     th: 'ของเสียใส่กล่องนี้แยกไว้',
     vi: 'Hàng lỗi bỏ riêng vào thùng này.',
   },
@@ -1177,7 +1177,7 @@ export const EX_TRACKS: ExampleMap = {
   고장: {
     ex: '기계가 고장 났어요.',
     rom: 'gigyega gojang nasseoyo.',
-    lo: 'ເຄື່ອງຈັກເພແລ້ວ',
+    lo: 'ເຄື່ອງຈັກເສຍແລ້ວ.',
     th: 'เครื่องเสียแล้ว',
     vi: 'Máy bị hỏng rồi.',
   },
@@ -1214,7 +1214,7 @@ export const EX_TRACKS: ExampleMap = {
   포장하다: {
     ex: '깨지지 않게 잘 포장해 주세요.',
     rom: 'kkaejiji anke jal pojanghae juseyo.',
-    lo: 'ຫໍ່ໃຫ້ດີ ບໍ່ໃຫ້ແຕກ',
+    lo: 'ກະລຸນາຫໍ່ໃຫ້ດີໆ ບໍ່ໃຫ້ແຕກ.',
     th: 'แพ็กให้ดีอย่าให้แตก',
     vi: 'Đóng gói cẩn thận để không bị vỡ nhé.',
   },
@@ -1354,7 +1354,7 @@ export const EX_TRACKS: ExampleMap = {
   비상벨: {
     ex: '비상벨이 울리면 하던 일을 멈추세요.',
     rom: 'bisangberi ullimyeon hadeon ireul meomchuseyo.',
-    lo: 'ຖ້າກະດິ່ງສຸກເສີນດັງ ຢຸດວຽກທັນທີ',
+    lo: 'ຖ້າກະດິ່ງສຸກເສີນດັງ ໃຫ້ຢຸດວຽກທີ່ກຳລັງເຮັດຢູ່',
     th: 'ถ้ากริ่งฉุกเฉินดัง หยุดงานทันที',
     vi: 'Chuông báo động kêu thì dừng việc đang làm.',
   },
@@ -1729,7 +1729,7 @@ export const EX_TRACKS: ExampleMap = {
   비계: {
     ex: '비계 위에서는 안전고리를 거세요.',
     rom: 'bigye wieseoneun anjeongorireul geoseyo.',
-    lo: 'ເວລາຢູ່ເທິງນັ່ງຮ້ານ ໃຫ້ກໍຂໍເກາະສາຍນິລະໄພ',
+    lo: 'ເວລາຢູ່ເທິງນັ່ງຮ້ານ ໃຫ້ເກາະຂໍສາຍນິລະໄພໄວ້.',
     th: 'เวลาอยู่บนนั่งร้านให้เกี่ยวตะขอเข็มขัดนิรภัย',
     vi: 'Ở trên giàn giáo phải móc dây an toàn.',
   },
@@ -2224,7 +2224,7 @@ export const EX_TRACKS: ExampleMap = {
   와이파이: {
     ex: '숙소 와이파이 비밀번호가 뭐예요?',
     rom: 'sukso waipai bimilbeonhoga mwoyeyo?',
-    lo: 'ລະຫັດໄວໄຟຂອງຫໍພັກແມ່ນຫຍັງ?',
+    lo: 'ລະຫັດວາຍຟາຍຂອງທີ່ພັກແມ່ນຫຍັງ?',
     th: 'รหัสไวไฟของหอพักคืออะไร?',
     vi: 'Mật khẩu wifi ở ký túc xá là gì?',
   },
@@ -2259,7 +2259,7 @@ export const EX_TRACKS: ExampleMap = {
   '체류 자격': {
     ex: '제 체류 자격은 E-9이에요.',
     rom: 'je cheryu jagyeogeun i gu ieyo.',
-    lo: 'ສະຖານະການພັກເຊົາຂອງຂ້ອຍແມ່ນ E-9',
+    lo: 'ສະຖານະພັກເຊົາຂອງຂ້ອຍແມ່ນ E-9',
     th: 'สถานะการพำนักของฉันคือ E-9',
     vi: 'Tư cách lưu trú của tôi là E-9.',
   },
@@ -2384,7 +2384,7 @@ export const EX_TRACKS: ExampleMap = {
   재입국: {
     ex: '휴가 끝나고 한국에 재입국해요.',
     rom: 'hyuga kkeunnago hanguge jaeipgukaeyo.',
-    lo: 'ພັກແລ້ວ ຈະກັບເຂົ້າເກົາຫຼີຄືນ',
+    lo: 'ໝົດວັນພັກແລ້ວ ຈະກັບເຂົ້າເກົາຫຼີຄືນ',
     th: 'หลังวันหยุดจะกลับเข้าเกาหลีอีกครั้ง',
     vi: 'Nghỉ phép xong tôi sẽ tái nhập cảnh Hàn Quốc.',
   },

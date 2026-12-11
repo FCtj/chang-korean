@@ -85,7 +85,7 @@ export const EX_JOB_MASSAGE_2: ExampleMap = {
   't-massage-strength-09': {
     ex: '너무 아파요.',
     rom: 'neomu apayo.',
-    lo: 'ເຈັບຫຼາຍເກີນໄປ.',
+    lo: 'ເຈັບຫຼາຍໂພດ.',
     th: 'เจ็บมากเกินไป',
     vi: 'Đau quá.',
     mn: 'Хэтэрхий өвдөж байна.',
