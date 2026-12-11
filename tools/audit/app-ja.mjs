@@ -42,7 +42,7 @@ export async function loadItems() {
   return items
 }
 export const chunkKey = (it) => `${it.file}|${it.ukey}`
-export const view = ({ id, file, ukey, moreFile, exrom, ex2rom, ex3rom, ...x }) => x // 예문 읽기는 검수자에게 안 보임 (고칠 때만 새로 씀)
+export const view = ({ id, file, ukey, moreFile, exrom, ex2rom, ex3rom, ...x }) => x // 예문 읽기는 검수자에게 안 보임 (예문을 고칠 때 새로 씀 — checkGroup 이 문장과 맞는지 확인)
 export const brief = (it) => ({ course: it.course, unit: it.unit, kind: it.kind, term: it.term, ko: it.ko })
 
 const GROUPS = { reading: '읽기', ko: '뜻', ex: '예문 ①', exrom: '예문 ①', exko: '예문 ①', ex2: '예문 ②', ex2rom: '예문 ②', ex2ko: '예문 ②', ex3: '예문 ③', ex3rom: '예문 ③', ex3ko: '예문 ③' }
