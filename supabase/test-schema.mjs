@@ -1474,6 +1474,21 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('usage_report: range limited', !!(await errOf(() => asAnon(() => q(`select usage_report('test-key', current_date - 100, current_date)`)))))
   const rep = (await asAnon(() => q(`select usage_report('test-key', current_date - 6, current_date) as r`))).rows[0].r
   check('usage_report: numbers only', rep && Number(rep.members) > 0 && rep.series.length === 7 && rep.by_app.lo && !JSON.stringify(rep).includes('@'), JSON.stringify(rep).slice(0, 300))
+  // 테스트 기기 · 계정 빼기
+  check('usage_devices: wrong key refused', !!(await errOf(() => asAnon(() => q(`select * from usage_devices('nope')`)))))
+  const devs = (await asAnon(() => q(`select * from usage_devices('test-key')`))).rows
+  const usrs = (await asAnon(() => q(`select * from usage_users('test-key')`))).rows
+  check('usage_devices/users: list without email', devs.length > 0 && usrs.length > 0 && !JSON.stringify(usrs).includes('@'), `devs=${devs.length} users=${usrs.length}`)
+  const nd = rep.new_devices
+  const someDev = devs.find((d) => !d.excluded)
+  const someUser = usrs.find((u) => !u.excluded)
+  const ex = (await asAnon(() => q(`select report_exclude('test-key', array[$1]::uuid[], array[$2]::uuid[], 'test') as r`, [someDev.device_id, someUser.user_id]))).rows[0].r
+  const rep2 = (await asAnon(() => q(`select usage_report('test-key', current_date - 6, current_date) as r`))).rows[0].r
+  check('report_exclude: device + user left out', ex.devices === 1 && ex.users === 1 && Number(rep2.members) === Number(rep.members) - 1 && Number(rep2.excluded_devices) >= 1, JSON.stringify({ ex, m: [rep.members, rep2.members], nd: [nd, rep2.new_devices] }))
+  const inc = (await asAnon(() => q(`select report_include('test-key', array[$1]::uuid[], array[$2]::uuid[]) as r`, [someDev.device_id, someUser.user_id]))).rows[0].r
+  const rep3 = (await asAnon(() => q(`select usage_report('test-key', current_date - 6, current_date) as r`))).rows[0].r
+  check('report_include: back again', inc.devices === 1 && inc.users === 1 && Number(rep3.members) === Number(rep.members) && rep3.new_devices === nd, JSON.stringify(inc))
+  check('report_exclude: wrong key refused', !!(await errOf(() => asAnon(() => q(`select report_exclude('nope', '{}', '{}', null)`)))))
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')

@@ -95,7 +95,7 @@ ${trend.series.map((d) => `<tr${d.day === to && single ? ' style="background:#ff
 <li>로그인: 성공 ${n(m.logins?.success)} · 실패 ${n(m.logins?.error)} · 중간에 그만 ${n(m.logins?.abandoned)}</li>
 <li>틀린 곳 알리기: 새로 ${n(m.feedback_new)}건 · 아직 처리 안 함 ${n(m.feedback_open)}건</li>
 </ul>
-<p style="color:#999;font-size:11px;margin-top:22px">'공부한 사람' = 로그인한 계정 + 로그인하지 않고 공부한 기기. 같은 사람이 폰 두 대를 쓰면 두 번 셀 수 있어요.<br>매일 밤 11시 이 맥에서 자동으로 보냄 (tools/report/daily.sh).</p>
+<p style="color:#999;font-size:11px;margin-top:22px">'공부한 사람' = 로그인한 계정 + 로그인하지 않고 공부한 기기. 같은 사람이 폰 두 대를 쓰면 두 번 셀 수 있어요.<br>${m.excluded_devices != null ? `운영자 테스트 기기 ${n(m.excluded_devices)}대 · 테스트 · 관리자 계정 ${n(m.excluded_users)}개는 빼고 셌어요. 자동 점검(캡처) 브라우저는 처음부터 기록되지 않아요.<br>` : ''}매일 밤 11시 이 맥에서 자동으로 보냄 (tools/report/daily.sh).</p>
 </div>`
 
 const text = [
@@ -114,6 +114,7 @@ const text = [
   `공부한 기기 나라: ${top(m.device_countries, 6, cname)}`,
   `로그인: 성공 ${n(m.logins?.success)} · 실패 ${n(m.logins?.error)} · 중간에 그만 ${n(m.logins?.abandoned)}`,
   `틀린 곳 알리기: 새로 ${n(m.feedback_new)}건 · 아직 처리 안 함 ${n(m.feedback_open)}건`,
+  ...(m.excluded_devices != null ? ['', `(운영자 테스트 기기 ${n(m.excluded_devices)}대 · 테스트 · 관리자 계정 ${n(m.excluded_users)}개는 빼고 셈)`] : []),
 ].join('\n')
 
 const out = arg('--out')
