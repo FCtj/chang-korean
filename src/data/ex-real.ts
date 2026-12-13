@@ -50,4 +50,8 @@ export const REAL: Record<string, Omit<ExampleEntry, 'tip' | 'more'> & { src: nu
   '주스': { ex: '오렌지주스로 주세요.', rom: 'orenjijuseuro juseyo.', lo: 'ຂໍນ້ຳໝາກກ້ຽງແດ່.', th: 'ขอน้ำส้มครับ', vi: 'Cho tôi nước cam.', mn: 'Жүржийн шүүс өгөөч.', ar: 'أريد عصير برتقال من فضلك.', src: 8022201 },
   '개': { ex: '길에 개가 한 마리 누워 있어요.', rom: 'gire gaega han mari nuwo isseoyo.', lo: 'ມີໝາໂຕໜຶ່ງນອນຢູ່ຕາມທາງ.', th: 'มีสุนัขตัวหนึ่งนอนอยู่บนถนน', vi: 'Có một con chó đang nằm trên đường.', mn: 'Замд нэг нохой хэвтэж байна.', ar: 'هناك كلب مستلقٍ في الطريق.', src: 14106409 },
   '고양이': { ex: '고양이가 정원에서 놀고 있습니다.', rom: 'goyangiga jeongwoneseo nolgo itsseumnida.', lo: 'ແມວກຳລັງຫຼິ້ນຢູ່ໃນສວນ.', th: 'แมวกำลังเล่นอยู่ในสวน', vi: 'Con mèo đang chơi trong vườn.', mn: 'Муур цэцэрлэгт тоглож байна.', ar: 'القطة تلعب في الحديقة.', src: 13142384 },
+  '새': { ex: '저것은 새입니까?', rom: 'jeogeoseun saeimnikka?', lo: 'ນັ້ນແມ່ນນົກບໍ່?', th: 'นั่นคือนกหรือเปล่า', vi: 'Kia có phải là con chim không?', mn: 'Тэр шувуу юу?', ar: 'هل ذلك طائر؟', src: 11105734 },
+  '뱀': { ex: '그 뱀은 매우 위험합니다.', rom: 'geu baemeun maeu wiheomhamnida.', lo: 'ງູໂຕນັ້ນອັນຕະລາຍຫຼາຍ.', th: 'งูตัวนั้นอันตรายมาก', vi: 'Con rắn đó rất nguy hiểm.', mn: 'Тэр могой маш аюултай.', ar: 'تلك الأفعى خطيرة جدًا.', src: 13250879 },
+  '비': { ex: '비가 올 것 같네요.', rom: 'biga ol geot ganneyo.', lo: 'ເບິ່ງຄືວ່າຝົນຈະຕົກ.', th: 'ดูเหมือนฝนจะตกนะ', vi: 'Có vẻ như trời sắp mưa.', mn: 'Бороо орох бололтой.', ar: 'يبدو أنها ستمطر.', src: 6820038 },
+  '바다': { ex: '바다가 보이는 자리 있나요?', rom: 'badaga boineun jari innayo?', lo: 'ມີບ່ອນນັ່ງທີ່ເຫັນທະເລບໍ່?', th: 'มีที่นั่งที่มองเห็นทะเลไหม', vi: 'Có chỗ ngồi nhìn ra biển không?', mn: 'Далай харагдах суудал байна уу?', ar: 'هل يوجد مقعد يطل على البحر؟', src: 11106076 },
 }
