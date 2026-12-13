@@ -23,7 +23,7 @@
    PICTURE hero: the big logo mark with two speech bubbles greeting in different languages; each service has its own drawn scene
    COLOUR cream ground, navy ink, coral lead; sky, mint and butter tint each service; one navy band for the demos
    TYPE Pretendard 800 titles, Pretendard body; Noto Sans Lao and Thai for those scripts
-   LAYOUT sticky header with language picker; hero text left, mark right; service tiles 7/5 then 5/7; apps row; demo band; ways (each with a photo of Hana, our model, in a client meeting: listening, showing a laptop, reviewing a tablet); news; contact; footer */
+   LAYOUT sticky header with language picker; hero text left, mark right; service tiles 7/5 then 5/7; apps row; demo band; ways (each with a photo of Hana, our model, in a client meeting: listening, showing a laptop, reviewing a tablet); news; contact (Hana waving hello, same blazer outfit); footer */
 :root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0f1120);--panel:light-dark(#ffffff,#181b2e);--soft:light-dark(#f2ede4,#20243a);--line:light-dark(#e8e3da,#2a2e47);--ink:light-dark(#1d2140,#eef0f8);--mute:light-dark(#5d6178,#a3a8c0);--coral:light-dark(#d6375b,#ff6f8a);--sky:light-dark(#3e6ae1,#86a3ff);--mint:light-dark(#11806d,#3fd0b5);--butter:light-dark(#a8720a,#f3b63f);--paper:#ffffff;--f:"Pretendard Variable",Pretendard,"Noto Sans Lao","Noto Sans Thai","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -110,7 +110,9 @@ a{color:inherit}
 .news time{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:600}
 .news b{margin-right:6px}
 .contact{border-radius:32px;background:color-mix(in srgb,var(--coral) 10%,var(--panel));border:1px solid var(--line);padding:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-@media(max-width:900px){.contact{grid-template-columns:minmax(0,1fr)}}
+.contact:has(.hana){grid-template-columns:clamp(150px,15vw,190px) minmax(0,1fr) minmax(330px,.9fr)}
+.contact .hana{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px;background:var(--soft)}
+@media(max-width:900px){.contact,.contact:has(.hana){grid-template-columns:minmax(0,1fr)}.contact .hana{width:150px}}
 .contact p{color:var(--mute);margin:12px 0 0}
 .mail{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
 .mail span{display:block;font-size:13px;color:var(--mute)}
@@ -252,6 +254,7 @@ footer .bt{border-top:1px solid #262c4d;margin-top:36px;padding-top:20px;display
 
 <section id="contact"><div class="in">
   <div class="contact">
+    <img class="hana" src="img/hana-hello.webp" width="560" height="700" alt="" loading="lazy" decoding="async">
     <div><h2 data-t="ct.h">Tell us what you need</h2><p data-t="ct.p">Staff training, training for foreign workers, in-house business software, rental management, AI adoption. Starting small is fine.</p></div>
     <div class="mail"><span data-t="ct.mail">Email</span><b id="mail">iamexample2@gmail.com</b><div class="acts"><button class="pill coral" id="copy" type="button" data-t="ct.copy">Copy address</button><a class="pill line" href="mailto:iamexample2@gmail.com" data-t="ct.write">Write an email</a></div></div>
   </div>
