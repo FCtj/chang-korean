@@ -130,7 +130,7 @@ export async function open(b, o) {
 function auditInPage(opt) {
   const W = innerWidth
   const H = innerHeight
-  const out = { hscroll: 0, off: [], cut: [], spill: [], overlap: [], small: [], img: [], bad: [], hangul: [], lowc: [] }
+  const out = { hscroll: 0, off: [], cut: [], spill: [], overlap: [], seethru: [], small: [], img: [], bad: [], hangul: [], lowc: [] }
   const de = document.documentElement
   if (de.scrollWidth > W + 1) out.hscroll = de.scrollWidth
   const desc = (el) => {
@@ -210,11 +210,40 @@ function auditInPage(opt) {
       if (el.closest('.fcard-face') && !el.closest('.fcard.flipped .fcard-face.back, .fcard:not(.flipped) .fcard-face.front')) continue
       // 말줄임(…)으로 가려진 글자는 '잘림' 쪽에서 셈
       if (/(hidden|clip)/.test(cs.overflowX) || /(hidden|clip)/.test(getComputedStyle(el.parentElement).overflowX)) continue
-      if (tr.right > br.right + 2.5 || tr.left < br.left - 2.5 || tr.bottom > br.bottom + 4 || tr.top < br.top - 4) {
+      const scrollsY = /(auto|scroll)/.test(getComputedStyle(box).overflowY) // 스크롤되는 창은 아래로 넘치는 게 정상
+      if (tr.right > br.right + 2.5 || tr.left < br.left - 2.5 || (!scrollsY && (tr.bottom > br.bottom + 4 || tr.top < br.top - 4))) {
         // 넘친 곳을 칸이 가려 주면 '잘림' 쪽에서 잡힘
         out.spill.push(`${desc(el)} ← ${desc(box).split('「')[0]} (${Math.round(tr.left - br.left)},${Math.round(br.right - tr.right)},${Math.round(br.bottom - tr.bottom)})`)
         break
       }
+    }
+  }
+  // 비쳐 보이는 겹침: 글자 위를 다른 칸이 덮었는데 그 칸 바탕이 반투명이라 밑의 글자가 비쳐 보임 (2026-12-13 라오어판 문제 결과 칸)
+  const opaqueBg = (e) => { const cs = getComputedStyle(e); if (cs.backdropFilter && cs.backdropFilter !== 'none') return true /* 흐림 유리(탭 막대) — 밑 글자가 흐려져 안 읽힘 */; if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/gradient\(rgba?\([^)]*,\s*0?\.\d+\)/.test(cs.backgroundImage)) return true; const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) return false; const a = m[1].split(/[, /]+/).map(Number)[3]; return a === undefined || a > 0.95 }
+  const seenSee = new Set()
+  for (const [el] of textEls) {
+    if (skipDeco(el) || el.closest('.sp-conf') || getComputedStyle(el).pointerEvents === 'none') continue // 누를 수 없는 것(알림 · 장식)은 점으로 맨 위를 알 수 없음
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) continue
+      const rg = document.createRange()
+      rg.selectNodeContents(n)
+      const tr = rg.getBoundingClientRect()
+      if (!tr.width || tr.bottom < 2 || tr.top > H - 2) continue
+      const x = Math.min(W - 1, Math.max(1, tr.left + tr.width / 2)), y = tr.top + tr.height / 2
+      const hit = document.elementFromPoint(x, y)
+      if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue
+      if (skipDeco(hit)) continue
+      let cover = null
+      let solid = false
+      for (let q = hit; q && !q.contains(el); q = q.parentElement) {
+        cover = q
+        if (opaqueBg(q)) { solid = true; break }
+      }
+      if (!solid && cover) {
+        const k = desc(el) + desc(cover)
+        if (!seenSee.has(k)) seenSee.add(k), out.seethru.push(`${desc(el)} 위에 ${desc(cover).slice(0, 50)}`)
+      }
+      break
     }
   }
   // 누르는 것: 작은 것 · 겹친 것
@@ -355,6 +384,7 @@ export function issueLines(r) {
   add('cut', '잘린 글자')
   add('spill', '칸 밖 글자')
   add('overlap', '겹친 버튼')
+  add('seethru', '비쳐 겹친 글자')
   add('covered', '가려진 버튼')
   add('small', '작은 버튼')
   add('img', '깨진 그림')
@@ -370,7 +400,7 @@ export function issueLines(r) {
 export async function writeReport(b, sheetCols = 4, sheetRows = 2) {
   mkdirSync(OUT, { recursive: true })
   writeFileSync(`${OUT}/report.json`, JSON.stringify(REPORT, null, 1))
-  const KINDS = [['hscroll', '가로'], ['off', '밖'], ['cut', '잘림'], ['spill', '넘침'], ['overlap', '겹침'], ['covered', '가림'], ['small', '작음'], ['img', '그림'], ['bad', '글자'], ['hangul', '한글'], ['lowc', '흐림'], ['errors', '오류'], ['failed', '요청']]
+  const KINDS = [['hscroll', '가로'], ['off', '밖'], ['cut', '잘림'], ['spill', '넘침'], ['overlap', '겹침'], ['seethru', '비침'], ['covered', '가림'], ['small', '작음'], ['img', '그림'], ['bad', '글자'], ['hangul', '한글'], ['lowc', '흐림'], ['errors', '오류'], ['failed', '요청']]
   const cnt = (r, k) => (k === 'hscroll' ? (r.hscroll ? 1 : 0) : r[k]?.length ?? 0)
   let md = `# 화면 전수 캡처 검사 (${new Date().toISOString().slice(0, 16)})\n\n캡처 ${REPORT.reduce((s, r) => s + r.files.length, 0)}장 · 화면 ${REPORT.length}개\n\n| 번호 | 판 | 화면 | 크기 | ${KINDS.map((k) => k[1]).join(' | ')} |\n|---|---|---|---|${KINDS.map(() => '---').join('|')}|\n`
   for (const r of REPORT) md += `| ${r.n} | ${r.tag} | ${r.name} | ${r.size} | ${KINDS.map(([k]) => cnt(r, k) || '').join(' | ')} |\n`
@@ -386,7 +416,7 @@ export async function writeReport(b, sheetCols = 4, sheetRows = 2) {
   writeFileSync(`${OUT}/report.md`, md)
   // 묶음 그림
   const groups = new Map()
-  for (const r of REPORT) for (const f of r.files) { const k = `${r.tag}-${r.size}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, `${r.n} ${r.name}${f.includes('~') ? ' ' + f.match(/~\d+/)[0] : ''}`, !!(r.hscroll || r.off?.length || r.cut?.length || r.spill?.length || r.overlap?.length || r.covered?.length || r.bad?.length || r.img?.length || r.errors?.length)]) }
+  for (const r of REPORT) for (const f of r.files) { const k = `${r.tag}-${r.size}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push([f, `${r.n} ${r.name}${f.includes('~') ? ' ' + f.match(/~\d+/)[0] : ''}`, !!(r.hscroll || r.off?.length || r.cut?.length || r.spill?.length || r.overlap?.length || r.seethru?.length || r.covered?.length || r.bad?.length || r.img?.length || r.errors?.length)]) }
   const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } })
   const p = await ctx.newPage()
   const sheets = []

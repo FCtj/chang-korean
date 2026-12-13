@@ -2228,7 +2228,8 @@ button:disabled {
 /* ── 외웠어요 버튼 ── */
 .btn-mint {
   background: var(--mint);
-  color: #fff;
+  /* 연한 민트 위 흰 글자는 대비 1.7 로 잘 안 보였음 → 진한 초록 글자 (대비 4.5 넘음, 2026-12-13) */
+  color: #0b4a3c;
   border-bottom-color: var(--mint-deep);
 }
 
@@ -2549,7 +2550,7 @@ button:disabled {
 }
 .step.done .step-dot {
   background: var(--mint);
-  color: #fff;
+  color: #0b4a3c;
 }
 .step.todo {
   opacity: 0.6;
@@ -2671,7 +2672,7 @@ button:disabled {
   height: 18px;
   border-radius: 50%;
   background: var(--mint);
-  color: #fff;
+  color: #0b4a3c;
   font-size: 0.7rem;
   display: grid;
   place-items: center;
@@ -4259,8 +4260,12 @@ body {
   box-shadow: none;
 }
 :root[data-theme='carbon'] .feedback.bad {
-  background: rgba(255, 97, 102, 0.1);
+  /* 결과 칸은 보기 위에 떠 있음(sticky) → 바탕을 꼭 불투명하게. 반투명이면 밑의 보기 글자가 비쳐 겹쳐 보임 (2026-12-13) */
+  background: linear-gradient(rgba(255, 97, 102, 0.1), rgba(255, 97, 102, 0.1)), var(--surface);
   border-color: rgba(255, 97, 102, 0.35);
+}
+:root[data-theme='carbon'] .feedback.good {
+  background: linear-gradient(var(--mint-soft), var(--mint-soft)), var(--surface);
 }
 :root[data-theme='carbon'] .result-hero.pass {
   background: linear-gradient(170deg, #16181c 0%, rgba(212, 169, 74, 0.14) 100%);
@@ -10973,4 +10978,44 @@ body {
 .pron-big-main,
 .ka-leg {
   overflow-wrap: anywhere;
+}
+
+/* 카드 앞 · 뒤: 긴 문장이 카드보다 길면 위아래로 넘쳐 진행 막대 · 재생 버튼과 겹쳤음 (작은 폰 320×568, 2026-12-14)
+   → 넘칠 때는 위에서부터 보이고(safe center) 카드 안에서 스크롤, 작은 화면에선 긴 글자를 조금 작게 */
+.fcard-face {
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.fcard-face::-webkit-scrollbar {
+  display: none;
+}
+@media (max-height: 640px) {
+  .fcard-face .back-a.long,
+  .fcard-face .card-word.long,
+  :root[data-edition='lo'] .fcard-face:not(.phrase) .back-a.lo.long,
+  :root[data-edition='lo'] .fcard-face:not(.phrase) .back-q.lo.long,
+  :root[data-edition='lo'] .fcard-face:not(.phrase) .card-word.lo.long {
+    font-size: clamp(1.05rem, 5.4vw, 1.35rem);
+    line-height: 1.3;
+  }
+  .fcard-face:has(.long) .pron-big-main {
+    font-size: clamp(1.15rem, 6vw, 1.45rem) !important;
+    line-height: 1.25;
+  }
+  .fcard-face:has(.long) {
+    gap: 4px;
+    /* 위쪽은 ? · 소리 버튼(44px) 밑으로 글자가 들어가지 않게 */
+    padding: 58px 14px 14px;
+  }
+  .fcard-face:has(.long) .back-q,
+  .fcard-face:has(.long) .back-q.ko {
+    font-size: clamp(1rem, 5vw, 1.15rem) !important;
+    line-height: 1.35;
+  }
+  .fcard-face:has(.long) .back-divider,
+  .fcard-face:has(.long) .back-emoji {
+    display: none;
+  }
 }

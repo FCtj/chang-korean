@@ -415,9 +415,15 @@ async function quiz(ed, o = {}) {
       await click(p, '.exam-actions .btn-butter')
       if (mode === 'exam-fail') await shot(S, `${pre}-exam-q`, { scroll: false })
       const pass = mode === 'exam-pass'
+      let shotWrong = mode !== 'exam-fail', shotRight = mode !== 'exam-pass'
       for (let i = 0; i < 90 && !(await has(p, '.result')); i++) {
-        if (await has(p, '.feedback .btn-pink')) { await click(p, '.feedback .btn-pink', { quiet: true, wait: 200 }); continue }
+        if (await has(p, '.feedback .btn-pink')) {
+          // 시험 중 틀린 답 결과 칸 (보기 위에 떠 있음)
+          if (!shotWrong) { shotWrong = true; await shot(S, `${pre}-exam-wrong`, { scroll: false, wait: 700 }) }
+          await click(p, '.feedback .btn-pink', { quiet: true, wait: 200 }); continue
+        }
         await answer(pass || i % 3 === 0)
+        if (!shotRight && (await has(p, '.feedback.good'))) { shotRight = true; await shot(S, `${pre}-exam-right`, { scroll: false, wait: 150 }) }
         await p.waitForTimeout(pass ? 750 : 250)
       }
       await shot(S, `${pre}-${mode}-result`, { wait: 1500 })
@@ -687,6 +693,8 @@ for (const ed of EDS) {
   if (want('units')) await units(ed)
   if (want('themes')) {
     await core(ed, 'dark', { seed: { theme: 'carbon' } })
+    // 어두운 테마의 문제 · 시험 화면 (결과 칸이 보기 위에 뜸 — 반투명 겹침 확인)
+    await quiz(ed, { pre: 'dark-quiz', seed: { theme: 'carbon' }, modes: ['practice', 'exam-fail', 'exam-pass'] })
     await core(ed, 'ocean', { seed: { theme: 'ocean' } })
     // 글자 크게 (안드로이드 '글자 크기' 를 키운 폰 흉내: 글자만 1.3배)
     await core(ed, 'bigtext', { css: 'html{font-size:130% !important} body{font-size:130% !important}' })
