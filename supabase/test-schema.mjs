@@ -1465,6 +1465,15 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('guest_link: anon cannot', !!(await errOf(() => asAnon(() => q(`select guest_link($1, 'ko')`, [G.c])))))
   const lmoved = (await as(W, () => q(`select guest_link($1, 'lo') as n`, [G.c]))).rows[0].n
   check('guest_link: edition app', lmoved === 10 && (await q(`select count(*)::int as n from edition_points where user_id = $1 and app = 'lo'`, [W])).rows[0].n === 1, `moved=${lmoved}`)
+
+  // 매일 사용자 현황 메일: 비밀 단어가 맞아야만, 숫자만
+  await q(`insert into report_keys (hash) values (encode(sha256(convert_to('test-key', 'UTF8')), 'hex'))`)
+  check('usage_report: wrong key refused', !!(await errOf(() => asAnon(() => q(`select usage_report('nope', current_date - 6, current_date)`)))))
+  const keyRows = await asAnon(() => q(`select * from report_keys`)).then((r) => r.rows.length, () => 0)
+  check('usage_report: anon cannot read keys', keyRows === 0, `rows=${keyRows}`)
+  check('usage_report: range limited', !!(await errOf(() => asAnon(() => q(`select usage_report('test-key', current_date - 100, current_date)`)))))
+  const rep = (await asAnon(() => q(`select usage_report('test-key', current_date - 6, current_date) as r`))).rows[0].r
+  check('usage_report: numbers only', rep && Number(rep.members) > 0 && rep.series.length === 7 && rep.by_app.lo && !JSON.stringify(rep).includes('@'), JSON.stringify(rep).slice(0, 300))
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')
