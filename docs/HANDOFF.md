@@ -22,7 +22,7 @@
 - 원본 `site/needslab/` (한 파일 HTML · 한국어/English · 밝게/어둡게) → `scripts/make-needslab.mjs` 가 needslab.co.kr 맨 위로, 앱 아이콘은 `store/`. 앱 링크는 `/ko/` `/ja/` `/en/` `/lo/`.
 - 회사 정보(사업자등록증명 2026-11-23 발급 기준, 공개 정보만): 상호 니즈랩 · 대표 임태준 · 사업자등록번호 540-10-03426 · 경기도 성남시 중원구 자혜로113번길 3, B2호(은행동) · 개업 2026-06-01 · 정보통신업 / 응용 소프트웨어 개발 및 공급업. 주민번호·발급번호는 어디에도 넣지 않음.
   - 회사 사이트 아래쪽(`site/needslab/index.html` footer + JSON-LD), 개인정보처리방침 '9. 문의'(`scripts/make-standalone.mjs` 의 `operator` · `operatorEn`) 두 곳에 같은 내용 — 바뀌면 둘 다 고칠 것.
-  - 문의 메일은 앱과 같은 `iamexample2@gmail.com` (`src/config.ts` `CONTACT_EMAIL`, 회사 사이트 스크립트 `CONTACT_EMAIL`).
+  - 문의 메일은 앱과 같은 `help@needslab.co.kr` (`src/config.ts` `CONTACT_EMAIL`, 회사 사이트 스크립트 `CONTACT_EMAIL`).
   - 지금은 무료 앱이라 통신판매업 신고 번호 없음. 유료 결제를 붙이면 신고 후 아래쪽에 번호 추가.
 - 도메인 **needslab.co.kr** (2026-11-29 가비아에서 삼, 예전 needslab.kro.kr 은 HTTPS 인증서가 안 나와서 바꿈): 저장소 `FCtj/needslab-site` (Pages Source = GitHub Actions, CNAME needslab.co.kr). 가비아 DNS: `@` A 4개(185.199.108~111.153) + `www` CNAME fctj.github.io. 연결 순서는 `site/needslab/README.md`.
   - 고치는 순서: 이 저장소 `site/needslab/` 를 고침 → main 에 push → `node scripts/bump-needslab.mjs` (needslab-site 저장소에는 워크플로 · README 만 있음).
