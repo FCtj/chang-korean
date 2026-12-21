@@ -729,6 +729,8 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
     }
   }
   const pid = (await rpc1(C.a, `select create_post('public', null, 'question', '  안녕하세요! 질문 있어요  ') as id`)).id
+  // 같은 1/1000초에 만들어지면 '새 글 먼저' 순서가 엉킴 → 잠깐 띄움
+  await new Promise((r) => setTimeout(r, 15))
   const p2 = (await rpc1(C.b, `select create_post('public', null, 'study', 'วันนี้เรียน 50 คำ') as id`)).id
   let feed = await anonFeed(null, null)
   check('anon can read public feed (newest first, trimmed body)', feed.length >= 2 && feed[0].id === p2 && feed.find((x) => x.id === pid)?.body === '안녕하세요! 질문 있어요', JSON.stringify(feed.map((x) => x.body)))
@@ -746,6 +748,7 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   check('non-member cannot comment on group post', (await err(() => rpc1(C.b, `select add_comment($1, 'hi')`, [gp]))).includes('not_found'))
   // 댓글
   await rpc1(C.b, `select add_comment($1, '저도 궁금해요')`, [pid])
+  await new Promise((r) => setTimeout(r, 15))
   const cmt = (await rpc1(C.c, `select add_comment($1, 'Tôi biết!') as id`, [pid])).id
   let th = (await rpc1(C.d, 'select post_thread($1) as t', [pid])).t
   check('thread shows comments in order with count', th.comments.length === 2 && th.post.comments === 2 && th.comments[1].body === 'Tôi biết!' && th.comments[0].mine === false, JSON.stringify(th.comments.map((c) => c.body)))
