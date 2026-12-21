@@ -305,7 +305,7 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
 
   const knownInBatch = batchWords.filter((w) => !isActive(w)).length
   const pendingWords = pending !== null ? batches[pending] : null
-  // 일시정지: 공부 중에는 「다시 보기」와 「외웠어요」 사이 (손이 가장 쉽게 닿는 곳), 복습에서는 아래 줄
+  // 일시정지: 공부 중에는 「외웠어요」와 「다시 듣기」 사이 (손이 가장 쉽게 닿는 곳), 복습에서는 아래 줄
   const playBtn = (
     <button className="play-btn sm" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('pause') : t('play')}>
       <Icon name={playing ? 'pause' : 'play'} size={26} />
@@ -472,13 +472,14 @@ export default function Player({ roundId, startChunk, review = false }: { roundI
             </button>
           </div>
         ) : !review && (
+          // 왼쪽 「외웠어요」 · 가운데 일시정지 · 오른쪽 「다시 듣기」 (2026-12-21 사용자 요청 — 다음 카드로 넘기기는 아래 ▶)
           <div className="act-row with-play">
-            <button className="btn btn-soft" onClick={() => word && advance()} disabled={!word || pending !== null}>
-              <Icon name="repeat" size={18} /> {t('seeAgain')}
-            </button>
-            {playBtn}
             <button ref={markBtn} className="btn btn-mint" onClick={() => word && mark(word, true)} disabled={!word || pending !== null}>
               <Icon name="check" size={20} /> {t('memorized')}
+            </button>
+            {playBtn}
+            <button className="btn btn-soft" onClick={() => word && speakWord(word)} disabled={!word || pending !== null}>
+              <Icon name="speaker" size={18} /> {t('listenAgain')}
             </button>
           </div>
         )}

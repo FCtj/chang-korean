@@ -19,6 +19,7 @@ import './chang-emoji.css'
 import './styles.css'
 import App from './App'
 import { initBackend } from './backend'
+import { initGuestBackup } from './guestBackup'
 import { startActivityTracking } from './activity'
 import { startUpdateCheck } from './update'
 import { startOffline } from './offline'
@@ -29,6 +30,7 @@ if (import.meta.env.MODE !== 'single') import('@fontsource/jua/korean-400.css')
 if (import.meta.env.MODE !== 'single') import('pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css')
 
 initBackend()
+initGuestBackup()
 startActivityTracking()
 startUpdateCheck()
 startOffline()

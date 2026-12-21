@@ -5,7 +5,7 @@ import { makeT, nativeInfo, type UiLang } from '../i18n'
 import { getState, setLanguage, update } from '../store'
 import type { Native, Purpose } from '../data/words'
 import NativePicker from './NativePicker'
-import { PUBLIC_PROFILE, SIMPLE_MODE } from '../config'
+import { PUBLIC_PROFILE, SIMPLE_MODE, SITE_URL } from '../config'
 import { loginErrorKey } from './LoginError'
 import { GenderPicker, PhotoPicker } from './ProfileFields'
 import { PurposePicker } from './SettingsScreen'
@@ -13,6 +13,8 @@ import { Elephant, useHeart } from '../ui'
 import { backendReady, COUNTRIES, FB_LOGIN_ON, signInWithFacebook, useAuth, useProviders } from '../backend'
 import { EmailEntry } from './EmailAuth'
 import Placement from './Placement'
+import { RestoreLink } from './GuestBackupUI'
+import { consentBackup } from '../guestBackup'
 
 export default function Onboarding() {
   const [name, setName] = useState('')
@@ -182,6 +184,8 @@ export default function Onboarding() {
             className="btn btn-pink btn-block"
             onClick={() => {
               const nickname = loggedIn ? auth.me!.name : name.trim() || (ui === 'ko' ? '나' : ui === 'en' ? 'Me' : nativeInfo(native).me)
+              // 시작하기 = 학습 기록 서버 보관 동의 (버튼 아래 안내 · 로그인한 사람은 계정 동기화가 대신)
+              if (backendReady && !loggedIn && getState().backupConsent === null) consentBackup(true)
               // 간단 모드: 목적·수준 테스트를 건너뛰고 바로 30초 체험으로 (설정에서 나중에 할 수 있음)
               if (SIMPLE_MODE) update((s) => ({ ...s, ui, native, country, nickname, placementDone: true, started: true }))
               else {
@@ -192,6 +196,17 @@ export default function Onboarding() {
           >
             {t('start')} {heart}
           </button>
+          {backendReady && !loggedIn && (
+            <>
+              <p className="note center signup-legal backup-note">
+                ☁️ {t('backupNote')}{' '}
+                <a href={`${SITE_URL}privacy.html`} target="_blank" rel="noreferrer">
+                  {t('privacyPolicy')}
+                </a>
+              </p>
+              <RestoreLink t={t} />
+            </>
+          )}
           {SIMPLE_MODE && backendReady && !loggedIn && (
             <>
               {/* ✉️ 메일 가입 · 로그인 (창 아래에 카카오도) — 고른 언어 · 나라는 먼저 저장 */}

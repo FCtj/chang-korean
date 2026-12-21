@@ -844,7 +844,7 @@ export let lastActivityReport: { at: number; ok: boolean; error?: string; sec: n
 // 기기마다 임의 번호 하나 (이름·연락처 없음). 로그인한 뒤에는 서버가 그 계정과 이어 줌
 const DEVICE_KEY = 'chang-device-id'
 let deviceId: string | null = null
-function getDeviceId(): string | null {
+export function getDeviceId(): string | null {
   if (deviceId) return deviceId
   try {
     deviceId = localStorage.getItem(DEVICE_KEY)
@@ -1049,9 +1049,9 @@ function schedulePrivateSync() {
 
 // 뒤쪽 course…cheat 는 합치지 않고 올리기만 함 (관리자 사용 현황 화면용)
 const SYNC_KEYS = ['purposes', 'studyDays', 'passedRounds', 'passedTiers', 'quizOpen', 'placedRounds', 'placementDone', 'bestExam', 'known', 'steps', 'stepKnown', 'wordStats', 'lastChunk', 'streak', 'lastStudyDay', 'course', 'topikLevel', 'totalPoints', 'native', 'ui', 'cheat', 'mockRounds'] as const
-type Synced = Pick<State, (typeof SYNC_KEYS)[number]>
+export type Synced = Pick<State, (typeof SYNC_KEYS)[number]>
 
-function snapshot(s: State): Synced {
+export function snapshot(s: State): Synced {
   const out = {} as Record<string, unknown>
   for (const k of SYNC_KEYS) out[k] = s[k]
   return out as Synced

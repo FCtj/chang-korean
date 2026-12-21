@@ -19,6 +19,7 @@ import { CourseSheet, courseProgress } from './CoursePicker'
 import { RewardTicker } from './RecentRewards'
 import { MASCOT_EMOJI, RANK_ANIMALS, mascotOf, rankAnimal, rankAnimalNo, rankStars, tierName } from '../mascot'
 import { RankAnimal } from '../rankAnimals'
+import { HomeBackupAsk } from './GuestBackupUI'
 
 export default function Home() {
   const s = useStore()
@@ -75,6 +76,7 @@ export default function Home() {
       )}
       {SIMPLE_MODE && POINTS_ENABLED && <WalletCard />}
 
+      <HomeBackupAsk t={t} />
       {IS_KO && backendReady && auth.status === 'in' && s.profileConsent === null && (
         <section className="panel consent-card">
           <h2 className="h3">🔒 {t('consentTitle')}</h2>

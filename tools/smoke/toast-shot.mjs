@@ -34,10 +34,10 @@ for (const [ed, theme, key, file] of runs) {
   await p.waitForTimeout(1200)
   await p.click('.continue').catch((e) => errors.push(`${ed}: no .continue ${e.message.slice(0, 60)}`))
   await p.waitForTimeout(900)
-  // 다시 볼래요를 묶음 끝까지 → 토스트
+  // 다음 카드(▶)로 묶음 끝까지 → 토스트
   let shown = false
   for (let i = 0; i < 12 && !shown; i++) {
-    await p.click('.act-row.with-play .btn-soft', { timeout: 2000 }).catch(() => {})
+    await p.click('.mini-ctrl.pager .round-btn >> nth=1', { timeout: 2000 }).catch(() => {})
     await p.waitForTimeout(120)
     shown = (await p.locator('.toast').count()) > 0
   }

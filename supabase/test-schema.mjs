@@ -1489,6 +1489,22 @@ check('delete_my_review_data removes only own reviews', (await q('select user_id
   const rep3 = (await asAnon(() => q(`select usage_report('test-key', current_date - 6, current_date) as r`))).rows[0].r
   check('report_include: back again', inc.devices === 1 && inc.users === 1 && Number(rep3.members) === Number(rep.members) && rep3.new_devices === nd, JSON.stringify(inc))
   check('report_exclude: wrong key refused', !!(await errOf(() => asAnon(() => q(`select report_exclude('nope', '{}', '{}', null)`)))))
+
+  // 손님 학습 기록 보관 (되살리기 코드)
+  const GC = 'ABCD-EFGH-JK23'
+  check('guest_backup: bad code refused', !!(await errOf(() => asAnon(() => q(`select guest_backup_save('abc', 'ko', '{}'::jsonb)`)))))
+  check('guest_backup: save', (await asAnon(() => q(`select guest_backup_save($1, 'ko', '{"known":{"w1":1}}'::jsonb, $2) as ok`, [GC, G.a]))).rows[0].ok === true)
+  const gl = (await asAnon(() => q(`select guest_backup_load($1, 'ko') as d`, ['abcdefghjk23']))).rows[0].d
+  check('guest_backup: load with same code (any case / dashes)', gl?.known?.w1 === 1, JSON.stringify(gl))
+  check('guest_backup: other code sees nothing', (await asAnon(() => q(`select guest_backup_load('ZZZZ-ZZZZ-ZZZZ', 'ko') as d`))).rows[0].d === null)
+  check('guest_backup: other app sees nothing', (await asAnon(() => q(`select guest_backup_load($1, 'ja') as d`, [GC]))).rows[0].d === null)
+  const gRows = await asAnon(() => q(`select * from guest_backups`)).then((r) => r.rows.length, () => 0)
+  check('guest_backup: table not readable', gRows === 0, `rows=${gRows}`)
+  await asAnon(() => q(`select guest_backup_save($1, 'ko', '{"known":{"w2":1}}'::jsonb)`, [GC]))
+  check('guest_backup: overwrite', (await asAnon(() => q(`select guest_backup_load($1, 'ko') as d`, [GC]))).rows[0].d?.known?.w2 === 1)
+  const gd = (await asAnon(() => q(`select guest_backup_delete($1, $2) as r`, [GC, G.a]))).rows[0].r
+  check('guest_backup: delete backup + this device guest rows', gd.backups === 1 && (await q(`select count(*)::int as n from guests where device = $1`, [G.a])).rows[0].n === 0, JSON.stringify(gd))
+  check('guest_backup: gone after delete', (await asAnon(() => q(`select guest_backup_load($1, 'ko') as d`, [GC]))).rows[0].d === null)
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED')

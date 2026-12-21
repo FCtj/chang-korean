@@ -115,6 +115,8 @@ export interface State {
   introDone: boolean
   /** 성별·내 언어를 서버에 저장하는 데 동의했는지 (null = 아직 안 물어봄) */
   profileConsent: 'yes' | 'no' | null
+  /** 로그인 안 한 학습 기록을 서버에 보관하는 데 동의한 때 (ISO 시각, null = 아직 안 물어봄 · 'no' = 안 함) — src/guestBackup.ts */
+  backupConsent: string | null
   /** 랭킹·그룹에서 이름 일부 가리기 · 사진 가리기 (서버에는 가린 값만) */
   hideName: boolean
   hidePhoto: boolean
@@ -222,6 +224,7 @@ function initial(): State {
     hourPoints: 0,
     signals: { day: '', correct: 0, fast: 0, hourCaps: 0 },
     profileConsent: null,
+    backupConsent: null,
     hideName: false,
     hidePhoto: false,
     cheat: { correct: 0, fast: 0, hourCaps: 0 },
@@ -383,7 +386,7 @@ export function useStore(): State {
 }
 
 export function resetAll() {
-  const keep = { started: state.started, ui: state.ui, native: state.native, nickname: state.nickname, photo: state.photo, gender: state.gender, theme: state.theme, themeAuto: state.themeAuto, country: state.country, profileConsent: state.profileConsent, hideName: state.hideName, hidePhoto: state.hidePhoto }
+  const keep = { started: state.started, ui: state.ui, native: state.native, nickname: state.nickname, photo: state.photo, gender: state.gender, theme: state.theme, themeAuto: state.themeAuto, country: state.country, profileConsent: state.profileConsent, backupConsent: state.backupConsent, hideName: state.hideName, hidePhoto: state.hidePhoto }
   // 기록을 지우면 수준 테스트도 다시 볼 수 있음
   state = { ...initial(), ...keep }
   persist()
@@ -396,7 +399,7 @@ export function resetAll() {
  * (남겨 두면 같은 기기에서 다른 계정으로 로그인할 때 이 기록이 그 계정에 합쳐짐)
  */
 export function resetForLogout() {
-  const keep = { started: state.started, ui: state.ui, native: state.native, theme: state.theme, themeAuto: state.themeAuto, country: state.country }
+  const keep = { started: state.started, ui: state.ui, native: state.native, theme: state.theme, themeAuto: state.themeAuto, country: state.country, backupConsent: state.backupConsent }
   state = { ...initial(), ...keep }
   try {
     localStorage.removeItem(STASH_KEY)

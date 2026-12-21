@@ -18,6 +18,7 @@ import { hasVoice, openVoiceInstall, speakText } from '../audio'
 import { Avatar, Icon, Segmented, Stepper, Toggle, TopBar } from '../ui'
 import { EmailEntry } from './EmailAuth'
 import { backendReady, checkAdmin, COUNTRIES, FB_LOGIN_ON, setCountry, signInWithFacebook, signInWithKakao, signOut, useProviders, syncPublicProfile, useAuth, useMyPublic } from '../backend'
+import { BackupPanel, DeleteMine } from './GuestBackupUI'
 
 
 /** 설정 칸 — 설정 탭(메뉴)에서 누르면 그 칸만 있는 화면이 열림 (라우트 'settings') */
@@ -122,6 +123,7 @@ export default function SettingsScreen() {
         <SetRow icon="🗑️" title={t('reset')} danger onClick={() => go('reset')} />
       </SetGroup>
 
+      <DeleteMine t={t} onDone={() => home('learn')} />
       <p className="foot-note">
         {ED_INFO.app} v{__APP_VERSION__} (MVP) · {IS_KO ? t('contentDraft') : '뜻 · 예문은 검수 전 초안이에요'}
       </p>
@@ -440,6 +442,7 @@ function PrivacySection() {
           </div>
         </section>
       )}
+      <BackupPanel t={t} />
       <section className="panel form">
         <a className="btn btn-soft btn-block" href={`${SITE_URL}privacy.html`} target="_blank" rel="noopener noreferrer">
           📄 {t('privacyPolicy')}
